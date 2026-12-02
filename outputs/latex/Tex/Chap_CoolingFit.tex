@@ -1,0 +1,123 @@
+%---------------------------------------------------------------------------%
+%-                                                                         -%
+%-                RDK-408S 制冷功率拟合（正文模块）                         -%
+%-                                                                         -%
+%---------------------------------------------------------------------------%
+\chapter{RDK-408S 制冷功率拟合}\label{chap:rdk408s_fit}
+
+\section{拟合方法}\label{sec:fit_method}
+
+各频率下，以两级冷头温度为自变量，分别对两级制冷功率作二元二次拟合。温度标准化后用普通最小二乘回归，系数换回原始单位：
+\begin{equation}\label{eq:poly2_model}
+    Q_{i} = c_{0} + c_{1}T_{1} + c_{2}T_{2} + c_{3}T_{1}^{2} + c_{4}T_{2}^{2} + c_{5}T_{1}T_{2}
+\end{equation}
+式中，$T_1$、$T_2$ 为两级温度（$\mathrm{K}$），$Q_i$ 为第 $i$ 级功率（$\mathrm{W}$）。
+
+\section{取点方法}\label{sec:sampling_method}
+
+从 SHI 原厂矢量性能图\cite{shi2021rdk408s}提取等负荷线，按图轴刻度换算温度。将两轴按量程归一化后，每条线等弧长取 50 点，每频率每级共 200 点。图~\ref{fig:50hz_overlay} 叠加了 $50\ \mathrm{Hz}$ 的沿线采样点和交点，表~\ref{tab:sample_examples} 列出部分坐标与标注负荷。
+
+\begin{table}[!htbp]
+    \centering
+    \bicaption{等负荷线采样点与交点示例}{Examples of contour samples and intersections}
+    \label{tab:sample_examples}
+    \begin{threeparttable}
+        \small
+        \setlength{\tabcolsep}{8pt}
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{cccccc}
+            \toprule
+            频率（$\mathrm{Hz}$） & $T_1$（$\mathrm{K}$） & $T_2$（$\mathrm{K}$） & $Q_1$（$\mathrm{W}$） & $Q_2$（$\mathrm{W}$） & 取点类型 \\
+            \midrule
+            50 & 45.684 & 13.633 & 40 & --- & 沿线采样 \\
+            50 & 56.326 & 9.484  & --- & 8  & 沿线采样 \\
+            50 & 62.104 & 9.488  & 60 & 8   & 两线交点 \\
+            60 & 42.234 & 12.712 & 40 & --- & 沿线采样 \\
+            60 & 51.774 & 10.712 & --- & 8  & 沿线采样 \\
+            60 & 54.869 & 10.730 & 60 & 8   & 两线交点 \\
+            \bottomrule
+        \end{tabular}
+        \begin{tablenotes}[flushleft]
+            \footnotesize
+            \item 注：“—”表示该沿线采样点仅有另一级的负荷标注。
+        \end{tablenotes}
+    \end{threeparttable}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{fig1_50hz_overlay}
+    \bicaption{50 Hz 等负荷线采样叠加图}{Digitized load contours overlaid on the 50 Hz capacity map}
+    \label{fig:50hz_overlay}
+\end{figure}
+
+\section{拟合结果}\label{sec:fit_results}
+
+拟合系数见表~\ref{tab:fit_coefficients}。$50\ \mathrm{Hz}$ 下，一级和二级原图重建的均方根误差为 $2.59$、$0.39\ \mathrm{W}$，$60\ \mathrm{Hz}$ 下为 $2.06$、$0.28\ \mathrm{W}$。留出整条内部负荷线后，相应误差为 $7.00$、$0.61\ \mathrm{W}$ 和 $5.17$、$0.49\ \mathrm{W}$。
+
+\begin{table}[!htbp]
+    \centering
+    \bicaption{不同频率下两级制冷功率的二次拟合系数}{Quadratic fit coefficients for the two cooling stages}
+    \label{tab:fit_coefficients}
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lcccc}
+        \toprule
+        系数 & $50\ \mathrm{Hz}\ Q_1$ & $50\ \mathrm{Hz}\ Q_2$ & $60\ \mathrm{Hz}\ Q_1$ & $60\ \mathrm{Hz}\ Q_2$ \\
+        \midrule
+        $c_0$（$\mathrm{W}$）           & $-35.868054$    & $-36.75436$     & $-53.54626$     & $-25.755648$    \\
+        $c_1$（$\mathrm{W/K}$）         & $2.9753848$     & $0.266447$      & $3.723135$      & $0.12625436$    \\
+        $c_2$（$\mathrm{W/K}$）         & $-3.9720623$    & $4.8358782$     & $-3.5334736$    & $3.6899367$     \\
+        $c_3$（$\mathrm{W/K}^2$）       & $-0.017035597$  & $-0.0012174985$ & $-0.022373577$  & $-0.0012179562$ \\
+        $c_4$（$\mathrm{W/K}^2$）       & $0.072771749$   & $-0.11098183$   & $0.076880233$   & $-0.077110635$  \\
+        $c_5$（$\mathrm{W/K}^2$）       & $0.020211322$   & $-0.0055995114$ & $0.010993293$   & $0.00052596852$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+图~\ref{fig:60hz_reconstruction} 以 $60\ \mathrm{Hz}$ 为例对照重建结果。彩色实线为原厂曲线，黑色虚线为二次模型重建曲线。二级 $4\ \mathrm{W}$ 和 $8\ \mathrm{W}$ 曲线较接近，$0\ \mathrm{W}$ 和 $20\ \mathrm{W}$ 边界的部分区段未在图谱域内重建。图~\ref{fig:surfaces_3d} 展示了两级制冷功率的三维拟合曲面。
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{fig2_60hz_reconstruction}
+    \bicaption{60 Hz 原厂与二次拟合等负荷线对照}{Manufacturer and reconstructed load contours at 60 Hz}
+    \label{fig:60hz_reconstruction}
+\end{figure}
+\FloatBarrier
+
+\Needspace{18\baselineskip}
+图~\ref{fig:surfaces_3d} 按频率和制冷级别排列四个拟合曲面。每个曲面仅在原厂图谱的有效温度域内绘制，竖轴为相应级别的制冷功率。
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.47\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig3a_50hz_stage1}
+        \caption{$50\ \mathrm{Hz}$ 一级}
+        \label{fig:surface_50_1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.47\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig3b_50hz_stage2}
+        \caption{$50\ \mathrm{Hz}$ 二级}
+        \label{fig:surface_50_2}
+    \end{subfigure}
+    \\[6pt]
+    \begin{subfigure}[b]{0.47\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig3c_60hz_stage1}
+        \caption{$60\ \mathrm{Hz}$ 一级}
+        \label{fig:surface_60_1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.47\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig3d_60hz_stage2}
+        \caption{$60\ \mathrm{Hz}$ 二级}
+        \label{fig:surface_60_2}
+    \end{subfigure}
+    \bicaption{50 Hz 与 60 Hz 两级制冷功率的二次拟合曲面}{Quadratic cooling-power surfaces at 50 Hz and 60 Hz}
+    \label{fig:surfaces_3d}
+\end{figure}

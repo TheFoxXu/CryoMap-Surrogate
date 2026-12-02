@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+.DS_Store
+~$*
+.env
+.env.*
+/outputs/run_records/pipeline.log
+/outputs/run_records/latex/
+/outputs/latex/main.aux
+/outputs/latex/main.log
+/outputs/latex/main.out
+/outputs/latex/main.pdf

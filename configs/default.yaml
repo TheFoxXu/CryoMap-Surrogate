@@ -1,0 +1,8 @@
+samples_per_contour: 50
+density_sweep: [10, 20, 50, 100, 200]
+seed: 408
+monte_carlo_draws: 250
+bezier_subdivisions: 128
+axis_systematic_pt: 0.1
+domain_grid: 140
+geometry_tolerance_K: 0.001

@@ -1,0 +1,129 @@
+{
+  "frequency_Hz": 50,
+  "page": 1,
+  "frame_pt": [
+    77.26376342773438,
+    149.5567626953125,
+    343.7722473144531,
+    288.1929016113281
+  ],
+  "slope_K_per_pt": [
+    0.3001779386521475,
+    -0.11541010612493129
+  ],
+  "offset_K": [
+    -3.192879477327992,
+    39.26039715286769
+  ],
+  "axis_tick_max_residual_pt": [
+    0.00033654106979952303,
+    0.0003058527688324375
+  ],
+  "plot_limits_K": [
+    [
+      20,
+      100
+    ],
+    [
+      6,
+      22
+    ]
+  ],
+  "bounds_K": [
+    24.598854229487998,
+    6.657160241518838,
+    93.08882791720055,
+    20.69342651614171
+  ],
+  "contours": [
+    {
+      "contour_id": "Q1_0W",
+      "path_seq": 77,
+      "segment_start": 8,
+      "segment_stop": 11,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 1.8931097704333404,
+      "subdivision_hausdorff_pt": 0.0003422125405959573,
+      "station_centerline_gap_pt": 2.8484554522277684e-14
+    },
+    {
+      "contour_id": "Q1_40W",
+      "path_seq": 78,
+      "segment_start": 0,
+      "segment_stop": 3,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 1.301417311963899,
+      "subdivision_hausdorff_pt": 0.0004653562270729145,
+      "station_centerline_gap_pt": 3.7887819458064667e-14
+    },
+    {
+      "contour_id": "Q1_60W",
+      "path_seq": 79,
+      "segment_start": 0,
+      "segment_stop": 3,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 0.960560035555573,
+      "subdivision_hausdorff_pt": 0.0010861360953600683,
+      "station_centerline_gap_pt": 5.959470649688206e-14
+    },
+    {
+      "contour_id": "Q1_80W",
+      "path_seq": 77,
+      "segment_start": 3,
+      "segment_stop": 5,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 1.1759578882598092,
+      "subdivision_hausdorff_pt": 0.001640470269806796,
+      "station_centerline_gap_pt": 4.5459847721080025e-14
+    },
+    {
+      "contour_id": "Q2_0W",
+      "path_seq": 77,
+      "segment_start": 5,
+      "segment_stop": 8,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 0.4747184081478556,
+      "subdivision_hausdorff_pt": 0.0006609753372634137,
+      "station_centerline_gap_pt": 6.157560280204846e-14
+    },
+    {
+      "contour_id": "Q2_4W",
+      "path_seq": 81,
+      "segment_start": 0,
+      "segment_stop": 3,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 1.2967541089862502,
+      "subdivision_hausdorff_pt": 0.00040804474420389934,
+      "station_centerline_gap_pt": 4.753681856147464e-14
+    },
+    {
+      "contour_id": "Q2_8W",
+      "path_seq": 80,
+      "segment_start": 0,
+      "segment_stop": 2,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 0.1092370512789449,
+      "subdivision_hausdorff_pt": 0.0010931094654062492,
+      "station_centerline_gap_pt": 4.038169798987083e-14
+    },
+    {
+      "contour_id": "Q2_20W",
+      "path_seq": 77,
+      "segment_start": 0,
+      "segment_stop": 3,
+      "stroke_width_pt": 0.646034836769104,
+      "distance_to_label_center_pt": 0.019790827393028343,
+      "subdivision_hausdorff_pt": 0.00024848794990316647,
+      "station_centerline_gap_pt": 3.0303078426723776e-14
+    }
+  ],
+  "max_intersection_refinement_shift_K": [
+    6.569366436792734e-05,
+    1.7459679234832493e-05
+  ],
+  "maximum_intersection_join_gap_pt": 0.0007120625587490254,
+  "intersection_methods": {
+    "centerline": 11,
+    "within_half_stroke": 5
+  }
+}

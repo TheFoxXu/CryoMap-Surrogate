@@ -1,0 +1,2158 @@
+{
+  "pdf": "outputs/figures/01_manufacturer_capacity_map.pdf",
+  "auditable": true,
+  "verdict": "FIX BEFORE DELIVERY",
+  "page_count": 1,
+  "visible_text_box_count": 70,
+  "text_trace_count": 16,
+  "stroke_path_count": 39,
+  "filled_region_count": 74,
+  "image_region_count": 0,
+  "summary": {
+    "fail": 79,
+    "warn": 12,
+    "contained_fill_overlays": 32,
+    "contained_image_overlays": 0
+  },
+  "thresholds": {
+    "text_inset_pt": 0.6,
+    "min_overlap_ratio": 0.05,
+    "clipping_tolerance_pt": 0.5
+  },
+  "findings": [
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "1st Stage",
+      "text_bbox": [
+        77.84967041015625,
+        154.65829467773438,
+        99.89445495605469,
+        201.92262268066406
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        166.88665771484375,
+        343.7722473144531,
+        184.2161865234375
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        56,
+        58
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "1st Stage",
+      "text_bbox": [
+        78.02664184570312,
+        388.7572326660156,
+        100.16485595703125,
+        436.1212158203125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43829345703125,
+        401.0111389160156,
+        345.0491027832031,
+        418.3773193359375
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        92,
+        94
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        88.38556671142578,
+        154.65829467773438,
+        100.20049285888672,
+        201.92263793945312
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        166.88665771484375,
+        343.7722473144531,
+        184.2161865234375
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        56,
+        58
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        88.607177734375,
+        388.7572326660156,
+        100.47218322753906,
+        436.1212158203125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43829345703125,
+        401.0111389160156,
+        345.0491027832031,
+        418.3773193359375
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        92,
+        94
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 18 stroked path(s)",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43829345703125,
+        383.64459228515625,
+        345.0491943359375,
+        522.5742797851562
+      ],
+      "object_count": 18,
+      "object_indexes": [
+        80,
+        82,
+        84,
+        86,
+        88,
+        90,
+        92,
+        96,
+        98,
+        100,
+        102,
+        104,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 1 stroked path(s)",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        440.7971496582031,
+        114.65128326416016,
+        452.4302062988281
+      ],
+      "other_text": null,
+      "other_bbox": [
+        89.9501724243164,
+        394.989990234375,
+        308.8008728027344,
+        513.5836181640625
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        107
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 19 stroked path(s)",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        149.5567626953125,
+        343.7722473144531,
+        288.1932373046875
+      ],
+      "object_count": 19,
+      "object_indexes": [
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        60,
+        62,
+        64,
+        66,
+        68,
+        70,
+        72,
+        74,
+        75,
+        76,
+        77,
+        78
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        205.1465301513672,
+        114.91407775878906,
+        216.75514221191406
+      ],
+      "other_text": null,
+      "other_bbox": [
+        92.58419799804688,
+        149.55711364746094,
+        320.748779296875,
+        288.1932373046875
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        72,
+        74
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "40W",
+      "text_bbox": [
+        152.21502685546875,
+        209.8289031982422,
+        173.61326599121094,
+        221.43751525878906
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        169.06910705566406,
+        343.7722473144531,
+        275.0226135253906
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        52,
+        75
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "40W",
+      "text_bbox": [
+        153.91159057617188,
+        444.04168701171875,
+        175.4005584716797,
+        455.67474365234375
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43829345703125,
+        418.3773193359375,
+        345.0491027832031,
+        511.6075134277344
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        88,
+        108
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "60W",
+      "text_bbox": [
+        213.18421936035156,
+        440.91009521484375,
+        234.67318725585938,
+        452.54315185546875
+      ],
+      "other_text": null,
+      "other_bbox": [
+        195.63136291503906,
+        383.64495849609375,
+        240.54470825195312,
+        522.5742797851562
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        100,
+        109
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "60W",
+      "text_bbox": [
+        215.81539916992188,
+        213.49693298339844,
+        237.21363830566406,
+        225.1055450439453
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        176.44256591796875,
+        343.7722473144531,
+        280.82928466796875
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        52,
+        76
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 1 stroked path(s)",
+      "text": "4W",
+      "text_bbox": [
+        235.8460693359375,
+        493.0690002441406,
+        251.36587524414062,
+        504.7020568847656
+      ],
+      "other_text": null,
+      "other_bbox": [
+        95.46244812011719,
+        493.4190673828125,
+        275.935302734375,
+        501.5757751464844
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        111
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "4W",
+      "text_bbox": [
+        260.36383056640625,
+        267.0420227050781,
+        275.8181457519531,
+        278.6506042480469
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        257.2393493652344,
+        343.7722473144531,
+        274.6641845703125
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        46,
+        78
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 3 stroked path(s)",
+      "text": "8W",
+      "text_bbox": [
+        264.2257385253906,
+        476.7539367675781,
+        279.74554443359375,
+        488.3869934082031
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43829345703125,
+        383.64495849609375,
+        345.0491027832031,
+        522.5742797851562
+      ],
+      "object_count": 3,
+      "object_indexes": [
+        84,
+        98,
+        110
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "20W",
+      "text_bbox": [
+        267.7364196777344,
+        169.7776641845703,
+        289.13470458984375,
+        181.3862762451172
+      ],
+      "other_text": null,
+      "other_bbox": [
+        92.58419799804688,
+        149.55711364746094,
+        320.748779296875,
+        288.1932373046875
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        62,
+        74
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 1 stroked path(s)",
+      "text": "8W",
+      "text_bbox": [
+        276.8504943847656,
+        253.15879821777344,
+        292.3048095703125,
+        264.76739501953125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        100.69451141357422,
+        238.29180908203125,
+        308.6617431640625,
+        260.3896179199219
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        77
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "20W",
+      "text_bbox": [
+        283.30609130859375,
+        400.199462890625,
+        304.7950439453125,
+        411.83251953125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43829345703125,
+        394.989990234375,
+        345.0491027832031,
+        513.5836181640625
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        94,
+        107
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 3 stroked path(s)",
+      "text": "2nd Stage",
+      "text_bbox": [
+        291.9189453125,
+        266.04815673828125,
+        341.6292419433594,
+        277.65673828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        149.55711364746094,
+        343.7722473144531,
+        288.1932373046875
+      ],
+      "object_count": 3,
+      "object_indexes": [
+        46,
+        60,
+        74
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        291.9189453125,
+        277.46209716796875,
+        339.8043212890625,
+        289.0706787109375
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        149.5567626953125,
+        343.7722473144531,
+        288.1932373046875
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        44,
+        60
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "80W",
+      "text_bbox": [
+        292.11322021484375,
+        440.7971496582031,
+        313.6021728515625,
+        452.4302062988281
+      ],
+      "other_text": null,
+      "other_bbox": [
+        89.9501724243164,
+        383.64495849609375,
+        308.8008728027344,
+        522.5742797851562
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        96,
+        107
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "2nd Stage",
+      "text_bbox": [
+        293.0242919921875,
+        500.37945556640625,
+        342.9452819824219,
+        512.0125122070312
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43829345703125,
+        383.64495849609375,
+        345.0491027832031,
+        522.5742797851562
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        82,
+        96
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 2 stroked path(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        293.0242919921875,
+        511.8174743652344,
+        341.1126403808594,
+        523.4505615234375
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43838500976562,
+        383.64459228515625,
+        345.0491943359375,
+        522.5742797851562
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        80,
+        96
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-stroke",
+      "page": 1,
+      "message": "Text is crossed by 3 stroked path(s)",
+      "text": "80W",
+      "text_bbox": [
+        302.784912109375,
+        215.99693298339844,
+        324.1831970214844,
+        227.6055450439453
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26376342773438,
+        149.55711364746094,
+        343.7722473144531,
+        288.1932373046875
+      ],
+      "object_count": 3,
+      "object_indexes": [
+        52,
+        60,
+        74
+      ]
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 97.5% of the smaller box",
+      "text": "Specifications subject to change without notice.",
+      "text_bbox": [
+        36.0,
+        576.1568603515625,
+        180.52688598632812,
+        591.5568237304688
+      ],
+      "other_text": "Note:  Capacity maps for reference only.",
+      "other_bbox": [
+        36.0,
+        583.8818969726562,
+        156.73458862304688,
+        591.7498779296875
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "8",
+      "other_bbox": [
+        56.77912902832031,
+        264.5790710449219,
+        63.23927688598633,
+        278.0148010253906
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "10",
+      "other_bbox": [
+        56.77912902832031,
+        247.40188598632812,
+        69.69942474365234,
+        260.8376159667969
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "12",
+      "other_bbox": [
+        56.77912902832031,
+        230.22470092773438,
+        69.69942474365234,
+        243.66043090820312
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "14",
+      "other_bbox": [
+        56.77912902832031,
+        213.04751586914062,
+        69.69942474365234,
+        226.48324584960938
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "16",
+      "other_bbox": [
+        56.77912902832031,
+        195.87033081054688,
+        69.69942474365234,
+        209.30606079101562
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "18",
+      "other_bbox": [
+        56.77912902832031,
+        178.69314575195312,
+        69.69942474365234,
+        192.12887573242188
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "20",
+      "other_bbox": [
+        56.77912902832031,
+        161.51596069335938,
+        69.69942474365234,
+        174.95169067382812
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.77912902832031,
+        145.4913330078125,
+        69.69942474365234,
+        294.8623046875
+      ],
+      "other_text": "22",
+      "other_bbox": [
+        56.77912902832031,
+        144.33877563476562,
+        69.69942474365234,
+        157.77450561523438
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "8",
+      "other_bbox": [
+        56.86698532104492,
+        498.91009521484375,
+        63.35447692871094,
+        512.374267578125
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "10",
+      "other_bbox": [
+        56.86698532104492,
+        481.696533203125,
+        69.84197235107422,
+        495.16070556640625
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "12",
+      "other_bbox": [
+        56.86698532104492,
+        464.4830322265625,
+        69.84197235107422,
+        477.94720458984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "14",
+      "other_bbox": [
+        56.86698532104492,
+        447.26947021484375,
+        69.84197235107422,
+        460.733642578125
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "16",
+      "other_bbox": [
+        56.86698532104492,
+        430.05596923828125,
+        69.84197235107422,
+        443.5201416015625
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "18",
+      "other_bbox": [
+        56.86698532104492,
+        412.8424072265625,
+        69.84197235107422,
+        426.30657958984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "20",
+      "other_bbox": [
+        56.86698532104492,
+        395.62890625,
+        69.84197235107422,
+        409.09307861328125
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "6",
+      "text_bbox": [
+        56.86698532104492,
+        379.5703430175781,
+        69.84197235107422,
+        529.2573852539062
+      ],
+      "other_text": "22",
+      "other_bbox": [
+        56.86698532104492,
+        378.41534423828125,
+        69.84197235107422,
+        391.8795166015625
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "30",
+      "other_bbox": [
+        103.66952514648438,
+        294.171630859375,
+        116.46815490722656,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "40",
+      "other_bbox": [
+        137.22335815429688,
+        294.171630859375,
+        150.02198791503906,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "50",
+      "other_bbox": [
+        170.77719116210938,
+        294.171630859375,
+        183.57582092285156,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "60",
+      "other_bbox": [
+        204.33102416992188,
+        294.171630859375,
+        217.12965393066406,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "70",
+      "other_bbox": [
+        237.88485717773438,
+        294.171630859375,
+        250.68348693847656,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "80",
+      "other_bbox": [
+        271.4386901855469,
+        294.171630859375,
+        284.2373352050781,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "100",
+      "other_bbox": [
+        335.2493896484375,
+        294.171630859375,
+        354.62982177734375,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "90",
+      "other_bbox": [
+        304.93170166015625,
+        294.171630859375,
+        317.85198974609375,
+        307.60736083984375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 97.5% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.1156997680664,
+        295.3241882324219,
+        354.62982177734375,
+        321.1915588378906
+      ],
+      "other_text": "1st Stage Temperature [K]",
+      "other_bbox": [
+        142.18711853027344,
+        308.08551025390625,
+        277.85015869140625,
+        321.521240234375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "30",
+      "other_bbox": [
+        108.54964447021484,
+        528.5653076171875,
+        121.40245819091797,
+        542.0294799804688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "40",
+      "other_bbox": [
+        146.83929443359375,
+        528.5653076171875,
+        159.6920928955078,
+        542.0294799804688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "50",
+      "other_bbox": [
+        185.12893676757812,
+        528.5653076171875,
+        197.9817352294922,
+        542.0294799804688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "60",
+      "other_bbox": [
+        223.4185791015625,
+        528.5653076171875,
+        236.27137756347656,
+        542.0294799804688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "70",
+      "other_bbox": [
+        261.7082214355469,
+        528.5653076171875,
+        274.56103515625,
+        542.0294799804688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "80",
+      "other_bbox": [
+        299.99786376953125,
+        528.5653076171875,
+        312.8506774902344,
+        542.0294799804688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 91.4% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "90",
+      "other_bbox": [
+        338.2264404296875,
+        528.5653076171875,
+        351.201416015625,
+        542.0294799804688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 97.5% of the smaller box",
+      "text": "20",
+      "text_bbox": [
+        70.26000213623047,
+        529.7203369140625,
+        351.201416015625,
+        555.6424560546875
+      ],
+      "other_text": "1st Stage Temperature [K]",
+      "other_bbox": [
+        142.58761596679688,
+        542.5086669921875,
+        278.824951171875,
+        555.9728393554688
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 97.4% of the smaller box",
+      "text": "1st Stage",
+      "text_bbox": [
+        77.84967041015625,
+        154.65829467773438,
+        99.89445495605469,
+        201.92262268066406
+      ],
+      "other_text": "Heat Load",
+      "other_bbox": [
+        88.38556671142578,
+        154.65829467773438,
+        100.20049285888672,
+        201.92263793945312
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 97.4% of the smaller box",
+      "text": "1st Stage",
+      "text_bbox": [
+        78.02664184570312,
+        388.7572326660156,
+        100.16485595703125,
+        436.1212158203125
+      ],
+      "other_text": "Heat Load",
+      "other_bbox": [
+        88.607177734375,
+        388.7572326660156,
+        100.47218322753906,
+        436.1212158203125
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 8.3% of the smaller box",
+      "text": "Heat Load",
+      "text_bbox": [
+        88.607177734375,
+        388.7572326660156,
+        100.47218322753906,
+        436.1212158203125
+      ],
+      "other_text": "0W",
+      "other_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "8W",
+      "other_bbox": [
+        264.2257385253906,
+        476.7539367675781,
+        279.74554443359375,
+        488.3869934082031
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "4W",
+      "other_bbox": [
+        235.8460693359375,
+        493.0690002441406,
+        251.36587524414062,
+        504.7020568847656
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "0W",
+      "other_bbox": [
+        99.13148498535156,
+        440.7971496582031,
+        114.65128326416016,
+        452.4302062988281
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "60W",
+      "other_bbox": [
+        213.18421936035156,
+        440.91009521484375,
+        234.67318725585938,
+        452.54315185546875
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 90.9% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "20W",
+      "other_bbox": [
+        283.30609130859375,
+        400.199462890625,
+        304.7950439453125,
+        411.83251953125
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "40W",
+      "other_bbox": [
+        153.91159057617188,
+        444.04168701171875,
+        175.4005584716797,
+        455.67474365234375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "80W",
+      "other_bbox": [
+        292.11322021484375,
+        440.7971496582031,
+        313.6021728515625,
+        452.4302062988281
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "2nd Stage",
+      "other_bbox": [
+        293.0242919921875,
+        500.37945556640625,
+        342.9452819824219,
+        512.0125122070312
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 97.4% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": "Heat Load",
+      "other_bbox": [
+        293.0242919921875,
+        511.8174743652344,
+        341.1126403808594,
+        523.4505615234375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "8W",
+      "other_bbox": [
+        276.8504943847656,
+        253.15879821777344,
+        292.3048095703125,
+        264.76739501953125
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "4W",
+      "other_bbox": [
+        260.36383056640625,
+        267.0420227050781,
+        275.8181457519531,
+        278.6506042480469
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "0W",
+      "other_bbox": [
+        99.45977783203125,
+        205.1465301513672,
+        114.91407775878906,
+        216.75514221191406
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "60W",
+      "other_bbox": [
+        215.81539916992188,
+        213.49693298339844,
+        237.21363830566406,
+        225.1055450439453
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 90.9% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "20W",
+      "other_bbox": [
+        267.7364196777344,
+        169.7776641845703,
+        289.13470458984375,
+        181.3862762451172
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "40W",
+      "other_bbox": [
+        152.21502685546875,
+        209.8289031982422,
+        173.61326599121094,
+        221.43751525878906
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "80W",
+      "other_bbox": [
+        302.784912109375,
+        215.99693298339844,
+        324.1831970214844,
+        227.6055450439453
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 100.0% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "2nd Stage",
+      "other_bbox": [
+        291.9189453125,
+        266.04815673828125,
+        341.6292419433594,
+        277.65673828125
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "FAIL",
+      "kind": "text-text",
+      "page": 1,
+      "message": "Text boxes overlap by 97.4% of the smaller box",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": "Heat Load",
+      "other_bbox": [
+        291.9189453125,
+        277.46209716796875,
+        339.8043212890625,
+        289.0706787109375
+      ],
+      "object_count": 1,
+      "object_indexes": []
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "1st Stage",
+      "text_bbox": [
+        77.84967041015625,
+        154.65829467773438,
+        99.89445495605469,
+        201.92262268066406
+      ],
+      "other_text": null,
+      "other_bbox": [
+        92.58419799804688,
+        160.87820434570312,
+        320.748779296875,
+        282.5736389160156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        73
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "1st Stage",
+      "text_bbox": [
+        78.02664184570312,
+        388.7572326660156,
+        100.16485595703125,
+        436.1212158203125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        89.9501724243164,
+        394.989990234375,
+        308.8008728027344,
+        513.5836181640625
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        107
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        88.38556671142578,
+        154.65829467773438,
+        100.20049285888672,
+        201.92263793945312
+      ],
+      "other_text": null,
+      "other_bbox": [
+        92.58419799804688,
+        160.87820434570312,
+        320.748779296875,
+        282.5736389160156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        73
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        88.607177734375,
+        388.7572326660156,
+        100.47218322753906,
+        436.1212158203125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        89.9501724243164,
+        394.989990234375,
+        308.8008728027344,
+        513.5836181640625
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        107
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 2 filled region(s)",
+      "text": "0W",
+      "text_bbox": [
+        99.13148498535156,
+        401.2637023925781,
+        342.9452819824219,
+        523.1492309570312
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43821716308594,
+        383.644775390625,
+        345.04815673828125,
+        522.5740966796875
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        79000,
+        107
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 2 filled region(s)",
+      "text": "0W",
+      "text_bbox": [
+        99.45977783203125,
+        170.83969116210938,
+        341.6292419433594,
+        288.77001953125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26400756835938,
+        149.55642700195312,
+        343.77252197265625,
+        288.19342041015625
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        43000,
+        73
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "2nd Stage",
+      "text_bbox": [
+        291.9189453125,
+        266.04815673828125,
+        341.6292419433594,
+        277.65673828125
+      ],
+      "other_text": null,
+      "other_bbox": [
+        92.58419799804688,
+        160.87820434570312,
+        320.748779296875,
+        282.5736389160156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        73
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 2 filled region(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        291.9189453125,
+        277.46209716796875,
+        339.8043212890625,
+        289.0706787109375
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.26400756835938,
+        149.55642700195312,
+        343.77252197265625,
+        288.19342041015625
+      ],
+      "object_count": 2,
+      "object_indexes": [
+        43000,
+        73
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "80W",
+      "text_bbox": [
+        292.11322021484375,
+        440.7971496582031,
+        313.6021728515625,
+        452.4302062988281
+      ],
+      "other_text": null,
+      "other_bbox": [
+        89.9501724243164,
+        394.989990234375,
+        308.8008728027344,
+        513.5836181640625
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        107
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "2nd Stage",
+      "text_bbox": [
+        293.0242919921875,
+        500.37945556640625,
+        342.9452819824219,
+        512.0125122070312
+      ],
+      "other_text": null,
+      "other_bbox": [
+        89.9501724243164,
+        394.989990234375,
+        308.8008728027344,
+        513.5836181640625
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        107
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "Heat Load",
+      "text_bbox": [
+        293.0242919921875,
+        511.8174743652344,
+        341.1126403808594,
+        523.4505615234375
+      ],
+      "other_text": null,
+      "other_bbox": [
+        77.43821716308594,
+        383.644775390625,
+        345.04815673828125,
+        522.5740966796875
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        79000
+      ]
+    },
+    {
+      "severity": "WARN",
+      "kind": "text-fill-edge",
+      "page": 1,
+      "message": "Text partially overlaps the edge of 1 filled region(s)",
+      "text": "80W",
+      "text_bbox": [
+        302.784912109375,
+        215.99693298339844,
+        324.1831970214844,
+        227.6055450439453
+      ],
+      "other_text": null,
+      "other_bbox": [
+        92.58419799804688,
+        160.87820434570312,
+        320.748779296875,
+        282.5736389160156
+      ],
+      "object_count": 1,
+      "object_indexes": [
+        73
+      ]
+    }
+  ]
+}

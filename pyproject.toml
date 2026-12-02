@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rdk408s-performance-model"
+version = "1.0.0"
+description = "Vector digitization and steady-state surrogates for the SHI RDK-408S"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy", "scipy", "pandas", "scikit-learn", "pymupdf",
+    "PyYAML", "shapely", "matplotlib", "plotly", "tabulate", "threadpoolctl",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

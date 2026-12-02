@@ -1,0 +1,115 @@
+%---------------------------------------------------------------------------%
+%-                                                                         -%
+%-                附录 A：模型拟合代码与注释（正文模块）                   -%
+%-                                                                         -%
+%---------------------------------------------------------------------------%
+\chapter{模型拟合代码与注释}\label{app:fitting_code}
+
+以下代码在项目根目录按顺序运行。示例沿用正文的原厂数据和取点设置。完整流程可运行下列命令：
+\begin{lstlisting}[language=bash, numbers=none]
+python scripts/run_pipeline.py
+\end{lstlisting}
+
+\section{矢量图读取与温度标定}\label{app:sec_read_charts}
+
+读取两种频率的图谱。提取函数以刻度对应的 PDF 坐标和温度作线性标定，再按路径编号找到每条等负荷线。
+
+\begin{lstlisting}
+from pathlib import Path
+import numpy as np
+from cryocooler.digitize import read_charts, sampled
+
+# 读取原厂 PDF。YAML 记录已核对的刻度、路径段和负荷值。
+pdf = Path("data/raw") / "RDK-408S_RoHS_Capacity_Map.pdf"
+calibration = Path("configs/calibration.yaml")
+
+# read_charts 内部用 get_drawings 提取矢量路径，
+# 按图轴刻度换算温度。每个三次 Bézier 段细分为 128 段。
+charts = read_charts(pdf, calibration, subdivisions=128)
+data = {hz: sampled(chart, 50) for hz, chart in charts.items()}
+\end{lstlisting}
+
+\section{沿等负荷线等弧长取点}\label{app:sec_arc_sample}
+
+每条曲线按归一化弧长均匀取 50 点，每点使用所属曲线的标注负荷。下列函数摘自 \texttt{digitize.py}，保留了核心运算。
+
+\begin{lstlisting}
+# sampled 内部使用的等弧长算法，输入 points 是两列温度。
+def arc_sample(points, axis_spans, count):
+    # 先按两轴量程缩放温差，再计算归一化折线的累计长度。
+    steps = np.diff(points, axis=0) / axis_spans
+    lengths = np.linalg.norm(steps, axis=1)
+    distance = np.r_[0, np.cumsum(lengths)]
+
+    # 删除零长度段，确保插值横坐标严格递增。
+    keep = np.r_[True, np.diff(distance) > 0]
+    stations = np.linspace(0, distance[-1], count)
+    return np.column_stack([
+        np.interp(stations, distance[keep], coordinate[keep])
+        for coordinate in points.T
+    ])
+
+# 示例：取 50 Hz 一级首条等负荷线的 50 个点。
+chart = charts[50]
+contour, path = next(chart.temperature_curves())
+spans = np.ptp(chart.axes.limits, axis=1)
+points = arc_sample(path, spans, count=50)
+\end{lstlisting}
+
+\section{最小二乘拟合与单位还原}\label{app:sec_ols_fit}
+
+同一流程分别拟合两个频率、两个级别。以下以 $60\ \mathrm{Hz}$ 二级为例，实际求解与系数还原封装在 \texttt{models.py}。
+
+\begin{lstlisting}
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+from cryocooler.models import fit_polynomial
+
+# 拟合函数中的核心步骤，以 60 Hz 二级为例。
+table = data[60][2]
+X = table[["T1_K", "T2_K"]].to_numpy()
+q = table["load_W"].to_numpy()
+scaler = StandardScaler().fit(X)
+features = PolynomialFeatures(degree=2)
+design = features.fit_transform(scaler.transform(X))
+
+# 设计矩阵已含一列常数 1。拟合前用 SVD 检查列秩。
+assert np.linalg.matrix_rank(design) == design.shape[1]
+fit = LinearRegression(fit_intercept=False).fit(design, q)
+
+# 项目函数保存均值和标准差，按二项式展开回原始温标。
+model = fit_polynomial(X, q, degree=2)
+assert np.allclose(fit.coef_, model.coefficients)
+# 输出每一项的温度指数对和原始单位系数。
+print(list(zip(model.powers, model.physical_coefficients())))
+\end{lstlisting}
+
+\section{整线留出验证与拟合曲线绘制}\label{app:sec_validation_plot}
+
+示例留出二级 $8\ \mathrm{W}$ 曲线，按验证折计算误差。重建图沿用全量拟合的系数，并将原厂曲线与模型等值线叠加。
+
+\begin{lstlisting}
+from cryocooler.models import Domain
+from cryocooler.figures import chart_curves
+import matplotlib.pyplot as plt
+
+# 以 60 Hz 二级 8 W 为例，留出整条线并重新拟合。
+chart = charts[60]
+train = q != 8
+held = fit_polynomial(X[train], q[train], degree=2)
+dense = sampled(chart, 401)[2]
+test = dense.loc[dense["load_W"] == 8, ["T1_K", "T2_K"]]
+rmse = np.sqrt(np.mean((held.predict(test.to_numpy()) - 8)**2))
+print("Held contour RMSE (W):", rmse)
+
+# 重建对照图使用完整数据模型。只在原图多边形内计算。
+xx, yy, inside = Domain(chart.outline).grid(140)
+surface = np.full(xx.shape, np.nan)
+surface[inside] = model.predict(np.c_[xx[inside], yy[inside]])
+fig, ax = plt.subplots()
+chart_curves(ax, chart, stage_filter=2, annotate=True)
+ax.contour(xx, yy, surface, levels=np.unique(q),
+           colors="black", linestyles="dashed")
+ax.set(xlabel="T1 (K)", ylabel="T2 (K)")
+fig.savefig("60Hz_Q2_reconstruction_example.png", dpi=300)
+\end{lstlisting}

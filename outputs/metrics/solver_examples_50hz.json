@@ -1,0 +1,279 @@
+{
+  "forward": {
+    "T1_K": 55.0,
+    "T2_K": 12.0,
+    "frequency_Hz": 50,
+    "model": "poly2",
+    "in_calibration_domain": true,
+    "in_model_domain": true,
+    "Q1_W": 52.3992832868173,
+    "Q2_W": 12.570770150296113,
+    "digitization_p05_p95_W": [
+      [
+        52.33665891453301,
+        52.45908723852141
+      ],
+      [
+        12.517254934233264,
+        12.629571336425485
+      ]
+    ],
+    "warnings": [],
+    "interior_contour_cv_rmse_W": [
+      6.995020832695663,
+      0.6055825890240117
+    ],
+    "status": "ok"
+  },
+  "inverse": {
+    "Q1_W": 60.0,
+    "Q2_W": 8.0,
+    "frequency_Hz": 50,
+    "model": "poly2",
+    "converged": true,
+    "in_calibration_domain": true,
+    "multiple_solutions_found": false,
+    "solutions": [
+      {
+        "T1_K": 58.78640151607709,
+        "T2_K": 9.710899714323377,
+        "residual_W": [
+          0.0,
+          -1.7763568394002505e-15
+        ],
+        "optimizer_success": true,
+        "in_calibration_domain": true,
+        "jacobian_condition": 2.72040156271836,
+        "jacobian_scaled_condition": 1.6356947394434385,
+        "ill_conditioned": false
+      }
+    ],
+    "best_attempt": {
+      "T1_K": 58.78640151607709,
+      "T2_K": 9.710899714323377,
+      "residual_W": [
+        0.0,
+        -1.7763568394002505e-15
+      ],
+      "optimizer_success": true,
+      "in_calibration_domain": true,
+      "jacobian_condition": 2.72040156271836,
+      "jacobian_scaled_condition": 1.6356947394434385,
+      "ill_conditioned": false
+    },
+    "starts_tried": 41,
+    "T1_K": 58.78640151607709,
+    "T2_K": 9.710899714323377,
+    "residual_W": [
+      0.0,
+      -1.7763568394002505e-15
+    ],
+    "jacobian_condition": 2.72040156271836,
+    "jacobian_scaled_condition": 1.6356947394434385,
+    "warnings": [],
+    "status": "ok"
+  },
+  "manufacturer_Q60W_Q8W_T1_T2_K": [
+    62.10403886578976,
+    9.487571839927753
+  ],
+  "roundtrip": {
+    "Q1_W": 52.3992832868173,
+    "Q2_W": 12.570770150296113,
+    "frequency_Hz": 50,
+    "model": "poly2",
+    "converged": true,
+    "in_calibration_domain": true,
+    "multiple_solutions_found": false,
+    "solutions": [
+      {
+        "T1_K": 54.99999999999996,
+        "T2_K": 12.0,
+        "residual_W": [
+          -5.684341886080802e-14,
+          -1.7763568394002505e-15
+        ],
+        "optimizer_success": true,
+        "in_calibration_domain": true,
+        "jacobian_condition": 2.0416351738666343,
+        "jacobian_scaled_condition": 1.1373450842407293,
+        "ill_conditioned": false
+      }
+    ],
+    "best_attempt": {
+      "T1_K": 55.0,
+      "T2_K": 12.0,
+      "residual_W": [
+        0.0,
+        0.0
+      ],
+      "optimizer_success": true,
+      "in_calibration_domain": true,
+      "jacobian_condition": 2.041635173866635,
+      "jacobian_scaled_condition": 1.13734508424073,
+      "ill_conditioned": false
+    },
+    "starts_tried": 41,
+    "T1_K": 54.99999999999996,
+    "T2_K": 12.0,
+    "residual_W": [
+      -5.684341886080802e-14,
+      -1.7763568394002505e-15
+    ],
+    "jacobian_condition": 2.0416351738666343,
+    "jacobian_scaled_condition": 1.1373450842407293,
+    "warnings": [],
+    "status": "ok"
+  },
+  "corner_load_requests": [
+    {
+      "Q1_W": 0.0,
+      "Q2_W": 0.0,
+      "frequency_Hz": 50,
+      "model": "poly2",
+      "converged": false,
+      "in_calibration_domain": false,
+      "multiple_solutions_found": false,
+      "solutions": [],
+      "best_attempt": {
+        "T1_K": 24.597854229488,
+        "T2_K": 8.214615979913347,
+        "residual_W": [
+          3.3781670011965446,
+          0.1674017523372875
+        ],
+        "optimizer_success": true,
+        "in_calibration_domain": false,
+        "jacobian_condition": 2.2434455412888044,
+        "jacobian_scaled_condition": 1.0794516744182523,
+        "ill_conditioned": false
+      },
+      "starts_tried": 41,
+      "T1_K": null,
+      "T2_K": null,
+      "residual_W": null,
+      "jacobian_condition": null,
+      "jacobian_scaled_condition": null,
+      "warnings": [
+        "Multistart search found no admissible root."
+      ],
+      "status": "no_in_domain_root_found"
+    },
+    {
+      "Q1_W": 80.0,
+      "Q2_W": 0.0,
+      "frequency_Hz": 50,
+      "model": "poly2",
+      "converged": false,
+      "in_calibration_domain": false,
+      "multiple_solutions_found": false,
+      "solutions": [],
+      "best_attempt": {
+        "T1_K": 75.83777824201896,
+        "T2_K": 6.656160241518839,
+        "residual_W": [
+          -1.2116116631751197,
+          0.8949267250612003
+        ],
+        "optimizer_success": true,
+        "in_calibration_domain": false,
+        "jacobian_condition": 6.718906489662039,
+        "jacobian_scaled_condition": 4.464704297807164,
+        "ill_conditioned": false
+      },
+      "starts_tried": 41,
+      "T1_K": null,
+      "T2_K": null,
+      "residual_W": null,
+      "jacobian_condition": null,
+      "jacobian_scaled_condition": null,
+      "warnings": [
+        "Multistart search found no admissible root."
+      ],
+      "status": "no_in_domain_root_found"
+    },
+    {
+      "Q1_W": 0.0,
+      "Q2_W": 20.0,
+      "frequency_Hz": 50,
+      "model": "poly2",
+      "converged": false,
+      "in_calibration_domain": false,
+      "multiple_solutions_found": false,
+      "solutions": [],
+      "best_attempt": {
+        "T1_K": 30.346627701258413,
+        "T2_K": 20.694426516141707,
+        "residual_W": [
+          0.39491355289418095,
+          -0.7596066041857163
+        ],
+        "optimizer_success": true,
+        "in_calibration_domain": false,
+        "jacobian_condition": 28.785230542219978,
+        "jacobian_scaled_condition": 34.950844413895666,
+        "ill_conditioned": false
+      },
+      "starts_tried": 41,
+      "T1_K": null,
+      "T2_K": null,
+      "residual_W": null,
+      "jacobian_condition": null,
+      "jacobian_scaled_condition": null,
+      "warnings": [
+        "Multistart search found no admissible root."
+      ],
+      "status": "no_in_domain_root_found"
+    },
+    {
+      "Q1_W": 80.0,
+      "Q2_W": 20.0,
+      "frequency_Hz": 50,
+      "model": "poly2",
+      "converged": false,
+      "in_calibration_domain": false,
+      "multiple_solutions_found": false,
+      "solutions": [],
+      "best_attempt": {
+        "T1_K": 87.95086396009017,
+        "T2_K": 20.081144281830117,
+        "residual_W": [
+          -0.6786466529652699,
+          -0.2712126290994661
+        ],
+        "optimizer_success": true,
+        "in_calibration_domain": false,
+        "jacobian_condition": 74292623.77272882,
+        "jacobian_scaled_condition": 30892166.972370695,
+        "ill_conditioned": true
+      },
+      "starts_tried": 41,
+      "T1_K": null,
+      "T2_K": null,
+      "residual_W": null,
+      "jacobian_condition": null,
+      "jacobian_scaled_condition": null,
+      "warnings": [
+        "Multistart search found no admissible root."
+      ],
+      "status": "no_in_domain_root_found"
+    }
+  ],
+  "outside_example": {
+    "T1_K": 99.0,
+    "T2_K": 25.0,
+    "frequency_Hz": 50,
+    "model": "poly2",
+    "in_calibration_domain": false,
+    "in_model_domain": false,
+    "Q1_W": null,
+    "Q2_W": null,
+    "digitization_p05_p95_W": null,
+    "warnings": [],
+    "interior_contour_cv_rmse_W": [
+      6.995020832695663,
+      0.6055825890240117
+    ],
+    "status": "outside_calibration_domain"
+  }
+}

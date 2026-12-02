@@ -1,0 +1,33 @@
+{
+  "source_sha256": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
+  "config": {
+    "samples_per_contour": 50,
+    "density_sweep": [
+      10,
+      20,
+      50,
+      100,
+      200
+    ],
+    "seed": 408,
+    "monte_carlo_draws": 250,
+    "bezier_subdivisions": 128,
+    "axis_systematic_pt": 0.1,
+    "domain_grid": 140,
+    "geometry_tolerance_K": 0.001
+  },
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "python": "3.11.15",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "pymupdf": "2.2",
+    "PyYAML": "6.0.4",
+    "shapely": "2.2.0",
+    "matplotlib": "3.11.2",
+    "plotly": "7.2.0",
+    "tabulate": "0.10.0"
+  }
+}
