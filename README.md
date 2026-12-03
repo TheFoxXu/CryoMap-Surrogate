@@ -6,7 +6,7 @@
 
 | 需要做什么 | 打开 |
 | --- | --- |
-| 阅读按方法编排的论文 | [论文归档 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
+| 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
 | 输入两级温度，读取负荷并在图上定位 | [下载离线 Loadmap ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) · [HTML 文件页](outputs/figures/18_cubic_stage1_loadmap_interactive.html) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
