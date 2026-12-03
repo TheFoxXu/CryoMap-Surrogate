@@ -8,5 +8,4 @@
 ## 第三方材料许可
 
 - 厂家性能图及其原始标注归 SHI Cryogenics Group。仓库附上有来源标识的原图，供模型溯源与复算。
-- LaTeX 样式沿用 ucasthesis，保留原文件的作者与 GNU GPL v3 或更高版本声明。 [上游项目](https://github.com/mohuangrui/ucasthesis) · [GPL v3 文本](../outputs/latex/Style/COPYING)
 - 离线曲面和校准查看器使用 Plotly.js，分发文件保留上游声明。 [MIT 许可证](../outputs/figures/PLOTLY-LICENSE.txt)

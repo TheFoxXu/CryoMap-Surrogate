@@ -6,7 +6,7 @@
 
 | 需要做什么 | 打开 |
 | --- | --- |
-| 阅读按方法编排的论文 | [更新后的归档 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) · [方法扩展 Word 源稿](outputs/word/RDK-408S制冷功率拟合_论文正文_按方法编排版_补充最小二乘与正则化.docx) |
+| 阅读按方法编排的论文 | [论文归档 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
 | 输入两级温度，读取负荷并在图上定位 | [下载离线 Loadmap ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) · [HTML 文件页](outputs/figures/18_cubic_stage1_loadmap_interactive.html) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
@@ -33,10 +33,10 @@
 
 | 入口 | 曲线及计算口径 |
 | --- | --- |
-| 交互式 Loadmap | 边界和内部等负荷线均沿用原厂数字化曲线。两级分别查线，距该级曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次、二级二次公式计算。超出图谱时留空结果。 |
-| 静态图 18 及其 CSV | 实线为原厂边界，内部虚线由一级三次和二级二次模型生成。CSV 记录实际绘图顶点，适合复画静态图。 |
+| [交互式 Loadmap](outputs/figures/18_cubic_stage1_loadmap_interactive.html) · [离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 边界和内部等负荷线均沿用原厂数字化曲线。两级分别查线，距该级曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次、二级二次公式计算。超出图谱时留空结果。 |
+| [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) · [坐标 CSV](outputs/figures/18_cubic_stage1_loadmap.csv) | 实线为原厂边界，内部虚线由一级三次和二级二次模型生成。CSV 记录实际绘图顶点，适合复画静态图。 |
 | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) | 两级均使用二次模型。一级边界线加权，二级等权。 |
-| Python API 与命令行 | 默认用 `poly2` 对两个级别做二次正向预测或稳态温度反解。 |
+| [Python API](src/cryocooler/api.py) · [命令行](scripts/simulate.py) | 默认用 `poly2` 对两个级别做二次正向预测或稳态温度反解。 |
 
 例如，交互页在 50 Hz 下输入 62.104 K、9.488 K，能从两条原厂线分别读出 60.00 W、8.00 W。每个频率有 8 条原厂曲线和 16 个交点，默认每条曲线等弧长取 50 点。整线留出误差衡量对原厂图谱的复现，实机预测精度需用独立稳态测点验证。[取样与验证方法](docs/methodology.md)
 
@@ -95,14 +95,3 @@ linear = predict_load(T1=55, T2=12, frequency=50, model="linear_nd")
 | [src](src) · [scripts](scripts) · [notebooks](notebooks) · [tests](tests) | 模型实现、批处理脚本、分析笔记本和测试 |
 
 [数据字典](docs/data_dictionary.md) · [一阶与二阶误差棒报告](outputs/reports/linear_fit_comparison.md) · [误差棒图件](outputs/figures/16_linear_fit_errorbars.pdf) · [第三方来源与许可](docs/references.md)
-
-## 论文材料
-
-- [Word 正文](outputs/word/RDK-408S制冷功率拟合_论文正文.docx)收录一阶与二阶拟合和误差棒分析。
-- [归档 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf)由[方法扩展 Word](outputs/word/RDK-408S制冷功率拟合_论文正文_按方法编排版_补充最小二乘与正则化.docx)导出，覆盖取点、多项式回归、插值、正则化与加权、各方法比较和代码附录。
-- [初版 LaTeX 源稿](outputs/latex)可独立复编。在 `outputs/latex` 中创建 `../run_records/latex` 后，用 XeLaTeX 连续编译两次。
-
-```sh
-xelatex -output-directory=../run_records/latex main.tex
-xelatex -output-directory=../run_records/latex main.tex
-```
