@@ -6,7 +6,7 @@ import pytest
 
 from cryocooler import CapacityMap, predict_load, predict_temperature
 from cryocooler.models import UnidentifiablePolynomial, fit_interpolator, fit_polynomial
-from cryocooler.validation import metrics
+from cryocooler.validation import contour_error_bars, metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -110,3 +110,17 @@ def test_whole_contour_validation_summary_matches_exported_predictions():
     expected = cv.query("stage == 2 and frequency_Hz == 60 and model == 'poly2' "
                         "and strategy == 'contours' and split == 'interior'").iloc[0].RMSE_W
     assert metrics(partial.observed_W.to_numpy(), partial.predicted_W.to_numpy())["RMSE_W"] == pytest.approx(expected)
+
+
+def test_error_bars_separate_contour_bias_and_spread():
+    folds = pd.DataFrame({
+        "frequency_Hz": 50, "stage": 2, "model": "poly1", "strategy": "contours",
+        "split": ["boundary", "boundary", "interior", "interior"],
+        "held_load_W": [0, 0, 8, 8], "contour_id": ["Q2_0W", "Q2_0W", "Q2_8W", "Q2_8W"],
+        "observed_W": [0, 0, 8, 8], "predicted_W": [2, 4, 7, 7],
+    })
+    bars = contour_error_bars(folds).set_index("held_load_W")
+    np.testing.assert_allclose(bars.loc[[0, 8], "mean_predicted_W"], [3, 7])
+    np.testing.assert_allclose(bars.loc[[0, 8], "bias_W"], [3, -1])
+    np.testing.assert_allclose(bars.loc[[0, 8], "residual_sd_W"], [1, 0])
+    np.testing.assert_allclose(bars.RMSE_W**2, bars.bias_W**2 + bars.residual_sd_W**2)

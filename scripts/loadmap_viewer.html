@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>RDK-408S 交互式 Loadmap</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17283a;
+      --muted: #536579;
+      --border: #dce4eb;
+      --stage1: #0072b2;
+      --stage2: #a4401b;
+      --marker: #6d39b8;
+      font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 300px; color: var(--ink); background: #eef3f7; }
+    .shell { max-width: 1450px; margin: 0 auto; padding: 2.1rem 2.25rem 2.4rem; }
+    header { margin-bottom: 1.6rem; }
+    h1 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: -.04em; line-height: 1.18; }
+    main { display: grid; grid-template-columns: minmax(290px, 320px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; }
+    .controls { padding: 1.3rem; }
+    h2 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    fieldset { margin: 1.2rem 0; padding: 0; border: 0; }
+    legend, .field label { margin-bottom: .45rem; font-size: .9rem; font-weight: 650; display: block; }
+    .frequencies { display: flex; gap: .3rem; padding: .25rem; background: #edf3f7; border-radius: 9px; }
+    .frequencies label { flex: 1; position: relative; cursor: pointer; }
+    .frequencies input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .frequencies span { display: block; text-align: center; border-radius: 6px; padding: .48rem .5rem; font-weight: 650; color: var(--muted); }
+    .frequencies input:checked + span { background: #fff; color: #145980; box-shadow: 0 1px 4px #22384b24; }
+    .frequencies input:focus-visible + span, summary:focus-visible { outline: 2px solid #0072b2; outline-offset: 2px; }
+    .field { margin-bottom: .85rem; }
+    .measure { display: flex; align-items: center; gap: .5rem; padding: 0 .7rem; border: 1px solid #cad7e2; border-radius: 8px; }
+    .measure:focus-within { outline: 2px solid #0072b2; outline-offset: 1px; }
+    .measure input { width: 100%; min-width: 0; padding: .6rem 0; font: inherit; color: var(--ink); background: transparent; border: 0; outline: 0; }
+    .measure span { color: var(--muted); font-size: .88rem; }
+    .hint { margin: .55rem 0 1.2rem; font-size: .88rem; line-height: 1.55; color: var(--muted); }
+    .results { border-top: 1px solid var(--border); padding-top: 1.1rem; }
+    .readings { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-top: .75rem; }
+    .reading { background: #f4f8fc; padding: .7rem .65rem .75rem; border-radius: 8px; }
+    .reading:nth-child(2) { background: #fcf5ef; }
+    .reading label { display: block; color: var(--muted); font-size: .84rem; margin-bottom: .25rem; }
+    .reading output { font-size: clamp(1.15rem, 2vw, 1.65rem); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--stage1); }
+    .reading:nth-child(2) output { color: var(--stage2); }
+    .reading span { font-size: .85rem; color: var(--muted); }
+    .reading small { display: block; min-height: 1.2em; margin-top: .3rem; color: var(--muted); font-size: .78rem; }
+    #status { margin: .85rem 0 0; min-height: 2.8em; font-size: .88rem; line-height: 1.55; color: var(--muted); }
+    #status[data-state="warning"] { color: #963712; }
+    .plot-card { min-width: 0; overflow: hidden; }
+    .plot-head { padding: 1.15rem 1.35rem .15rem; }
+    .plot-head h2 { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
+    #chart-frequency { color: #155e87; font-size: .95rem; font-variant-numeric: tabular-nums; }
+    #loadmap { width: 100%; height: clamp(390px, 58vh, 640px); }
+    .map-legend { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .5rem; padding: .15rem 1.35rem 1.05rem; color: var(--muted); font-size: .85rem; }
+    .map-legend span { white-space: nowrap; display: inline-flex; align-items: center; gap: .38rem; }
+    .line { width: 1.25rem; border-top: 2px solid currentColor; }
+    .line.first { color: var(--stage1); }
+    .line.second { color: #c04f23; }
+    .line.dashed { border-top-style: dashed; }
+    .dot { height: .65rem; width: .65rem; border-radius: 50%; background: var(--marker); }
+    details { border-top: 1px solid var(--border); padding: .8rem 1.35rem .95rem; font-size: .88rem; color: var(--muted); }
+    summary { cursor: pointer; font-weight: 650; color: var(--ink); }
+    details p { margin: .65rem 0 .5rem; line-height: 1.55; }
+    table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: min(100%, 490px); }
+    th, td { border-bottom: 1px solid var(--border); padding: .29rem .5rem; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    @media (max-width: 880px) {
+      .shell { padding: 1.5rem; }
+      main { grid-template-columns: minmax(240px, 275px) minmax(0, 1fr); gap: 1rem; }
+    }
+    @media (max-width: 700px) {
+      .shell { padding: 1.1rem .8rem 1.4rem; }
+      main { grid-template-columns: minmax(0, 1fr); }
+      #loadmap { height: 410px; }
+      .plot-head, .map-legend, details { padding-left: .9rem; padding-right: .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>RDK-408S 交互式 Loadmap</h1>
+    </header>
+    <main>
+      <section class="controls card" aria-labelledby="conditions">
+        <h2 id="conditions">输入工况</h2>
+        <fieldset class="frequency-field">
+          <legend>运行频率</legend>
+          <div class="frequencies">
+            <label><input type="radio" name="frequency" value="50" checked><span>50 Hz</span></label>
+            <label><input type="radio" name="frequency" value="60"><span>60 Hz</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="t1">一级温度 T₁（K）</label>
+          <div class="measure"><input id="t1" type="number" inputmode="decimal" step="any" value="55"><span aria-hidden="true">K</span></div>
+        </div>
+        <div class="field">
+          <label for="t2">二级温度 T₂（K）</label>
+          <div class="measure"><input id="t2" type="number" inputmode="decimal" step="any" value="12"><span aria-hidden="true">K</span></div>
+        </div>
+        <p class="hint">输入温度后，右侧会标出工况点。</p>
+        <section class="results" aria-labelledby="results-title">
+          <h2 id="results-title">热负荷</h2>
+          <div class="readings">
+            <div class="reading"><label for="q1">一级 Q₁</label><output id="q1" for="t1 t2" aria-describedby="q1-source">—</output> <span>W</span><small id="q1-source"></small></div>
+            <div class="reading"><label for="q2">二级 Q₂</label><output id="q2" for="t1 t2" aria-describedby="q2-source">—</output> <span>W</span><small id="q2-source"></small></div>
+          </div>
+          <p id="status" role="status">正在载入图谱…</p>
+        </section>
+      </section>
+      <section class="plot-card card" aria-labelledby="map-title">
+        <div class="plot-head"><h2 id="map-title">制冷功率图谱 <span id="chart-frequency">50 Hz</span></h2></div>
+        <div id="loadmap" role="group" aria-label="一级与二级温度坐标上的制冷功率等值线"></div>
+        <div class="map-legend" aria-label="图例">
+          <span><i class="line first" aria-hidden="true"></i>一级 Q₁</span>
+          <span><i class="line second" aria-hidden="true"></i>二级 Q₂</span>
+          <span><i class="line" aria-hidden="true"></i>原厂边界</span>
+          <span><i class="line dashed" aria-hidden="true"></i>原厂内部等负荷线</span>
+          <span><i class="dot" aria-hidden="true"></i>输入工况</span>
+        </div>
+        <details>
+          <summary>取值规则与拟合公式</summary>
+          <p>按级别分别取值。输入点距该级原厂曲线不超过 <span id="line-tolerance"></span> K 时，读取该线标注值。其他图谱内的点使用拟合公式。</p>
+          <p>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。一级使用三次多项式，二级使用二次多项式。表中系数显示 9 位有效数字，计算使用完整精度。</p>
+          <table aria-label="物理温度单位下的多项式系数">
+            <thead><tr><th scope="col">多项式项</th><th scope="col">一级 Q₁ 系数</th><th scope="col">二级 Q₂ 系数</th></tr></thead>
+            <tbody id="coefficients"></tbody>
+          </table>
+          <p>全部曲线来自 SHI Cryogenics Group 的 RDK-408S Capacity Map（2021）。</p>
+        </details>
+      </section>
+    </main>
+  </div>
+  <script id="loadmap-data" type="application/json">__LOADMAP_DATA__</script>
+  <script>__PLOTLY_SOURCE__</script>
+  <script>
+    "use strict";
+    const data = JSON.parse(document.getElementById("loadmap-data").textContent);
+    document.getElementById("line-tolerance").textContent = data.tolerance_K;
+    const map = document.getElementById("loadmap");
+    const temperatures = [document.getElementById("t1"), document.getElementById("t2")];
+    const outputs = [document.getElementById("q1"), document.getElementById("q2")];
+    const sources = [document.getElementById("q1-source"), document.getElementById("q2-source")];
+    const status = document.getElementById("status");
+    const frequencyLabel = document.getElementById("chart-frequency");
+    const coefficientRows = document.getElementById("coefficients");
+    let tableFrequency;
+    let frame;
+    let pendingPlot = Promise.resolve();
+
+    function segmentDistanceSquared(x, y, ax, ay, bx, by) {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lengthSquared = dx * dx + dy * dy;
+      const fraction = lengthSquared === 0 ? 0 :
+        Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lengthSquared));
+      return (x - ax - fraction * dx) ** 2 + (y - ay - fraction * dy) ** 2;
+    }
+
+    function contains(point, outline, tolerance) {
+      const [x, y] = point;
+      let inside = false;
+      for (let index = 1; index < outline.length; index++) {
+        const [ax, ay] = outline[index - 1];
+        const [bx, by] = outline[index];
+        if (segmentDistanceSquared(x, y, ax, ay, bx, by) <= tolerance ** 2) return true;
+        if ((ay > y) !== (by > y) && x < ax + (y - ay) * (bx - ax) / (by - ay)) inside = !inside;
+      }
+      return inside;
+    }
+
+    function contourLoad(point, contours, stage, tolerance) {
+      const [x, y] = point;
+      let closest = tolerance ** 2;
+      let load = null;
+      for (const curve of contours) {
+        if (curve.stage !== stage) continue;
+        for (const [xs, ys] of curve.paths) {
+          for (let i = 1; i < xs.length; i++) {
+            const distance = segmentDistanceSquared(x, y, xs[i - 1], ys[i - 1], xs[i], ys[i]);
+            if (distance <= closest) {
+              closest = distance;
+              load = curve.load_W;
+            }
+          }
+        }
+      }
+      return load;
+    }
+
+    function predict(point, model) {
+      const z1 = (point[0] - model.center[0]) / model.scale[0];
+      const z2 = (point[1] - model.center[1]) / model.scale[1];
+      return model.powers.reduce((sum, [i, j], k) =>
+        sum + model.coefficients[k] * z1 ** i * z2 ** j, 0);
+    }
+
+    function fillCoefficients(models) {
+      const first = models[1];
+      const second = models[2];
+      const secondTerms = new Map(second.powers.map((power, index) =>
+        [power.join(","), second.physical_coefficients[index]]));
+      const variable = (name, n) => n === 0 ? "" : name + (n === 1 ? "" : "²³"[n - 2]);
+      const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
+      coefficientRows.replaceChildren(...first.powers.map(([i, j], index) => {
+        const row = document.createElement("tr");
+        for (const content of [
+          variable("T₁", i) + variable("T₂", j) || "1",
+          number(first.physical_coefficients[index]), number(secondTerms.get([i, j].join(","))),
+        ]) {
+          const cell = row.insertCell();
+          cell.textContent = content;
+        }
+        return row;
+      }));
+    }
+
+    function prepareChart(chart) {
+      const traces = [{
+        x: chart.outline_K.map(point => point[0]), y: chart.outline_K.map(point => point[1]),
+        mode: "lines", fill: "toself", fillcolor: "#edf4fa", line: {width: 0},
+        hoverinfo: "skip", name: "图谱适用域",
+      }];
+      const annotations = [];
+      for (const curve of chart.contours) {
+        const color = data.colors[curve.stage];
+        const stage = curve.stage === 1 ? "一级" : "二级";
+        for (const [x, y] of curve.paths) {
+          traces.push({
+            x, y, mode: "lines", name: `${stage} ${curve.load_W} W`,
+            line: {color, width: curve.boundary ? 2.4 : 1.8, dash: curve.boundary ? "solid" : "dash", simplify: false},
+            hovertemplate: `${stage} ${curve.load_W} W · ${curve.boundary ? "原厂边界" : "原厂等负荷线"}<br>` +
+              "T₁ %{x:.3f} K<br>T₂ %{y:.3f} K<extra></extra>",
+          });
+        }
+        annotations.push({
+          ...curve.label, yanchor: "middle", text: `${curve.load_W} W`,
+          font: {size: 12, color}, showarrow: false,
+        });
+      }
+      return {traces, annotations};
+    }
+
+    const plots = Object.fromEntries(Object.entries(data.charts).map(([frequency, chart]) =>
+      [frequency, prepareChart(chart)]));
+
+    function update() {
+      const frequency = document.querySelector('input[name="frequency"]:checked').value;
+      const chart = data.charts[frequency];
+      const base = plots[frequency];
+      const point = temperatures.map(input => input.valueAsNumber);
+      const valid = point.every(Number.isFinite);
+      const within = valid && contains(point, chart.outline_K, data.tolerance_K);
+      const onCurve = within ? [1, 2].map(stage => contourLoad(point, chart.contours, stage, data.tolerance_K)) : [];
+      const loads = onCurve.map((known, index) => known ?? predict(point, chart.models[index + 1]));
+      const methods = onCurve.map(known => known === null ? "拟合计算" : "原厂曲线");
+      const label = value => value.toFixed(2);
+      const [x, y] = point;
+      const traces = [...base.traces];
+      const overLimit = within && loads.some((load, stage) => load < 0 || load > (stage === 0 ? 80 : 20));
+      outputs.forEach((output, index) => { output.value = within ? label(loads[index]) : "—"; });
+      sources.forEach((source, index) => { source.textContent = methods[index] ?? ""; });
+      status.dataset.state = (valid && !within) || overLimit ? "warning" : "ready";
+      if (!valid) {
+        status.textContent = "请输入两个有效的温度值。";
+      } else if (!within) {
+        status.textContent = "该工况超出当前频率的原厂图谱范围。";
+      } else if (overLimit) {
+        status.textContent = "工况位于图谱内，拟合值超出原厂标注的负荷范围。";
+      } else {
+        status.textContent = `图上已标记 T₁ = ${label(x)} K，T₂ = ${label(y)} K。`;
+      }
+      frequencyLabel.textContent = `${frequency} Hz`;
+      if (tableFrequency !== frequency) {
+        fillCoefficients(chart.models);
+        tableFrequency = frequency;
+      }
+      if (within) {
+        traces.push({
+          x: [20, x, x], y: [y, y, 6], mode: "lines", hoverinfo: "skip",
+          name: "温度投影", line: {color: "#8f70b9", width: 1.2, dash: "dot"},
+        }, {
+          x: [x], y: [y], mode: "markers", name: "输入工况", customdata: [[...loads, ...methods]],
+          marker: {size: 13, color: "#6d39b8", line: {color: "#fff", width: 2.5}},
+          hovertemplate: "输入工况<br>T₁ %{x:.2f} K · T₂ %{y:.2f} K<br>" +
+            "Q₁ %{customdata[0]:.2f} W（%{customdata[2]}）<br>" +
+            "Q₂ %{customdata[1]:.2f} W（%{customdata[3]}）<extra></extra>",
+        });
+      }
+      const compact = map.clientWidth < 470;
+      return Plotly.react(map, traces, {
+        autosize: true,
+        uirevision: `${frequency}:${x}:${y}`,
+        showlegend: false,
+        paper_bgcolor: "#fff",
+        plot_bgcolor: "#fff",
+        font: {family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', color: "#17283a", size: 13},
+        margin: {l: compact ? 53 : 68, r: compact ? 18 : 30, t: 34, b: 62},
+        hovermode: "closest",
+        xaxis: {title: {text: "一级温度 T₁（K）", standoff: 12}, range: [20, 100],
+          tick0: 20, dtick: compact ? 20 : 10, gridcolor: "#e8eef3", showline: true, linecolor: "#677e94"},
+        yaxis: {title: {text: "二级温度 T₂（K）", standoff: 10}, range: [6, 22],
+          tick0: 6, dtick: 2, gridcolor: "#e8eef3", showline: true, linecolor: "#677e94"},
+        annotations: base.annotations.map(annotation => ({
+          ...annotation, font: {...annotation.font, size: compact ? 10 : 12},
+        })),
+      }, {
+        responsive: true, displaylogo: false, scrollZoom: false,
+        modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "sendChartToCloud"],
+        toImageButtonOptions: {filename: `rdk408s-loadmap-${frequency}hz`, scale: 2},
+      });
+    }
+
+    function scheduleUpdate() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        pendingPlot = pendingPlot.then(update).catch(error => {
+          console.error(error);
+          status.dataset.state = "warning";
+          status.textContent = "图谱载入失败，请重新打开此文件。";
+        });
+      });
+    }
+
+    temperatures.forEach(input => input.addEventListener("input", scheduleUpdate));
+    document.querySelectorAll('input[name="frequency"]').forEach(input =>
+      input.addEventListener("change", scheduleUpdate));
+    window.addEventListener("resize", scheduleUpdate);
+    scheduleUpdate();
+  </script>
+</body>
+</html>

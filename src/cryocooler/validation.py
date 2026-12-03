@@ -170,6 +170,24 @@ def pool_folds(folds: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def contour_error_bars(folds: pd.DataFrame) -> pd.DataFrame:
+    """Summarize bias and descriptive spread across sites on each held contour."""
+    key = ["frequency_Hz", "stage", "model", "strategy", "split", "held_load_W", "contour_id"]
+    rows = []
+    for values, frame in folds.groupby(key):
+        reference = frame.observed_W.to_numpy()
+        predicted = frame.predicted_W.to_numpy()
+        scores = metrics(reference, predicted)
+        valid = np.isfinite(predicted)
+        sd = np.std(predicted[valid] - reference[valid]) if valid.any() else np.nan
+        rows.append(dict(zip(key, values)) | {
+            "n_test": scores["n_test"], "n_scored": scores["n_scored"],
+            "mean_predicted_W": predicted[valid].mean() if valid.any() else np.nan,
+            "bias_W": scores["bias_W"], "residual_sd_W": sd, "RMSE_W": scores["RMSE_W"],
+        })
+    return pd.DataFrame(rows)
+
+
 def monte_carlo(chart: Chart, data: dict, draws: int, axis_error: float, seed: int):
     """Propagate bounded shared axis and smooth correlated contour line placement errors."""
     rng = np.random.default_rng(seed + chart.frequency)

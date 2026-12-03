@@ -84,6 +84,42 @@ def source_figure(pdf: Path, directory: Path) -> None:
         path.with_suffix(".svg").write_text(page.get_svg_image(text_as_path=True), encoding="utf-8")
 
 
+def linear_fit_errorbar_figure(bars, path: Path, alignment: Callable | None = None) -> None:
+    """Compare the signed holdout errors of both fits at matched contour loads."""
+    boundary = "#E9EDF1"
+    styles = {
+        "poly1": ("Linear", COLORS[1], "o", -.12),
+        "poly2": ("Quadratic", MUTED, "D", .12),
+    }
+    with plt.rc_context(SETTINGS):
+        fig, axes = plt.subplots(2, 2, figsize=(7.1, 5.1), sharey="col", layout="constrained")
+        for ax, ((frequency, stage), frame) in zip(axes.flat, bars.groupby(["frequency_Hz", "stage"])):
+            loads = sorted(frame.held_load_W.unique())
+            positions = {load: i for i, load in enumerate(loads)}
+            for load in frame.loc[frame.split == "boundary", "held_load_W"].unique():
+                position = positions[load]
+                ax.axvspan(position - .32, position + .32, color=boundary, lw=0, zorder=0)
+            ax.axhline(0, color=INK, lw=.65, ls="--", zorder=1)
+            for model, (_, color, marker, offset) in styles.items():
+                subset = frame[frame.model == model]
+                ax.errorbar(subset.held_load_W.map(positions) + offset, subset.bias_W,
+                            yerr=subset.residual_sd_W, fmt=marker, color=color, ms=3.8,
+                            markerfacecolor="white", capsize=3.1, barsabove=True,
+                            elinewidth=1.0, linestyle="none", zorder=2)
+            ax.set(xticks=list(positions.values()), xticklabels=[f"{load:g}" for load in loads],
+                   xlim=(-.48, len(loads) - .52))
+            ax.set_title(f"{frequency} Hz  |  Stage {stage}", loc="left")
+        handles = [Line2D([], [], color=color, marker=marker, markerfacecolor="white",
+                          linestyle="none", label=label)
+                   for label, color, marker, _ in styles.values()]
+        handles.append(Patch(fc=boundary, ec="none", label="Boundary contour"))
+        fig.legend(handles=handles, loc="outside upper center", ncols=3,
+                   title="Mean error ± 1 SD within each held contour")
+        fig.supylabel("Predicted minus reference load (W)", fontsize=9)
+        fig.supxlabel("Held contour load (W)", fontsize=9)
+        save_figure(fig, path, alignment)
+
+
 def chart_figures(chart, data, nodes, pair, full, folds, pooled, density, directory, count,
                   alignment=None) -> None:
     frequency = chart.frequency

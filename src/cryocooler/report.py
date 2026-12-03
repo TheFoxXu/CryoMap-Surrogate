@@ -13,10 +13,58 @@ def equation(stage: int, poly) -> str:
     variables = ["", "T1", "T2", "T1^2", "T2^2", "T1*T2"]
     expression = f"Q{stage} = {terms[0, 0]:.12g}"
     for power, var in zip(order[1:], variables[1:]):
+        if power not in terms:
+            continue
         coefficient = terms[power]
         symbol = "+" if coefficient >= 0 else "-"
         expression += f" {symbol} {abs(coefficient):.12g}*{var}"
     return expression
+
+
+def linear_fit_report(config: dict, results: dict, tables: dict, bars: pd.DataFrame) -> str:
+    """Record matched model errors and the meaning of the contour error bars."""
+    keys = ["frequency_Hz", "stage", "model"]
+    fits = tables["reconstruction"].query('strategy == "contours" and model in ["poly1", "poly2"]')
+    folds = tables["contour_cv"].query('strategy == "contours" and model in ["poly1", "poly2"]')
+    summary = fits.set_index(keys)[["RMSE_W"]].rename(columns={"RMSE_W": "重建"})
+    summary = summary.join(folds.pivot(index=keys, columns="split", values="RMSE_W"))
+    summary = summary.rename(columns={"boundary": "边界留出", "interior": "内部留出"}).reset_index()
+    summary["model"] = summary.model.map({"poly1": "一阶", "poly2": "二阶"})
+    summary = summary.rename(columns={"frequency_Hz": "频率（Hz）", "stage": "级别", "model": "模型"})
+    worst = bars.query('model == "poly1"').sort_values("RMSE_W", ascending=False).iloc[0]
+    paired = bars.pivot(index=["frequency_Hz", "stage", "held_load_W"], columns="model", values="RMSE_W").dropna()
+    n_lower = int((paired.poly2 < paired.poly1).sum())
+    n_sites = int(bars.n_test.iloc[0])
+    sections = [
+        "# 一阶线性拟合与误差棒分析",
+        "## 模型与比较口径",
+        f"用普通最小二乘拟合 Q = c₀ + c₁T1 + c₂T2。两种频率、两个级别独立估计，"
+        f"每条等负荷线取 {config['samples_per_contour']} 点。一阶与二阶使用相同的训练点及整条曲线留出划分。"
+        "下式温度用 K，制冷功率用 W。",
+    ]
+    for frequency, item in results.items():
+        linear = item["poly1"]
+        sections += [f"**{frequency} Hz**", "```text\n" + equation(1, linear.first) + "\n"
+                     + equation(2, linear.second) + "\n```"]
+    sections += [
+        "## 每条留出曲线的误差棒",
+        f"每次留出一条完整曲线，在该线上均匀取 {n_sites} 个评估点。图中圆点或菱形为各点残差的平均值"
+        "（预测负荷减标注负荷），半棒长为残差的总体标准差（ddof=0），单位 W。"
+        "灰底对应各级别的最低和最高标注负荷。曲线上各点属于同一条数字化曲线，"
+        "误差棒描述沿线波动，实验测量不确定度和置信区间需另行估计。",
+        "![一阶与二阶留线误差棒](../figures/16_linear_fit_errorbars.png)",
+        "[图件 PDF](../figures/16_linear_fit_errorbars.pdf) · "
+        "[逐曲线误差棒数据](../metrics/linear_fit_errorbars.csv) · "
+        "[留出点预测](../metrics/heldout_predictions.csv)",
+        "## RMSE 对比（W）",
+        md_table(summary[["频率（Hz）", "级别", "模型", "重建", "内部留出", "边界留出"]]),
+        f"二阶在 {len(paired)} 条配对评估曲线中的 {n_lower} 条上取得较低 RMSE。"
+        f"一阶误差最大的折出现在 {int(worst.frequency_Hz)} Hz、第 {int(worst.stage)} 级、"
+        f"标注负荷 {worst.held_load_W:g} W，RMSE 为 {worst.RMSE_W:.3f} W。"
+        f"该折平均残差为 {worst.bias_W:+.3f} W，标准差为 {worst.residual_sd_W:.3f} W。"
+        "棒较短时仍可能有明显的偏差。RMSE 的平方等于平均残差的平方加残差方差。",
+    ]
+    return "\n\n".join(sections) + "\n"
 
 
 def research_report(config: dict, results: dict, tables: dict) -> str:

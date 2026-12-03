@@ -80,16 +80,24 @@ class UnidentifiablePolynomial(ValueError):
         super().__init__(f"Design rank {rank}/{terms}, condition={condition:g}")
 
 
-def fit_polynomial(temperatures: Array, load: Array, degree: int) -> Polynomial:
+def fit_polynomial(temperatures: Array, load: Array, degree: int, *,
+                   sample_weight: Array | None = None) -> Polynomial:
+    """Fit a polynomial by least squares with optional nonnegative weights per row."""
     scaler = StandardScaler().fit(temperatures)
     features = PolynomialFeatures(degree=degree)
     design = features.fit_transform(scaler.transform(temperatures))
-    singular = np.linalg.svd(design, compute_uv=False)
+    weighted_design = design
+    if sample_weight is not None:
+        weights = np.asarray(sample_weight)
+        if weights.shape != (len(design),) or not np.isfinite(weights).all() or (weights < 0).any():
+            raise ValueError("Sample weights must be finite, nonnegative and match the training rows.")
+        weighted_design = design * np.sqrt(weights)[:, None]
+    singular = np.linalg.svd(weighted_design, compute_uv=False)
     rank = int(np.sum(singular > singular[0] * max(design.shape) * np.finfo(float).eps))
     condition = float(singular[0] / singular[-1]) if rank == design.shape[1] else np.inf
     if rank < design.shape[1]:
         raise UnidentifiablePolynomial(rank, design.shape[1], condition)
-    regressor = LinearRegression(fit_intercept=False).fit(design, load)
+    regressor = LinearRegression(fit_intercept=False).fit(design, load, sample_weight=sample_weight)
     return Polynomial(features.powers_, regressor.coef_, scaler.mean_, scaler.scale_, rank, condition)
 
 

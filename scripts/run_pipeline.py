@@ -14,11 +14,11 @@ import yaml
 
 from cryocooler.api import CapacityMap
 from cryocooler.digitize import XY, inspect_pdf, read_charts
-from cryocooler.figures import chart_figures, source_figure
+from cryocooler.figures import chart_figures, linear_fit_errorbar_figure, source_figure
 from cryocooler.models import INTERPOLATORS, Domain, PolynomialPair, fit_interpolator
-from cryocooler.report import research_report
+from cryocooler.report import linear_fit_report, research_report
 from cryocooler.validation import (
-    common_support_scores, compare_local_trends, extract, monte_carlo, pool_folds,
+    common_support_scores, compare_local_trends, contour_error_bars, extract, monte_carlo, pool_folds,
     regional_physics, validate,
 )
 from download_data import ROOT, SHA256, download
@@ -169,7 +169,7 @@ def run(root: Path, config_path: Path, local_pdf: Path | None, auditor: Path | N
                                        common, trends, draw_frame, mc_examples)):
             tables[name].append(table)
         results[frequency] = {
-            "qa": qa, "node_count": len(nodes), "poly2": pair,
+            "qa": qa, "node_count": len(nodes), "poly1": pairs["poly1"], "poly2": pair,
             "sample_count": {stage: len(table) for stage, table in samples.items()},
             "physics": physics, "trends": trends, "examples": examples,
         }
@@ -180,6 +180,12 @@ def run(root: Path, config_path: Path, local_pdf: Path | None, auditor: Path | N
     combined = {name: pd.concat(frames, ignore_index=True) for name, frames in tables.items()}
     for name, table in combined.items():
         table.to_csv(metrics / f"{name}.csv", index=False)
+    matched = combined["heldout_predictions"].query('strategy == "contours" and model in ["poly1", "poly2"]')
+    bars = contour_error_bars(matched)
+    bars.to_csv(metrics / "linear_fit_errorbars.csv", index=False)
+    linear_fit_errorbar_figure(bars, figs / "16_linear_fit_errorbars", alignment)
+    (reports / "linear_fit_comparison.md").write_text(
+        linear_fit_report(config, results, combined, bars), encoding="utf-8")
     write_json(run_records / "run_manifest.json", {
         "source_sha256": SHA256, "config": config, "platform": platform.platform(),
         "python": platform.python_version(),

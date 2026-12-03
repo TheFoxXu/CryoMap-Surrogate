@@ -34,6 +34,21 @@ linear = predict_load(T1=55, T2=12, frequency=50, model="linear_nd")
 
 `CapacityMap(frequency, model_directory=...)` 可以读取迁移后的 `outputs/models`。加入新模型时实现 `Surrogate` 协议中的批量 `predict` 与 `jacobian`，复用交点或曲线数据和留出协议。
 
+## 命令行稳态模拟
+
+安装项目后，在仓库根目录运行以下命令。脚本读取 `outputs/models` 中已拟合的模型，输出含求解状态和单位的 JSON。温度输入按 T1、T2 排列，热负荷输入按 Q1、Q2 排列。默认使用二次回归，可通过 `--degree` 指定 1–5 阶。
+
+```sh
+python scripts/simulate.py --frequency 50 --temperatures 55 12
+python scripts/simulate.py --frequency 60 --loads 60 8
+```
+
+## 交互式 Loadmap
+
+用浏览器打开[离线 HTML](outputs/figures/18_cubic_stage1_loadmap_interactive.html)，选择频率并输入两级温度。图中的边界和内部等负荷线均为原厂数字化曲线。输入点距该级原厂线不超过配置中的几何容差时，直接读取负荷标注。图谱内的其他点按一级三次、二级二次公式分别计算。页面会标记工况点并显示各级结果来源，展开图下方可查看拟合系数。
+
+修改数据或显示样式后，在项目根目录运行 `python scripts/build_interactive_loadmap.py` 重新生成页面。
+
 ## 产出位置
 
 | 路径 | 内容 |
@@ -44,10 +59,10 @@ linear = predict_load(T1=55, T2=12, frequency=50, model="linear_nd")
 | [outputs/word](outputs/word) | 可编辑的 Word 论文正文及代码附录 |
 | [outputs/pdf](outputs/pdf) | 论文 PDF 成稿 |
 | [outputs/latex](outputs/latex) | 可编辑的 LaTeX 源稿、样式和插图 |
-| [outputs/reports](outputs/reports) | 中文研究报告及英文摘要 |
+| [outputs/reports](outputs/reports) | 中文研究报告、英文摘要及[一阶拟合与误差棒分析](outputs/reports/linear_fit_comparison.md) |
 | [outputs/models](outputs/models) | JSON 模型包、物理系数和 Monte Carlo 系数样本 |
 | [outputs/metrics](outputs/metrics) | 回归与插值误差、留线预测、采样密度、局部趋势和求解记录 |
-| [outputs/figures](outputs/figures) | 15 类英文图件，PNG、SVG、PDF；两级交互曲面附 HTML |
+| [outputs/figures](outputs/figures) | 英文图件含[一阶与二阶对照误差棒](outputs/figures/16_linear_fit_errorbars.pdf)，两级交互曲面附 HTML |
 | [outputs/qa](outputs/qa) | 图件质量检查和交付复核 |
 | [outputs/run_records](outputs/run_records) | 已验证的环境清单。运行日志和编译文件在本地生成 |
 
