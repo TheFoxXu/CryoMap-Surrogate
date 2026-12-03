@@ -6,12 +6,12 @@
 
 | 需要做什么 | 打开 |
 | --- | --- |
-| 输入两级温度，读取负荷并在图上定位 | [离线交互式 Loadmap](outputs/figures/18_cubic_stage1_loadmap_interactive.html) |
+| 输入两级温度，读取负荷并在图上定位 | [下载离线 Loadmap ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) · [HTML 文件页](outputs/figures/18_cubic_stage1_loadmap_interactive.html) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
 | 查阅模型精度和适用条件 | [研究报告](outputs/reports/research_report.md) · [整线留出指标](outputs/metrics/contour_cv.csv) · [适用范围](docs/limitations.md) |
 
-从 GitHub 下载交互式 HTML 后，用浏览器打开文件即可离线使用。选择频率后输入两级温度（K），页面显示两级热负荷（W）、结果来源和工况点。
+登录 GitHub 后下载 ZIP，解压并双击其中的 `18_cubic_stage1_loadmap_interactive.html`，用 Chrome、Edge 或 Safari 打开。也可在 HTML 文件页使用 **Download raw file** 保存原始文件，GitHub 的文件预览只用于查看源文件。打开本地 HTML 后即可离线输入两级温度（K），读取两级热负荷（W）、结果来源和工况点。
 
 ## 图谱与计算口径
 
@@ -48,7 +48,7 @@ python -m pytest
 
 - `python scripts/run_pipeline.py --digitize-only` 只重建数字化数据。采样数、随机种子和蒙特卡洛次数可通过 `--config` 指定。[默认配置](configs/default.yaml)
 - `python scripts/inspect_calibration.py 60` 生成原厂 PDF 路径与分段的离线查看器。[校准配置](configs/calibration.yaml)
-- 修改图谱数据或交互页模板后，重新运行 `python scripts/build_interactive_loadmap.py` 即可生成单文件 HTML。
+- 修改图谱数据或交互页模板后，重新运行 `python scripts/build_interactive_loadmap.py` 即可生成单文件 HTML 和 ZIP 下载包。
 
 ## 命令行与 Python API
 

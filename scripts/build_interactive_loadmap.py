@@ -1,6 +1,7 @@
 """Build a standalone viewer with manufacturer contours and the off-contour load fits."""
 import json
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from plotly.offline import get_plotlyjs
 
@@ -40,6 +41,8 @@ def main() -> None:
     destination = ROOT / "outputs/figures/18_cubic_stage1_loadmap_interactive.html"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(result, encoding="utf-8")
+    with ZipFile(destination.with_suffix(".zip"), "w") as archive:
+        archive.writestr(ZipInfo(destination.name), result, compress_type=ZIP_DEFLATED)
     print(destination)
 
 
