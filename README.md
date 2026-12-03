@@ -13,6 +13,19 @@
 
 登录 GitHub 后下载 ZIP，解压并双击其中的 `18_cubic_stage1_loadmap_interactive.html`，用 Chrome、Edge 或 Safari 打开。也可在 HTML 文件页使用 **Download raw file** 保存原始文件，GitHub 的文件预览只用于查看源文件。打开本地 HTML 后即可离线输入两级温度（K），读取两级热负荷（W）、结果来源和工况点。
 
+## Python 计算源码
+
+| 计算步骤 | 源码入口 |
+| --- | --- |
+| 校准 PDF 坐标、提取等负荷线、计算交点并取样 | [digitize.py](src/cryocooler/digitize.py) · [数据提取笔记本](notebooks/02_data_extraction.ipynb) |
+| 生成多项式项并用最小二乘拟合 | [models.py](src/cryocooler/models.py) · [拟合笔记本](notebooks/03_polynomial_regression.ipynb) |
+| 整线留出、误差与边界检查 | [validation.py](src/cryocooler/validation.py) · [验证笔记本](notebooks/04_model_validation.ipynb) |
+| 已知温度求热负荷、已知热负荷反解温度 | [api.py](src/cryocooler/api.py) · [simulate.py](scripts/simulate.py) |
+| 从原厂 PDF 跑完整计算流程 | [run_pipeline.py](scripts/run_pipeline.py) |
+| 拟合分级模型、生成离线 Loadmap | [plot_loadmap.py](scripts/plot_loadmap.py) · [build_interactive_loadmap.py](scripts/build_interactive_loadmap.py) |
+
+Python 完成原图提取、模型拟合和验证。离线页在生成时写入拟合系数，打开后由浏览器内的 JavaScript 查线或代入公式计算。[交互页模板](scripts/loadmap_viewer.html)
+
 ## 图谱与计算口径
 
 | 入口 | 曲线及计算口径 |
