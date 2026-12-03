@@ -14,7 +14,7 @@
 
 登录 GitHub 后下载 ZIP，解压并双击其中的 `18_cubic_stage1_loadmap_interactive.html`，用 Chrome、Edge 或 Safari 打开。也可在 HTML 文件页使用 **Download raw file** 保存原始文件，GitHub 的文件预览只用于查看源文件。打开本地 HTML 后即可离线输入两级温度（K），读取两级热负荷（W）、结果来源和工况点。
 
-## 按论文章节查看
+## 按章节查看
 
 | 论文章节 | 计算代码 | 数据与图件 |
 | --- | --- | --- |
