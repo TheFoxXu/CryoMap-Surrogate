@@ -7,12 +7,12 @@
 | 需要做什么 | 打开 |
 | --- | --- |
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
-| 输入两级温度，读取负荷并在图上定位 | [下载离线 Loadmap ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) · [HTML 文件页](outputs/figures/18_cubic_stage1_loadmap_interactive.html) |
+| 输入两级温度，读取负荷并在图上定位 | [打开在线 Loadmap](https://caicai050115.github.io/rdk408s-loadmap/) · [下载离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
-| 查阅模型精度和适用条件 | [研究报告](outputs/reports/research_report.md) · [整线留出指标](outputs/metrics/contour_cv.csv) · [适用范围](docs/limitations.md) |
+| 查阅各方法的精度和适用条件 | [第五节各方法比较](outputs/reports/section5_method_comparison.md) · [研究报告](outputs/reports/research_report.md) · [适用范围](docs/limitations.md) |
 
-登录 GitHub 后下载 ZIP，解压并双击其中的 `18_cubic_stage1_loadmap_interactive.html`，用 Chrome、Edge 或 Safari 打开。也可在 HTML 文件页使用 **Download raw file** 保存原始文件，GitHub 的文件预览只用于查看源文件。打开本地 HTML 后即可离线输入两级温度（K），读取两级热负荷（W）、结果来源和工况点。
+在线版可直接用浏览器打开。离线使用时，登录 GitHub 下载 ZIP，解压后双击 `18_cubic_stage1_loadmap_interactive.html`。也可从 HTML 文件页下载原始文件。两个版本均可输入两级温度（K），读取两级热负荷（W）、结果来源和工况点。[离线 HTML 文件页](outputs/figures/18_cubic_stage1_loadmap_interactive.html)
 
 ## 按章节查看
 
@@ -22,7 +22,7 @@
 | **2 多项式回归** | [最小二乘拟合](src/cryocooler/models.py) · [拟合笔记本](notebooks/03_polynomial_regression.ipynb) · [稳态求解](src/cryocooler/api.py) | [模型与系数](outputs/models) · [拟合阶数对比](outputs/metrics/reconstruction.csv) · [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) |
 | **3 插值方法** | [交点线性、Clough–Tocher 和 RBF 插值](src/cryocooler/models.py) | [共同覆盖点重建指标](outputs/metrics/matched_reconstruction_support.csv) · [插值与适用范围](docs/limitations.md) |
 | **4 正则化、单调约束与边界加权** | [边界加权二次拟合](scripts/plot_loadmap.py) | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) · [方法扩展稿](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
-| **5 各方法比较** | [整线留出、误差和边界检查](src/cryocooler/validation.py) · [验证笔记本](notebooks/04_model_validation.ipynb) | [整线留出指标](outputs/metrics/contour_cv.csv) · [逐点预测](outputs/metrics/heldout_predictions.csv) · [误差棒报告](outputs/reports/linear_fit_comparison.md) |
+| **5 各方法比较** | [整线留出、误差和边界检查](src/cryocooler/validation.py) · [验证笔记本](notebooks/04_model_validation.ipynb) | [第五节表格与图件](outputs/reports/section5_method_comparison.md) · [整线留出指标](outputs/metrics/contour_cv.csv) · [11 种方法共同测试点 CSV](outputs/metrics/section5_common_interior_rmse.csv) |
 | **附录 A 模型拟合代码与注释** | [主流程脚本](scripts/run_pipeline.py) · [命令行求解](scripts/simulate.py) | [运行配置与依赖版本](outputs/run_records/run_manifest.json) |
 
 方法扩展稿还记录了相邻负荷线插值、允许外推的分段估算、岭回归和单调约束等探索对比。上表链接到当前仓库能直接执行的对应流程。
@@ -33,7 +33,7 @@
 
 | 入口 | 曲线及计算口径 |
 | --- | --- |
-| [交互式 Loadmap](outputs/figures/18_cubic_stage1_loadmap_interactive.html) · [离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 边界和内部等负荷线均沿用原厂数字化曲线。两级分别查线，距该级曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次、二级二次公式计算。超出图谱时留空结果。 |
+| [在线 Loadmap](https://caicai050115.github.io/rdk408s-loadmap/) · [离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 边界和内部等负荷线均沿用原厂数字化曲线。两级分别查线，距该级曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次、二级二次公式计算。超出图谱时留空结果。 |
 | [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) · [坐标 CSV](outputs/figures/18_cubic_stage1_loadmap.csv) | 实线为原厂边界，内部虚线由一级三次和二级二次模型生成。CSV 记录实际绘图顶点，适合复画静态图。 |
 | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) | 两级均使用二次模型。一级边界线加权，二级等权。 |
 | [Python API](src/cryocooler/api.py) · [命令行](scripts/simulate.py) | 默认用 `poly2` 对两个级别做二次正向预测或稳态温度反解。 |
