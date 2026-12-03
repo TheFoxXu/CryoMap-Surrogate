@@ -6,6 +6,7 @@
 
 | 需要做什么 | 打开 |
 | --- | --- |
+| 阅读按方法编排的论文 | [更新后的归档 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) · [方法扩展 Word 源稿](outputs/word/RDK-408S制冷功率拟合_论文正文_按方法编排版_补充最小二乘与正则化.docx) |
 | 输入两级温度，读取负荷并在图上定位 | [下载离线 Loadmap ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) · [HTML 文件页](outputs/figures/18_cubic_stage1_loadmap_interactive.html) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
@@ -13,18 +14,20 @@
 
 登录 GitHub 后下载 ZIP，解压并双击其中的 `18_cubic_stage1_loadmap_interactive.html`，用 Chrome、Edge 或 Safari 打开。也可在 HTML 文件页使用 **Download raw file** 保存原始文件，GitHub 的文件预览只用于查看源文件。打开本地 HTML 后即可离线输入两级温度（K），读取两级热负荷（W）、结果来源和工况点。
 
-## Python 计算源码
+## 按论文章节查看
 
-| 计算步骤 | 源码入口 |
-| --- | --- |
-| 校准 PDF 坐标、提取等负荷线、计算交点并取样 | [digitize.py](src/cryocooler/digitize.py) · [数据提取笔记本](notebooks/02_data_extraction.ipynb) |
-| 生成多项式项并用最小二乘拟合 | [models.py](src/cryocooler/models.py) · [拟合笔记本](notebooks/03_polynomial_regression.ipynb) |
-| 整线留出、误差与边界检查 | [validation.py](src/cryocooler/validation.py) · [验证笔记本](notebooks/04_model_validation.ipynb) |
-| 已知温度求热负荷、已知热负荷反解温度 | [api.py](src/cryocooler/api.py) · [simulate.py](scripts/simulate.py) |
-| 从原厂 PDF 跑完整计算流程 | [run_pipeline.py](scripts/run_pipeline.py) |
-| 拟合分级模型、生成离线 Loadmap | [plot_loadmap.py](scripts/plot_loadmap.py) · [build_interactive_loadmap.py](scripts/build_interactive_loadmap.py) |
+| 论文章节 | 计算代码 | 数据与图件 |
+| --- | --- | --- |
+| **1 取点方法** | [PDF 校准与矢量提取](src/cryocooler/digitize.py) · [提取笔记本](notebooks/02_data_extraction.ipynb) | [原厂 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) · [中心线与校准](data/interim) · [交点及分级样本](data/processed) |
+| **2 多项式回归** | [最小二乘拟合](src/cryocooler/models.py) · [拟合笔记本](notebooks/03_polynomial_regression.ipynb) · [稳态求解](src/cryocooler/api.py) | [模型与系数](outputs/models) · [拟合阶数对比](outputs/metrics/reconstruction.csv) · [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) |
+| **3 插值方法** | [交点线性、Clough–Tocher 和 RBF 插值](src/cryocooler/models.py) | [共同覆盖点重建指标](outputs/metrics/matched_reconstruction_support.csv) · [插值与适用范围](docs/limitations.md) |
+| **4 正则化、单调约束与边界加权** | [边界加权二次拟合](scripts/plot_loadmap.py) | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) · [方法扩展稿](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
+| **5 各方法比较** | [整线留出、误差和边界检查](src/cryocooler/validation.py) · [验证笔记本](notebooks/04_model_validation.ipynb) | [整线留出指标](outputs/metrics/contour_cv.csv) · [逐点预测](outputs/metrics/heldout_predictions.csv) · [误差棒报告](outputs/reports/linear_fit_comparison.md) |
+| **附录 A 模型拟合代码与注释** | [主流程脚本](scripts/run_pipeline.py) · [命令行求解](scripts/simulate.py) | [运行配置与依赖版本](outputs/run_records/run_manifest.json) |
 
-Python 完成原图提取、模型拟合和验证。离线页在生成时写入拟合系数，打开后由浏览器内的 JavaScript 查线或代入公式计算。[交互页模板](scripts/loadmap_viewer.html)
+方法扩展稿还记录了相邻负荷线插值、允许外推的分段估算、岭回归和单调约束等探索对比。上表链接到当前仓库能直接执行的对应流程。
+
+离线应用在以上结果的基础上封装了查线和计算。Python 生成模型系数及原厂曲线数据，浏览器内的 JavaScript 在打开页面后执行查线和公式计算。[生成脚本](scripts/build_interactive_loadmap.py) · [交互页模板](scripts/loadmap_viewer.html)
 
 ## 图谱与计算口径
 
@@ -96,8 +99,8 @@ linear = predict_load(T1=55, T2=12, frequency=50, model="linear_nd")
 ## 论文材料
 
 - [Word 正文](outputs/word/RDK-408S制冷功率拟合_论文正文.docx)收录一阶与二阶拟合和误差棒分析。
-- [方法扩展 Word](outputs/word/RDK-408S制冷功率拟合_论文正文_按方法编排版_补充最小二乘与正则化.docx)补充不同插值、加权和正则化方法的讨论。可复算的基准结果与流程见上面的研究报告和源码入口。
-- [归档 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf)对应保留的[LaTeX 源稿](outputs/latex)。在 `outputs/latex` 中创建 `../run_records/latex` 后，用 XeLaTeX 连续编译两次。
+- [归档 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf)由[方法扩展 Word](outputs/word/RDK-408S制冷功率拟合_论文正文_按方法编排版_补充最小二乘与正则化.docx)导出，覆盖取点、多项式回归、插值、正则化与加权、各方法比较和代码附录。
+- [初版 LaTeX 源稿](outputs/latex)可独立复编。在 `outputs/latex` 中创建 `../run_records/latex` 后，用 XeLaTeX 连续编译两次。
 
 ```sh
 xelatex -output-directory=../run_records/latex main.tex
