@@ -19,3 +19,10 @@
 | 预测区间 | p05_W, p50_W, p95_W | 指定读数扰动下预测功率的百分位 |
 
 每条曲线的温度坐标是相关读数。只有原厂标注为训练标签。模型生成的值在模型与指标目录内供验证或调用。
+
+## 制图数据
+
+| 数据 | 字段与用途 |
+| --- | --- |
+| 原厂矢量中心线 | 按 `stage`、`load_W` 分组并按 `vertex` 连线。两列温度坐标单位均为 K，交互页使用这组曲线。 [50 Hz](../data/interim/vector_centerlines_50hz.csv) · [60 Hz](../data/interim/vector_centerlines_60hz.csv) |
+| 静态拟合图坐标 | 按 `frequency_Hz`、`stage`、`load_W`、`segment_id` 分组并按 `point_index` 连线。`curve_source` 记录曲线来源，`fit_degree` 记录内部等值线的阶数，原厂边界留空。 [图 18 CSV](../outputs/figures/18_cubic_stage1_loadmap.csv) |
