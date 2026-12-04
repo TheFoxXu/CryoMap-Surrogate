@@ -7,7 +7,7 @@
 | 需要做什么 | 打开 |
 | --- | --- |
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
-| 输入两级温度，读取负荷并在图上定位 | [打开在线 Loadmap](https://caicai050115.github.io/rdk408s-loadmap/) · [下载离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
+| 输入两级温度，读取负荷并在图上定位 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [下载离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
 | 查阅各方法的精度和适用条件 | [第五节各方法比较](outputs/reports/section5_method_comparison.md) · [研究报告](outputs/reports/research_report.md) · [适用范围](docs/limitations.md) |
@@ -33,7 +33,7 @@
 
 | 入口 | 曲线及计算口径 |
 | --- | --- |
-| [在线 Loadmap](https://caicai050115.github.io/rdk408s-loadmap/) · [离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 边界和内部等负荷线均沿用原厂数字化曲线。两级分别查线，距该级曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次、二级二次公式计算。超出图谱时留空结果。 |
+| [在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 边界和内部等负荷线均沿用原厂数字化曲线。两级分别查线，距该级曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次、二级二次公式计算。超出图谱时留空结果。 |
 | [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) · [坐标 CSV](outputs/figures/18_cubic_stage1_loadmap.csv) | 实线为原厂边界，内部虚线由一级三次和二级二次模型生成。CSV 记录实际绘图顶点，适合复画静态图。 |
 | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) | 两级均使用二次模型。一级边界线加权，二级等权。 |
 | [Python API](src/cryocooler/api.py) · [命令行](scripts/simulate.py) | 默认用 `poly2` 对两个级别做二次正向预测或稳态温度反解。 |
