@@ -35,6 +35,7 @@ FREQUENCY_COLORS = {50: "#17629b", 60: "#aa4c16"}
 SAMPLES_PER_LINE = 50
 DOMAIN_TOLERANCE_K = 0.001
 CONTOUR_TOLERANCE_K = 0.10
+FLEET_MODELS = ("RDE-418D4", "RDK-400B", "RDE-418D4", "RDK-408S", "RDK-408S")
 SINGLE_METHODS = {
     "linear_fit": lambda t, q: UnivariatePolynomial.fit(t, q, 1),
     "quadratic_fit": lambda t, q: UnivariatePolynomial.fit(t, q, 2),
@@ -410,7 +411,8 @@ def main():
             "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py",
         })
     write_viewer(figures / "combined_loadmap_50hz.html", template, plotly,
-                 {"machines": machines, "frequency_Hz": 50, "stage_colors": stage_colors})
+                 {"machines": machines, "fleet": FLEET_MODELS, "frequency_Hz": 50,
+                  "stage_colors": stage_colors})
 
 
 if __name__ == "__main__":

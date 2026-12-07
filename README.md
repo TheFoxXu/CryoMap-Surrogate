@@ -11,14 +11,14 @@ RDK-400B 和 RDE-418D4 的 50 Hz 与 60 Hz 数字化数据、模型系数、留�
 | 需要做什么 | 打开 |
 | --- | --- |
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
-| 切换查看三台制冷机的 50 Hz 图谱并查询热负荷 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [三机型离线 HTML](outputs/figures/combined_loadmap_50hz.html) |
+| 填写五台制冷机的温度，汇总 50 Hz 冷量并切换图谱 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/combined_loadmap_50hz.html) |
 | 查阅 RDK-400B 和 RDE-418D4 的计算及验证结果 | [新机型计算与验证](new_maps/README.md) |
 | 查询 RDK-408S 的 50 Hz 或 60 Hz 图谱 | [下载 RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
 | 查阅各方法的精度和适用条件 | [第五节各方法比较](outputs/reports/section5_method_comparison.md) · [研究报告](outputs/reports/research_report.md) · [适用范围](docs/limitations.md) |
 
-三机型在线版和离线 HTML 均可按机型输入一级或两级温度（K），读取热负荷（W）、结果来源和工况点。离线使用时，从 HTML 文件页下载原始文件后用浏览器打开。RDK-408S 原版离线 ZIP 解压后打开 `18_cubic_stage1_loadmap_interactive.html`，可查询 50 Hz 和 60 Hz。
+在线版和离线 HTML 均可在五台机组汇总表中独立输入温度（K）并计算热负荷（W）。点击列头编号或使用上方下拉列表，可查看对应机组的图谱和工况点。离线使用时，从 HTML 文件页下载原始文件后用浏览器打开。RDK-408S 原版离线 ZIP 解压后打开 `18_cubic_stage1_loadmap_interactive.html`，可查询 50 Hz 和 60 Hz。
 
 ## 按章节查看
 

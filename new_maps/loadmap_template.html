@@ -14,6 +14,27 @@
     .map-legend .fitted { border-top-style: dotted; }
     .map-legend .source-marker { background: var(--stage1); }
     .settings { display: flex; align-items: center; gap: .4rem; margin: .65rem 0; }
+    #fleet-jump { white-space: nowrap; color: #145980; }
+    .fleet { margin-top: 1.25rem; overflow: hidden; }
+    .fleet-head { padding: 1.15rem 1.35rem .8rem; }
+    .fleet-head p { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
+    .fleet-scroll { overflow-x: auto; }
+    .fleet table { width: 100%; min-width: 740px; table-layout: fixed; }
+    .fleet th, .fleet td { padding: .6rem .75rem; text-align: left; vertical-align: middle; }
+    .fleet thead th { background: #edf4fa; }
+    .fleet tbody th { background: #f4f8fc; }
+    .fleet tr > :first-child { position: sticky; left: 0; width: 9rem; z-index: 1; }
+    .fleet .selected-unit { background: #dcecf8; }
+    .fleet tbody tr:last-child > * { border-bottom: 0; }
+    .fleet button { padding: .2rem .5rem; border: 1px solid #b7ccdd; border-radius: 6px; background: #fff; color: #145980; font: inherit; font-weight: 650; cursor: pointer; }
+    .fleet button[aria-pressed="true"] { border-color: var(--stage1); }
+    .fleet input { width: 100%; min-width: 0; padding: .42rem .5rem; border: 1px solid #b7ccdd; border-radius: 6px; color: var(--ink); font: inherit; }
+    .fleet :is(input, button):focus-visible { outline: 2px solid var(--stage1); outline-offset: 2px; }
+    .fleet output { font-weight: 700; color: var(--stage1); }
+    #fleet-q2 output { color: var(--stage2); }
+    #fleet-status td { color: var(--muted); font-size: .82rem; }
+    #fleet-status td[data-state="warning"] { color: #963712; }
+    @media (max-width: 700px) { .fleet tr > :first-child { width: 6.6rem; } }
   </style>
 </head>
 <body>
@@ -35,7 +56,7 @@
           <label for="t2">二级温度 T₂（K）</label>
           <div class="measure"><input id="t2" type="number" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
         </div>
-        <p class="hint">输入温度后，图上会标出工况点。</p>
+        <p class="hint">输入温度即可定位工况。 <a id="fleet-jump" href="#fleet-summary" hidden>查看汇总表</a></p>
         <section class="results" aria-labelledby="results-title">
           <h2 id="results-title">热负荷</h2>
           <div class="readings" id="readings">
@@ -71,6 +92,25 @@
         </details>
       </section>
     </main>
+    <section id="fleet-summary" class="fleet card" aria-labelledby="fleet-title" hidden>
+      <div class="fleet-head">
+        <h2 id="fleet-title">五台制冷机功率汇总 · 50 Hz</h2>
+        <p>输入温度即可计算。点击机组编号，可在上方图谱中查看该机组。</p>
+      </div>
+      <div class="fleet-scroll" role="region" aria-label="五台机组汇总表，可横向滚动" tabindex="0">
+        <table aria-labelledby="fleet-title">
+          <thead><tr id="fleet-units"><th scope="col">机组</th></tr></thead>
+          <tbody>
+            <tr id="fleet-model"><th scope="row">型号</th></tr>
+            <tr id="fleet-t1"><th scope="row">一级温度 (K)</th></tr>
+            <tr id="fleet-t2"><th scope="row">二级温度 (K)</th></tr>
+            <tr id="fleet-q1"><th scope="row">一级冷量 (W)</th></tr>
+            <tr id="fleet-q2"><th scope="row">二级冷量 (W)</th></tr>
+            <tr id="fleet-status"><th scope="row">状态</th></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
   <script id="map-data" type="application/json">__MAP_DATA__</script>
   <script>/*__PLOTLY_SOURCE__*/</script>
@@ -94,6 +134,7 @@
       const status = element("status");
       const table = element("coefficients");
       const comparing = Boolean(data.machines);
+      const units = new Map();
       const markerColor = "#6d39b8";
       const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
       const report = value => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
@@ -101,11 +142,6 @@
       let selected;
       let frame;
       let pendingPlot = Promise.resolve();
-
-      element("selector-label").textContent = comparing ? "机型" : "运行频率";
-      for (const key of Object.keys(comparing ? data.machines : data.panels)) {
-        selector.add(new Option(comparing ? key : key + " Hz", key));
-      }
 
       function segmentDistance(point, a, b) {
         const dx = b[0] - a[0], dy = b[1] - a[1];
@@ -173,6 +209,86 @@
         return {loads, methods, warning, note: warning
           ? "工况位于图谱内，拟合值超出原厂标注的负荷范围。"
           : `图上已标记 T₁ = ${report(point[0])} K，T₂ = ${report(point[1])} K。`};
+      }
+
+      function refreshUnit(unit) {
+        const point = unit.inputs.map(input => input.valueAsNumber);
+        const result = evaluate(point, unit.machine.panel, unit.machine.stages === 1);
+        unit.outputs.forEach((output, i) => {
+          output.value = result.loads ? report(result.loads[i]) : "—";
+          output.title = result.methods?.[i] ?? "";
+        });
+        const started = unit.inputs.some(input => input.value || input.validity.badInput);
+        unit.status.textContent = result.warning ? result.note : result.loads ? "已计算"
+          : started ? result.note : "待输入";
+        unit.status.dataset.state = result.warning ? "warning" : "";
+      }
+
+      function buildFleet() {
+        const addCell = (row, content = "") => {
+          const cell = element("fleet-" + row).insertCell();
+          cell.textContent = content;
+          return cell;
+        };
+        for (const [index, name] of data.fleet.entries()) {
+          const key = String(index + 1);
+          const label = "#" + key;
+          const machine = data.machines[name];
+          const heading = document.createElement("th");
+          heading.scope = "col";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.title = "在上方图谱中查看 " + label;
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", () => {
+            selector.value = key;
+            selector.focus({preventScroll: true});
+            selector.scrollIntoView({block: "center"});
+            scheduleUpdate();
+          });
+          heading.append(button);
+          element("fleet-units").append(heading);
+          selector.add(new Option(label + " · " + name, key));
+          addCell("model", name);
+
+          const inputs = [], outputs = [];
+          for (const [i, stage] of ["一级", "二级"].entries()) {
+            const tempCell = addCell("t" + (i + 1));
+            const powerCell = addCell("q" + (i + 1));
+            if (i >= machine.stages) {
+              tempCell.textContent = powerCell.textContent = "—";
+              tempCell.title = powerCell.title = "单级机组";
+              continue;
+            }
+            const input = document.createElement("input");
+            input.id = "fleet-input-" + key + "-" + (i + 1);
+            input.type = "number";
+            input.step = "any";
+            input.inputMode = "decimal";
+            input.setAttribute("aria-label", label + " " + stage + "温度 (K)");
+            input.addEventListener("input", () => {
+              refreshUnit(units.get(key));
+              if (selector.value === key) {
+                temperatures[i].value = input.value;
+                scheduleUpdate();
+              }
+            });
+            tempCell.append(input);
+            inputs.push(input);
+            const output = document.createElement("output");
+            output.value = "—";
+            output.setAttribute("aria-label", label + " " + stage + "冷量 (W)");
+            powerCell.append(output);
+            outputs.push(output);
+          }
+          outputs.forEach(output => output.setAttribute("for", inputs.map(input => input.id).join(" ")));
+          units.set(key, {name, machine, heading, button, inputs, outputs, status: addCell("status", "待输入")});
+        }
+        const previousDefault = data.fleet.indexOf("RDK-408S");
+        if (previousDefault !== -1) selector.value = String(previousDefault + 1);
+        element("fleet-summary").hidden = false;
+        element("fleet-jump").hidden = false;
       }
 
       function xyTrace(points, settings) {
@@ -272,19 +388,26 @@
           ? "在原厂图谱标记范围内，按相邻标记进行 PCHIP 插值。"
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。";
-        temperatures.forEach((input, i) => { input.value = panel.example_T_K[i] ?? ""; });
         showParameters(panel, single);
       }
 
       function draw() {
         const key = selector.value;
-        const machine = comparing ? data.machines[key] : data;
-        const name = comparing ? key : machine.name;
+        const unit = units.get(key);
+        const machine = unit?.machine ?? data;
+        const name = unit?.name ?? machine.name;
         const hz = comparing ? data.frequency_Hz : key;
         const panel = comparing ? machine.panel : machine.panels[hz];
         const single = machine.stages === 1;
         if (selected !== key) {
           switchPanel(machine, name, hz, panel, single);
+          temperatures.forEach((input, i) => {
+            input.value = unit ? (unit.inputs[i]?.value ?? "") : (panel.example_T_K[i] ?? "");
+          });
+          for (const [id, entry] of units) {
+            entry.heading.classList.toggle("selected-unit", id === key);
+            entry.button.setAttribute("aria-pressed", String(id === key));
+          }
           selected = key;
         }
         element("fit-legend").hidden = single || !showFit.checked;
@@ -337,8 +460,21 @@
         });
       }
 
+      element("selector-label").textContent = comparing ? "机组" : "运行频率";
+      if (comparing) {
+        buildFleet();
+      } else {
+        for (const key of Object.keys(data.panels)) selector.add(new Option(key + " Hz", key));
+      }
       selector.addEventListener("change", scheduleUpdate);
-      temperatures.forEach(input => input.addEventListener("input", scheduleUpdate));
+      temperatures.forEach((input, i) => input.addEventListener("input", () => {
+        const unit = units.get(selector.value);
+        if (unit?.inputs[i]) {
+          unit.inputs[i].value = input.value;
+          refreshUnit(unit);
+        }
+        scheduleUpdate();
+      }));
       showFit.addEventListener("change", scheduleUpdate);
       window.addEventListener("resize", scheduleUpdate);
       scheduleUpdate();

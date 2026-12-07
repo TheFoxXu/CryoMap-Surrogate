@@ -4,6 +4,8 @@
 
 三机型合并页可切换查看 RDK-408S、RDK-400B 和 RDE-418D4 的 50 Hz 工况。RDK-408S 沿用原交互页的一级三次式和二级二次式，另外两台沿用下文模型。从项目根目录运行 `.venv/bin/python new_maps/build_maps.py` 即可复算合并页及两机型工作文件。[打开 50 Hz 三机型离线 Loadmap](../outputs/figures/combined_loadmap_50hz.html)
 
+汇总表按机组编号输入温度。#1 和 #3 使用 RDE-418D4 图谱，#2 使用 RDK-400B 图谱，#4 和 #5 使用 RDK-408S 图谱。同型号的机组独立记录温度和冷量。#2 为单级机组，只填一级温度。点击表头编号可在上方查看相应工况点。
+
 | 机型与原图 | 查询和制图 | 取点检查 |
 | --- | --- | --- |
 | RDK-400B 单级 · [SHI 2019-08 PDF](RDK-400B/source/RDK-400B_Capacity_Map.pdf) | [交互图](RDK-400B/loadmap.html) · [静态图](RDK-400B/loadmap.png) | [叠加图](RDK-400B/digitization_overlay.png) |
