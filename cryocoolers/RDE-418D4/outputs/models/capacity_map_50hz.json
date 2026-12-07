@@ -3,6 +3,10 @@
   "frequency_Hz": 50,
   "stages": 2,
   "selected_method": "poly2",
+  "selected_method_by_stage": [
+    "poly2",
+    "poly2"
+  ],
   "domain": {
     "type": "polygon",
     "temperature_K": [

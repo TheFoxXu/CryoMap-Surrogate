@@ -3,6 +3,9 @@
   "frequency_Hz": 50,
   "stages": 1,
   "selected_method": "pchip",
+  "selected_method_by_stage": [
+    "pchip"
+  ],
   "domain": {
     "type": "interval",
     "temperature_K": [

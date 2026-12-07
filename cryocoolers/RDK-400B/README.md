@@ -2,6 +2,8 @@
 
 1 级制冷机 · 50 Hz 和 60 Hz
 
+默认模型使用一级PCHIP。
+
 | 资料 | 文件 |
 | --- | --- |
 | 原始数据 | [原厂 PDF](data/raw/capacity_map.pdf) · [来源与标定](configs/calibration.yaml) |

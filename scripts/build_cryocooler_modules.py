@@ -7,12 +7,18 @@ import shutil
 import pandas as pd
 import yaml
 
+from cryocooler.api import CapacityMap
+from cryocooler.figures import COLORS, INK, SETTINGS, plt
+from cryocooler.models import Polynomial, PolynomialPair
+from cryocooler.validation import contour_error_bars, regional_physics
+
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ROOT / "cryocoolers"
 FREQUENCIES = (50, 60)
 ORIGINAL = "RDK-408S"
 SINGLE = "RDK-400B"
 MODELS = (ORIGINAL, SINGLE, "RDE-418D4")
+SELECTED_METHODS = {ORIGINAL: ("poly3", "poly2"), SINGLE: ("pchip",), "RDE-418D4": ("poly2", "poly2")}
 
 XY = ["T1_K", "T2_K"]
 CURVE_COLUMNS = ["frequency_Hz", "stage", "contour_id", "vertex", *XY, "load_W", "Q_W",
@@ -21,7 +27,7 @@ FIT_COLUMNS = ["frequency_Hz", "stage", "contour_id", *XY, "load_W",
                "source_page", "source_path", "sampling_method"]
 NODE_COLUMNS = ["frequency_Hz", *XY, "Q1_W", "Q2_W", "source_page", "intersection_method",
                 "gap_pt", "pdf_x_pt", "pdf_y_pt"]
-METHOD = ["frequency_Hz", "stage", "model", "strategy"]
+METHOD = ["frequency_Hz", "stage", "model", "strategy", "selected_for_module"]
 SCORES = ["n_test", "n_scored", "coverage", "R2", "MAE_W", "RMSE_W", "max_abs_W", "bias_W"]
 METRIC_COLUMNS = {
     "reconstruction.csv": METHOD + ["status", "rank", "condition"] + SCORES,
@@ -109,21 +115,23 @@ def metric_tables(study, model):
 
 def model_record(study, machine, hz):
     archived = read_json(study / "outputs/models" / f"capacity_map_{hz}hz.json")
+    methods = SELECTED_METHODS[machine]
+    method = "_".join(dict.fromkeys(methods))
     if machine == SINGLE:
-        method = "pchip"
         domain = {"type": "interval", "temperature_K": archived["domain_K"], "tolerance_K": 0}
         parameters = [dict(type=method, **{key: archived[key] for key in
                            ("knot_T_K", "knot_Q_W", "local_cubic_coefficients", "load_limits_W")})]
         candidates = {method: parameters}
     else:
-        method = "poly2"
         domain = {"type": "polygon", "temperature_K": archived["outline_K"],
                   "tolerance_K": archived["geometry_tolerance_K"]}
         candidates = {name: [dict(type="polynomial", **stage) for stage in pair]
                       for name, pair in archived["polynomials"].items()}
-        parameters = candidates[method]
+        parameters = [candidates[name][stage] for stage, name in enumerate(methods)]
+        candidates[method] = parameters
     return {"machine": machine, "frequency_Hz": hz, "stages": len(parameters),
-            "selected_method": method, "domain": domain, "parameters_by_stage": parameters,
+            "selected_method": method, "selected_method_by_stage": methods,
+            "domain": domain, "parameters_by_stage": parameters,
             "candidate_parameters": candidates}
 
 
@@ -155,20 +163,76 @@ def solve_cases(study, machine, hz):
             "roundtrip": archived.pop(roundtrip), "additional_cases": archived}
 
 
+def mixed_408s_cases(study, hz, model, cases, interior_rmse):
+    capacity = CapacityMap(hz, study / "outputs/models")
+    method = model["selected_method"]
+    pair = PolynomialPair(*(Polynomial.from_dict(stage) for stage in model["parameters_by_stage"]))
+    capacity.polynomials[method] = pair
+
+    def forward(entry):
+        return capacity.predict_load(entry["T1_K"], entry["T2_K"], model=method)
+
+    def inverse(entry):
+        return capacity.predict_temperature(entry["Q1_W"], entry["Q2_W"], model=method)
+
+    estimated = forward(cases["forward"])
+    estimated["interior_contour_cv_rmse_W"] = interior_rmse
+    additional = cases["additional_cases"]
+    solved = {
+        "forward": estimated, "inverse": inverse(cases["inverse"]), "roundtrip": inverse(estimated),
+        "additional_cases": additional | {
+            "corner_load_requests": [inverse(entry) for entry in additional["corner_load_requests"]],
+            "outside_example": forward(additional["outside_example"]),
+        },
+    }
+    grid = yaml.safe_load((study / "configs/default.yaml").read_text(encoding="utf-8"))["domain_grid"]
+    return solved, regional_physics(pair, capacity.domain, grid)
+
+
+def mixed_408s_error_figure(predictions, destination):
+    bars = contour_error_bars(predictions[predictions.selected_for_module])
+    with plt.rc_context(SETTINGS):
+        fig, axes = plt.subplots(2, 2, figsize=(7.1, 5.1), sharey="col", layout="constrained")
+        for ax, ((hz, stage), points) in zip(axes.flat, bars.groupby(["frequency_Hz", "stage"]), strict=True):
+            points = points.sort_values("held_load_W")
+            positions = list(range(len(points)))
+            for position, split in zip(positions, points.split):
+                if split == "boundary":
+                    ax.axvspan(position - .32, position + .32, color="#E9EDF1", lw=0)
+            ax.axhline(0, color=INK, lw=.65, ls="--")
+            ax.errorbar(positions, points.bias_W, yerr=points.residual_sd_W, fmt="o",
+                        color=COLORS[stage], ms=3.6, capsize=3, lw=1)
+            degree = "cubic" if stage == 1 else "quadratic"
+            ax.set(xticks=positions, xticklabels=[f"{q:g}" for q in points.held_load_W],
+                   xlim=(-.48, len(points) - .52))
+            ax.set_title(f"{hz} Hz  |  Stage {stage} ({degree})", loc="left")
+        fig.suptitle("RDK-408S  |  Held-out contour mean error ± 1 SD")
+        fig.supylabel("Predicted minus reference load (W)")
+        fig.supxlabel("Held contour load (W)")
+        fig.savefig(destination, dpi=300)
+        plt.close(fig)
+
+
 def figure_sources(study, machine):
     figures = study / "outputs/figures"
     if machine == ORIGINAL:
-        return (figures / "18_cubic_stage1_loadmap.png", figures / "16_linear_fit_errorbars.png",
-                figures / "18_cubic_stage1_loadmap_interactive.html")
+        return {"loadmap.png": figures / "18_cubic_stage1_loadmap.png",
+                "loadmap.html": figures / "18_cubic_stage1_loadmap_interactive.html"}
     errors = "holdout_errors.png" if machine == SINGLE else "contour_holdout_errors.png"
-    return (figures / "loadmap.png", figures / errors, study / "loadmap.html")
+    return {"loadmap.png": figures / "loadmap.png", "holdout_errors.png": figures / errors,
+            "loadmap.html": study / "loadmap.html"}
 
 
 def write_readme(folder, machine, study, stages):
+    labels = {"pchip": "PCHIP", "poly2": "二次回归", "poly3": "三次回归"}
+    methods = "，".join(f"{stage}级{labels[method]}"
+                      for stage, method in zip("一二", SELECTED_METHODS[machine]))
     folder.joinpath("README.md").write_text(
         f"""# {machine}
 
 {stages} 级制冷机 · 50 Hz 和 60 Hz
+
+默认模型使用{methods}。
 
 | 资料 | 文件 |
 | --- | --- |
@@ -218,21 +282,35 @@ def build_module(machine):
         (nodes, NODE_COLUMNS, "data/processed/intersections.csv"),
     ):
         frame.reindex(columns=cols).to_csv(folder / path, index=False)
-    for (name, columns), table in zip(METRIC_COLUMNS.items(), metric_tables(study, machine), strict=True):
+    tables = dict(zip(METRIC_COLUMNS, metric_tables(study, machine), strict=True))
+    methods = dict(enumerate(SELECTED_METHODS[machine], start=1))
+    strategy = "markers" if single else "contours"
+    for name, table in tables.items():
+        table["selected_for_module"] = ((table.strategy == strategy) &
+                                        table.model.eq(table.stage.map(methods)))
         compression = {"method": "gzip", "mtime": 0} if name.endswith(".gz") else None
-        table.reindex(columns=columns).to_csv(folder / "outputs/metrics" / name,
-                                             index=False, compression=compression)
+        table.reindex(columns=METRIC_COLUMNS[name]).to_csv(folder / "outputs/metrics" / name,
+                                                          index=False, compression=compression)
+    cases, checks = {}, {}
+    summary = tables["holdout_summary.csv"]
     for hz in FREQUENCIES:
-        write_json(folder / "outputs/models" / f"capacity_map_{hz}hz.json",
-                   model_record(study, machine, hz))
-    write_json(folder / "outputs/metrics/solver_examples.json",
-               {hz: solve_cases(study, machine, hz) for hz in FREQUENCIES})
+        model = model_record(study, machine, hz)
+        write_json(folder / "outputs/models" / f"capacity_map_{hz}hz.json", model)
+        cases[hz] = solve_cases(study, machine, hz)
+        checks[hz] = record_checks(study, machine, hz)
+        if original:
+            rmse = summary.query("frequency_Hz == @hz and split == 'interior' and selected_for_module")
+            cases[hz], stability = mixed_408s_cases(
+                study, hz, model, cases[hz], rmse.sort_values("stage").RMSE_W.tolist())
+            checks[hz]["model_stability"][model["selected_method"]] = stability
+    write_json(folder / "outputs/metrics/solver_examples.json", cases)
     write_json(folder / "outputs/qa/checks.json",
-               {"intersections_applicable": not single,
-                "by_frequency_Hz": {hz: record_checks(study, machine, hz) for hz in FREQUENCIES}})
-    for before, after in zip(figure_sources(study, machine),
-                             ("loadmap.png", "holdout_errors.png", "loadmap.html"), strict=True):
+               {"intersections_applicable": not single, "by_frequency_Hz": checks})
+    for after, before in figure_sources(study, machine).items():
         shutil.copyfile(before, folder / "outputs/figures" / after)
+    if original:
+        mixed_408s_error_figure(tables["heldout_predictions.csv.gz"],
+                                folder / "outputs/figures/holdout_errors.png")
     write_readme(folder, machine, "../../" if original else f"../../new_maps/{machine}/",
                  source_record["stages"])
     manifest = "outputs/run_records/manifest.json"

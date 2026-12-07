@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "cf0a228a738a7cbc17cb6419dd3f66e62cc1b1621aa2248a69ce998c1dfd346f",
+  "module_builder_sha256": "efc08bf358d8f76d1df451e2fc3033a2226080cb384848bfe75c0ee350bce1cb",
   "archived_run_manifest": {
     "model": "RDE-418D4",
     "manufacturer_model": "SRDE-418D4",
@@ -59,7 +59,7 @@
     "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
   },
   "file_sha256": {
-    "README.md": "6a49da921c20c3928bd994added0450274729ddc0f15a101b1d06ed38f2adf20",
+    "README.md": "722e954f2ef521c005700747d084968b00e313c16ae41ec789eff451a906d9d0",
     "configs/calibration.yaml": "3de766c2bb5d057d672aef9be6c2cf0ad9f257a6ee49907565e5936354a8cb8b",
     "data/interim/source_curves.csv": "5a98c117d8c9fc0e72bd2c846473f02ffb6ac1c16e7b4e69b6a7716f7bfaa1d5",
     "data/processed/fit_samples.csv": "62c0ad563755b0b0db6d8b2b0b3764899526a04d300ab79e8cd8f63376f80afb",
@@ -68,12 +68,12 @@
     "outputs/figures/holdout_errors.png": "bf36c9d3529b483a860ea47d1fec27f45483ffff279fc33b97bc2a5d1a362f57",
     "outputs/figures/loadmap.html": "9ec2791df5f34c8fd28bc2fe6503fdb1b934568170a99491364988f38adb869f",
     "outputs/figures/loadmap.png": "27d733537768e9b5edd5cee5c5bf63c652759aa0cf27034259d3ee128518a0a2",
-    "outputs/metrics/heldout_predictions.csv.gz": "3293af20f47559a617d011acbd55dc7625f100a802341988bd1eff0ff325e087",
-    "outputs/metrics/holdout_summary.csv": "1084a692974f9ca79204826154cc6662b0deb3c65b1a4c1d7105752fc68a5f6d",
-    "outputs/metrics/reconstruction.csv": "c343048f92cb35a5c0a6720b937a40090857258a21ffa0c10daad4d84ed4df0b",
+    "outputs/metrics/heldout_predictions.csv.gz": "3b7bf62ea5b40dda5ae5660b2ee22e48eb3d2175afa4227c53fc7828e07dcdb6",
+    "outputs/metrics/holdout_summary.csv": "d8cb9af8a9d1750d54d6153d1fa23b1536dd4bff0d6ab8198d0581c38796b402",
+    "outputs/metrics/reconstruction.csv": "f75f0c0ca35f26521d32b8a4778ec597f3b4e846bc4a3215ac4503c3e19bf91c",
     "outputs/metrics/solver_examples.json": "0031ab61d171bf5b00ee63a8c31169865a750178a9ebfc530a8d12ade7ec5680",
-    "outputs/models/capacity_map_50hz.json": "c1c00385f3aaf2bd94104a3b62c9f4a85185f507f7fea2e6b14314692b96ee2b",
-    "outputs/models/capacity_map_60hz.json": "c0279674c6dc11268e7745f8ed61702b1575b059d487b44cb7cd012f77021e2e",
+    "outputs/models/capacity_map_50hz.json": "55bd7517d4a13f5d4f5e3930a57ae7491768aa3a45eb833f2723994bce8ac996",
+    "outputs/models/capacity_map_60hz.json": "6b48e3b5682845b66e2df720ae370ea0a6bd2fd4f288ed48984429ed8515169e",
     "outputs/qa/checks.json": "97b7f5cf18ef5169865fa205680a0ff0dfd75f1ee4aafe0d01a705a97fbeec82"
   }
 }
