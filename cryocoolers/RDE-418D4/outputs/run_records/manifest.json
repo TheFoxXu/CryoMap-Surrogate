@@ -1,0 +1,79 @@
+{
+  "source": {
+    "machine": "RDE-418D4",
+    "stages": 2,
+    "frequency_Hz": [
+      50,
+      60
+    ],
+    "original_filename": "RDE-418D4_Capacity_Map-2.pdf",
+    "source_pdf": "data/raw/capacity_map.pdf",
+    "sha256": "4c6cc53bbf676f1dad50837778968725f503dca7eae07ef25f0dd0f42a8355fd",
+    "source_pages": {
+      "50": 1,
+      "60": 1
+    },
+    "compressor": "F-50",
+    "helium_lines_m": 20
+  },
+  "validation_unit": "whole_contour",
+  "module_builder_sha256": "cf0a228a738a7cbc17cb6419dd3f66e62cc1b1621aa2248a69ce998c1dfd346f",
+  "archived_run_manifest": {
+    "model": "RDE-418D4",
+    "manufacturer_model": "SRDE-418D4",
+    "manufacturer": "SHI Cryogenics Group",
+    "source": "RDE-418D4_Capacity_Map-2.pdf",
+    "sha256": "4c6cc53bbf676f1dad50837778968725f503dca7eae07ef25f0dd0f42a8355fd",
+    "source_date": "2019-12",
+    "source_page": 1,
+    "compressor": "F-50",
+    "helium_lines_m": 20,
+    "stages": 2,
+    "frequency_Hz": [
+      50,
+      60
+    ],
+    "python": "3.11.15",
+    "dependencies": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.2",
+      "PyMuPDF": "2.2",
+      "matplotlib": "3.11.2",
+      "shapely": "2.2.0",
+      "contourpy": "1.3.3",
+      "plotly": "7.2.0",
+      "PyYAML": "6.0.4"
+    },
+    "repository_base_commit": "bf75bd5d708da25c7a7c5b31d1e98434b500ac61",
+    "workflow_file_sha256": {
+      "build_maps.py": "3bcf22dac0740c741fd4d9d06933b1465975b0f3fd554e3d2aaf0e5fc285c86d",
+      "digitize_maps.py": "ed9ef6bae30846e66374eddbdea7c0a8610236d72ec515d59d27abd3bca73bc1",
+      "simulate.py": "6de80768584db0b872e072d92e485bd7a9c75a13d2849dc431d7b432b4f7afeb",
+      "loadmap_template.html": "9be571ba97f184210849b42dcb832511e132fbcb9418583259d838a5abd43ebd",
+      "../scripts/loadmap_viewer.html": "16ae339facf9c49b403ac7dca5befc79cb059525e820e9564583d05bde384378"
+    },
+    "calibration_config": "configs/calibration.yaml",
+    "source_path": "data/raw/RDE-418D4_Capacity_Map-2.pdf",
+    "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
+  },
+  "file_sha256": {
+    "README.md": "6a49da921c20c3928bd994added0450274729ddc0f15a101b1d06ed38f2adf20",
+    "configs/calibration.yaml": "3de766c2bb5d057d672aef9be6c2cf0ad9f257a6ee49907565e5936354a8cb8b",
+    "data/interim/source_curves.csv": "5a98c117d8c9fc0e72bd2c846473f02ffb6ac1c16e7b4e69b6a7716f7bfaa1d5",
+    "data/processed/fit_samples.csv": "62c0ad563755b0b0db6d8b2b0b3764899526a04d300ab79e8cd8f63376f80afb",
+    "data/processed/intersections.csv": "7b5eea09ce94bb29417076478947cd82c772b935f04c5fd7c4f6cf37386b11b5",
+    "data/raw/capacity_map.pdf": "4c6cc53bbf676f1dad50837778968725f503dca7eae07ef25f0dd0f42a8355fd",
+    "outputs/figures/holdout_errors.png": "bf36c9d3529b483a860ea47d1fec27f45483ffff279fc33b97bc2a5d1a362f57",
+    "outputs/figures/loadmap.html": "9ec2791df5f34c8fd28bc2fe6503fdb1b934568170a99491364988f38adb869f",
+    "outputs/figures/loadmap.png": "27d733537768e9b5edd5cee5c5bf63c652759aa0cf27034259d3ee128518a0a2",
+    "outputs/metrics/heldout_predictions.csv.gz": "3293af20f47559a617d011acbd55dc7625f100a802341988bd1eff0ff325e087",
+    "outputs/metrics/holdout_summary.csv": "1084a692974f9ca79204826154cc6662b0deb3c65b1a4c1d7105752fc68a5f6d",
+    "outputs/metrics/reconstruction.csv": "c343048f92cb35a5c0a6720b937a40090857258a21ffa0c10daad4d84ed4df0b",
+    "outputs/metrics/solver_examples.json": "0031ab61d171bf5b00ee63a8c31169865a750178a9ebfc530a8d12ade7ec5680",
+    "outputs/models/capacity_map_50hz.json": "c1c00385f3aaf2bd94104a3b62c9f4a85185f507f7fea2e6b14314692b96ee2b",
+    "outputs/models/capacity_map_60hz.json": "c0279674c6dc11268e7745f8ed61702b1575b059d487b44cb7cd012f77021e2e",
+    "outputs/qa/checks.json": "97b7f5cf18ef5169865fa205680a0ff0dfd75f1ee4aafe0d01a705a97fbeec82"
+  }
+}

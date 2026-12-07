@@ -1,0 +1,260 @@
+"""Publish the same data and results contract for all three cryocoolers."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+
+import pandas as pd
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULES = ROOT / "cryocoolers"
+FREQUENCIES = (50, 60)
+ORIGINAL = "RDK-408S"
+SINGLE = "RDK-400B"
+MODELS = (ORIGINAL, SINGLE, "RDE-418D4")
+
+XY = ["T1_K", "T2_K"]
+CURVE_COLUMNS = ["frequency_Hz", "stage", "contour_id", "vertex", *XY, "load_W", "Q_W",
+                 "source_page", "source_path", "pdf_x_pt", "pdf_y_pt"]
+FIT_COLUMNS = ["frequency_Hz", "stage", "contour_id", *XY, "load_W",
+               "source_page", "source_path", "sampling_method"]
+NODE_COLUMNS = ["frequency_Hz", *XY, "Q1_W", "Q2_W", "source_page", "intersection_method",
+                "gap_pt", "pdf_x_pt", "pdf_y_pt"]
+METHOD = ["frequency_Hz", "stage", "model", "strategy"]
+SCORES = ["n_test", "n_scored", "coverage", "R2", "MAE_W", "RMSE_W", "max_abs_W", "bias_W"]
+METRIC_COLUMNS = {
+    "reconstruction.csv": METHOD + ["status", "rank", "condition"] + SCORES,
+    "holdout_summary.csv": METHOD + ["split"] + SCORES + ["stress_extrapolation_RMSE_W"],
+    "heldout_predictions.csv.gz": METHOD + ["split", "contour_id", "held_load_W", "held_source_path",
+                                            "observed_W", "predicted_W", *XY, "stress_extrapolation_W"],
+}
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path, record):
+    path.write_text(json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+                    encoding="utf-8")
+
+
+def concatenate(frames):
+    return pd.concat(frames, ignore_index=True)
+
+
+def single_observations(study):
+    interim, processed = study / "data/interim", study / "data/processed"
+    curves, samples = [], []
+    for hz in FREQUENCIES:
+        segments = pd.read_csv(interim / f"segments_{hz}hz.csv")
+        for endpoint in (0, 1):
+            coords = segments.rename(columns={f"T{endpoint}_K": "T_K", f"Q{endpoint}_W": "Q_W",
+                                              f"x{endpoint}_pt": "pdf_x_pt", f"y{endpoint}_pt": "pdf_y_pt"})
+            coords = coords[["T_K", "Q_W", "pdf_x_pt", "pdf_y_pt", "source_path", "source_page"]]
+            curves.append(coords.rename(columns={"T_K": "T1_K"}).assign(
+                frequency_Hz=hz, stage=1, contour_id="path_" + coords.source_path.astype(str),
+                vertex=endpoint,
+            ))
+        points = pd.read_csv(processed / f"fit_points_{hz}hz.csv")
+        samples.append(points.rename(columns={"T_K": "T1_K", "Q_W": "load_W"}).assign(
+            stage=1, contour_id="marker_" + points.source_path.astype(str),
+            sampling_method="manufacturer_marker",
+        ))
+    geometry = concatenate(curves).sort_values(["frequency_Hz", "source_path", "vertex"])
+    return geometry, concatenate(samples), pd.DataFrame(columns=NODE_COLUMNS)
+
+
+def dual_observations(study, original, source_pages):
+    curves, samples, nodes = [], [], []
+    for hz in FREQUENCIES:
+        intermediate = study / "data/interim"
+        processed = study / "data/processed"
+        if original:
+            centerlines = pd.read_csv(intermediate / f"vector_centerlines_{hz}hz.csv")
+            centerlines = centerlines.rename(columns={"path_seq": "source_path"}).assign(
+                frequency_Hz=hz, source_page=source_pages[hz],
+            )
+            pairs = processed / f"intersections_{hz}hz.csv"
+        else:
+            centerlines = pd.read_csv(intermediate / f"{hz}hz/centerlines.csv")
+            pairs = processed / f"{hz}hz/intersections.csv"
+        curves.append(centerlines)
+        nodes.append(pd.read_csv(pairs))
+        for stage in (1, 2):
+            filename = (processed / f"stage{stage}_contours_{hz}hz.csv" if original
+                        else processed / f"{hz}hz/stage{stage}_contours.csv")
+            samples.append(pd.read_csv(filename).assign(stage=stage))
+    return concatenate(curves), concatenate(samples), concatenate(nodes)
+
+
+def metric_tables(study, model):
+    metrics = study / "outputs/metrics"
+    if model == ORIGINAL:
+        files = ["reconstruction.csv", "contour_cv.csv", "heldout_predictions.csv"]
+        return [pd.read_csv(metrics / name) for name in files]
+    if model == SINGLE:
+        files = ["reconstruction.csv", "cv_summary.csv", "marker_holdout.csv"]
+        tables = [pd.read_csv(metrics / name).assign(stage=1, strategy="markers") for name in files]
+        tables[-1] = tables[-1].rename(columns={"T_K": "T1_K"}).assign(
+            contour_id="marker_" + tables[-1].held_source_path.astype(str),
+            held_load_W=tables[-1].observed_W,
+        )
+        return tables
+    files = ["reconstruction.csv", "cv_summary.csv", "heldout_predictions.csv.gz"]
+    return [concatenate(pd.read_csv(metrics / f"{hz}hz" / name) for hz in FREQUENCIES)
+            for name in files]
+
+
+def model_record(study, machine, hz):
+    archived = read_json(study / "outputs/models" / f"capacity_map_{hz}hz.json")
+    if machine == SINGLE:
+        method = "pchip"
+        domain = {"type": "interval", "temperature_K": archived["domain_K"], "tolerance_K": 0}
+        parameters = [dict(type=method, **{key: archived[key] for key in
+                           ("knot_T_K", "knot_Q_W", "local_cubic_coefficients", "load_limits_W")})]
+        candidates = {method: parameters}
+    else:
+        method = "poly2"
+        domain = {"type": "polygon", "temperature_K": archived["outline_K"],
+                  "tolerance_K": archived["geometry_tolerance_K"]}
+        candidates = {name: [dict(type="polynomial", **stage) for stage in pair]
+                      for name, pair in archived["polynomials"].items()}
+        parameters = candidates[method]
+    return {"machine": machine, "frequency_Hz": hz, "stages": len(parameters),
+            "selected_method": method, "domain": domain, "parameters_by_stage": parameters,
+            "candidate_parameters": candidates}
+
+
+def record_checks(study, machine, hz):
+    if machine == ORIGINAL:
+        digitization = read_json(study / "data/interim" / f"digitization_qa_{hz}hz.json")
+        stability = read_json(study / "outputs/metrics" / f"physical_audit_{hz}hz.json")
+    elif machine == SINGLE:
+        digitization = read_json(study / "outputs/qa/digitization_qa.json")
+        stability = {"minimum_dQ_dT_W_per_K_on_grid":
+                     digitization["panels"][str(hz)]["minimum_dQ_dT_W_per_K_on_grid"]}
+        digitization["panels"] = {str(hz): digitization["panels"][str(hz)]}
+    else:
+        directory = study / "outputs/qa" / f"{hz}hz"
+        digitization = read_json(directory / "digitization_qa.json")
+        stability = read_json(directory / "physics_audit.json")
+    return {"digitization": digitization, "model_stability": stability}
+
+
+def solve_cases(study, machine, hz):
+    metrics = study / "outputs/metrics"
+    if machine == ORIGINAL:
+        archived = read_json(metrics / f"solver_examples_{hz}hz.json")
+        forward, inverse, roundtrip = ("forward", "inverse", "roundtrip")
+    else:
+        archived = read_json(metrics / "solver_examples.json")[str(hz)]
+        forward, inverse, roundtrip = ("forward", "reverse", "model_roundtrip")
+    return {"forward": archived.pop(forward), "inverse": archived.pop(inverse),
+            "roundtrip": archived.pop(roundtrip), "additional_cases": archived}
+
+
+def figure_sources(study, machine):
+    figures = study / "outputs/figures"
+    if machine == ORIGINAL:
+        return (figures / "18_cubic_stage1_loadmap.png", figures / "16_linear_fit_errorbars.png",
+                figures / "18_cubic_stage1_loadmap_interactive.html")
+    errors = "holdout_errors.png" if machine == SINGLE else "contour_holdout_errors.png"
+    return (figures / "loadmap.png", figures / errors, study / "loadmap.html")
+
+
+def write_readme(folder, machine, study, stages):
+    folder.joinpath("README.md").write_text(
+        f"""# {machine}
+
+{stages} 级制冷机 · 50 Hz 和 60 Hz
+
+| 资料 | 文件 |
+| --- | --- |
+| 原始数据 | [原厂 PDF](data/raw/capacity_map.pdf) · [来源与标定](configs/calibration.yaml) |
+| 数字化 | [原厂曲线坐标](data/interim/source_curves.csv) · [拟合样本](data/processed/fit_samples.csv) · [交点](data/processed/intersections.csv) |
+| 拟合 | [50 Hz 模型](outputs/models/capacity_map_50hz.json) · [60 Hz 模型](outputs/models/capacity_map_60hz.json) · [拟合图](outputs/figures/loadmap.png) |
+| 误差 | [重建](outputs/metrics/reconstruction.csv) · [留出汇总](outputs/metrics/holdout_summary.csv) · [逐点预测](outputs/metrics/heldout_predictions.csv.gz) · [误差图](outputs/figures/holdout_errors.png) |
+| 求解 | [正算、反解与回算](outputs/metrics/solver_examples.json) · [离线交互图](outputs/figures/loadmap.html) |
+| 核验 | [数字化与模型检查](outputs/qa/checks.json) · [运行清单](outputs/run_records/manifest.json) |
+
+[统一字段和复算入口](../README.md) · [完整研究与扩展图件]({study})
+""", encoding="utf-8")
+
+
+def build_module(machine):
+    original, single = machine == ORIGINAL, machine == SINGLE
+    study = ROOT if original else ROOT / "new_maps" / machine
+    folder = MODULES / machine
+    paths = ("configs", "data/raw", "data/interim", "data/processed", "outputs/models",
+             "outputs/figures", "outputs/metrics", "outputs/qa", "outputs/run_records")
+    for path in paths:
+        (folder / path).mkdir(parents=True, exist_ok=True)
+    config_path = study / "configs/calibration.yaml"
+    calibration = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    prior_manifest_path = study / "outputs/run_records/run_manifest.json"
+    prior_manifest = read_json(prior_manifest_path)
+    original_pdf = ("RDK-408S_RoHS_Capacity_Map.pdf" if original else calibration["source"])
+    raw_path = study / "data/raw" / original_pdf
+    pdf_sha256 = sha256(raw_path.read_bytes()).hexdigest()
+    expected_sha256 = prior_manifest["source_sha256"] if original else calibration["sha256"]
+    if pdf_sha256 != expected_sha256:
+        raise ValueError(f"Unrecognized manufacturer PDF for {machine}: {raw_path.name}")
+    shutil.copyfile(raw_path, folder / "data/raw/capacity_map.pdf")
+    source_pages = {hz: calibration[hz]["page"] if original else calibration["source_page"]
+                    for hz in FREQUENCIES}
+    source_record = {"machine": machine, "stages": 1 if single else 2, "frequency_Hz": list(FREQUENCIES),
+                     "original_filename": original_pdf, "source_pdf": "data/raw/capacity_map.pdf",
+                     "sha256": pdf_sha256, "source_pages": source_pages, "compressor": "F-50",
+                     "helium_lines_m": 6 if original else calibration["helium_lines_m"]}
+    (folder / "configs/calibration.yaml").write_text(
+        yaml.safe_dump(source_record | {"source_calibration": calibration}, sort_keys=False), encoding="utf-8")
+    geometry, samples, nodes = (single_observations(study) if single
+                                else dual_observations(study, original, source_pages))
+    for frame, cols, path in (
+        (geometry, CURVE_COLUMNS, "data/interim/source_curves.csv"),
+        (samples, FIT_COLUMNS, "data/processed/fit_samples.csv"),
+        (nodes, NODE_COLUMNS, "data/processed/intersections.csv"),
+    ):
+        frame.reindex(columns=cols).to_csv(folder / path, index=False)
+    for (name, columns), table in zip(METRIC_COLUMNS.items(), metric_tables(study, machine), strict=True):
+        compression = {"method": "gzip", "mtime": 0} if name.endswith(".gz") else None
+        table.reindex(columns=columns).to_csv(folder / "outputs/metrics" / name,
+                                             index=False, compression=compression)
+    for hz in FREQUENCIES:
+        write_json(folder / "outputs/models" / f"capacity_map_{hz}hz.json",
+                   model_record(study, machine, hz))
+    write_json(folder / "outputs/metrics/solver_examples.json",
+               {hz: solve_cases(study, machine, hz) for hz in FREQUENCIES})
+    write_json(folder / "outputs/qa/checks.json",
+               {"intersections_applicable": not single,
+                "by_frequency_Hz": {hz: record_checks(study, machine, hz) for hz in FREQUENCIES}})
+    for before, after in zip(figure_sources(study, machine),
+                             ("loadmap.png", "holdout_errors.png", "loadmap.html"), strict=True):
+        shutil.copyfile(before, folder / "outputs/figures" / after)
+    write_readme(folder, machine, "../../" if original else f"../../new_maps/{machine}/",
+                 source_record["stages"])
+    manifest = "outputs/run_records/manifest.json"
+    entries = {path.relative_to(folder).as_posix(): sha256(path.read_bytes()).hexdigest()
+               for path in sorted(folder.rglob("*"))
+               if path.is_file() and path.relative_to(folder).as_posix() != manifest}
+    write_json(folder / manifest, {
+        "source": source_record, "validation_unit": "marker" if single else "whole_contour",
+        "module_builder_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
+        "archived_run_manifest": prior_manifest, "file_sha256": entries,
+    })
+    return {*entries, manifest}
+
+
+def main():
+    inventories = {machine: build_module(machine) for machine in MODELS}
+    baseline = inventories[ORIGINAL]
+    for machine, files in inventories.items():
+        if files != baseline:
+            raise ValueError(f"{machine} has a different module layout: {sorted(files ^ baseline)}")
+        print(f"{machine}: {len(files)} files")
+
+
+if __name__ == "__main__":
+    main()

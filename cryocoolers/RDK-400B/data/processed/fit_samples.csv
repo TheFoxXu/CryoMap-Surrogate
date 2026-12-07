@@ -1,0 +1,17 @@
+frequency_Hz,stage,contour_id,T1_K,T2_K,load_W,source_page,source_path,sampling_method
+50,1,marker_338,20.637627245559912,,0,1,338,manufacturer_marker
+50,1,marker_336,23.920156360287564,,20,1,336,manufacturer_marker
+50,1,marker_340,28.29569719090415,,40,1,340,manufacturer_marker
+50,1,marker_342,33.57361089491718,,60,1,342,manufacturer_marker
+50,1,marker_344,41.16747184289494,,80,1,344,manufacturer_marker
+50,1,marker_346,49.276163543392215,,100,1,346,manufacturer_marker
+50,1,marker_348,73.34364978978823,,140,1,348,manufacturer_marker
+50,1,marker_350,105.90685223280869,,180,1,350,manufacturer_marker
+60,1,marker_322,19.738389531159115,,0,1,322,manufacturer_marker
+60,1,marker_320,22.119292799117815,,20,1,320,manufacturer_marker
+60,1,marker_324,26.55880146102433,,40,1,324,manufacturer_marker
+60,1,marker_326,34.988932249015875,,80,1,326,manufacturer_marker
+60,1,marker_328,41.36079292272706,,100,1,328,manufacturer_marker
+60,1,marker_330,55.90375437187677,,140,1,330,manufacturer_marker
+60,1,marker_332,77.58944915330031,,180,1,332,manufacturer_marker
+60,1,marker_334,107.32125009729702,,220,1,334,manufacturer_marker

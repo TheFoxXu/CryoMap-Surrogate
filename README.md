@@ -2,7 +2,7 @@
 
 本项目从 SHI 的 RDK-408S 原厂矢量图提取 50 Hz 和 60 Hz 稳态性能曲线，建立两级热负荷模型，并提供交互式 Loadmap、命令行和 Python API。
 
-RDK-400B 和 RDE-418D4 的 50 Hz 与 60 Hz 数字化数据、模型系数、留出验证及正算和反解示例见[新机型计算与验证](new_maps/README.md)。
+RDK-408S、RDK-400B 和 RDE-418D4 的 50 Hz 与 60 Hz 数据、模型、误差和求解示例均按同一目录结构归档。[三种制冷机的统一模块](cryocoolers/README.md)
 
 后续计算其他机型时，可按流程记录工况、取点、选模型和验证。[新制冷机建模流程](docs/cryocooler_workflow.md)
 
@@ -12,7 +12,7 @@ RDK-400B 和 RDE-418D4 的 50 Hz 与 60 Hz 数字化数据、模型系数、留�
 | --- | --- |
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
 | 填写五台制冷机的温度，汇总 50 Hz 冷量并切换图谱 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/combined_loadmap_50hz.html) |
-| 查阅 RDK-400B 和 RDE-418D4 的原厂数据、拟合及误差 | [RDK-400B 归档](new_maps/RDK-400B/README.md) · [RDE-418D4 归档](new_maps/RDE-418D4/README.md) · [计算方法与验证](new_maps/README.md) |
+| 按相同目录查阅三种机型的原厂数据、拟合及误差 | [RDK-408S](cryocoolers/RDK-408S/) · [RDK-400B](cryocoolers/RDK-400B/) · [RDE-418D4](cryocoolers/RDE-418D4/) |
 | 查询 RDK-408S 的 50 Hz 或 60 Hz 图谱 | [下载 RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
@@ -65,6 +65,7 @@ python scripts/plot_loadmap.py
 python scripts/plot_loadmap.py --stage1-cubic
 python scripts/build_interactive_loadmap.py
 python new_maps/build_maps.py
+python scripts/build_cryocooler_modules.py
 python -m pytest
 ```
 
@@ -98,6 +99,7 @@ linear = predict_load(T1=55, T2=12, frequency=50, model="linear_nd")
 | 目录 | 内容 |
 | --- | --- |
 | [data/raw](data/raw) · [data/interim](data/interim) · [data/processed](data/processed) | 原厂 PDF、矢量中心线与校准、分级曲线样本及交点 |
+| [cryocoolers](cryocoolers/) | 三种机型使用同一套数据、模型、指标和图件目录 |
 | [outputs/models](outputs/models) · [outputs/metrics](outputs/metrics) | 模型系数、曲线留出、采样密度、误差和反解示例 |
 | [outputs/figures](outputs/figures) · [outputs/qa](outputs/qa) | 图件、离线可视化和交付复核 |
 | [src](src) · [scripts](scripts) · [notebooks](notebooks) · [tests](tests) | 模型实现、批处理脚本、分析笔记本和测试 |

@@ -1,0 +1,72 @@
+{
+  "source": {
+    "machine": "RDK-408S",
+    "stages": 2,
+    "frequency_Hz": [
+      50,
+      60
+    ],
+    "original_filename": "RDK-408S_RoHS_Capacity_Map.pdf",
+    "source_pdf": "data/raw/capacity_map.pdf",
+    "sha256": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
+    "source_pages": {
+      "50": 1,
+      "60": 1
+    },
+    "compressor": "F-50",
+    "helium_lines_m": 6
+  },
+  "validation_unit": "whole_contour",
+  "module_builder_sha256": "cf0a228a738a7cbc17cb6419dd3f66e62cc1b1621aa2248a69ce998c1dfd346f",
+  "archived_run_manifest": {
+    "source_sha256": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
+    "config": {
+      "samples_per_contour": 50,
+      "density_sweep": [
+        10,
+        20,
+        50,
+        100,
+        200
+      ],
+      "seed": 408,
+      "monte_carlo_draws": 250,
+      "bezier_subdivisions": 128,
+      "axis_systematic_pt": 0.1,
+      "domain_grid": 140,
+      "geometry_tolerance_K": 0.001
+    },
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "python": "3.11.15",
+    "versions": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.2",
+      "pymupdf": "2.2",
+      "PyYAML": "6.0.4",
+      "shapely": "2.2.0",
+      "matplotlib": "3.11.2",
+      "plotly": "7.2.0",
+      "tabulate": "0.10.0"
+    }
+  },
+  "file_sha256": {
+    "README.md": "0a864aabe363fd21fd1c83beb4dbd0321d4e662ed45b992671e2c61768206b56",
+    "configs/calibration.yaml": "1f6aa9f2852f315831d68f44977837945cbae9eea4b46e1b127c93e1a931901e",
+    "data/interim/source_curves.csv": "92e4b2b42c4333b0bc255fcd0e14e382e482d3928f1651d1e308f6df6cd5a17d",
+    "data/processed/fit_samples.csv": "3572560c1fd792a7e358cf86c4cef815c4cb30a5ae2ae17170b705b42efbf5f0",
+    "data/processed/intersections.csv": "402427970330e2aa2f20e1bd44a499d4ff116c33017b288bbea68a691648688b",
+    "data/raw/capacity_map.pdf": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
+    "outputs/figures/holdout_errors.png": "51ce0846436b3d9a61fdaa267fe1857b1e216d1755d0bd0a88c3c37ac75f29cc",
+    "outputs/figures/loadmap.html": "66deee7b29a956611e4b737adae5ef44ab4f15da313c4df3cc17c6eca8d35edf",
+    "outputs/figures/loadmap.png": "c6704e72032de446aa2abbd919e364855cbe4da27515f1f255188be99feca8c8",
+    "outputs/metrics/heldout_predictions.csv.gz": "97968cfaa27ddaff5f7440ad8d38dc7559c0d73d2b982d812979901db6cfb83d",
+    "outputs/metrics/holdout_summary.csv": "3e0f3f05650b83bbc0d59d01d9726e034ab9f7b3619f1869b9de5f8008f7e44c",
+    "outputs/metrics/reconstruction.csv": "38363e14e42a1f62afa2131ddc39a1c52dd9c21a055766f8321056bd65467b6a",
+    "outputs/metrics/solver_examples.json": "68780cf02c5b4a863823a5a7ca332db999e39fadd2a2bf37beab13f3f69da219",
+    "outputs/models/capacity_map_50hz.json": "a4459f49ae67ccc548f5436e624237bad0232192187ef77d913a782fe7fec8ae",
+    "outputs/models/capacity_map_60hz.json": "3c6a2d8cfecae6c1e4fab424f3c5754e5d1be28f74e4981e6689496ad2ef82d9",
+    "outputs/qa/checks.json": "2b86bb991ad82c3c55334c0c55a648d8084b7c882da7f2c61a9618d3219325b6"
+  }
+}

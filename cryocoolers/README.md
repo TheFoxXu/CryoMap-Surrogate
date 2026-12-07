@@ -1,0 +1,37 @@
+# 三种制冷机的统一模块
+
+| 模块 | 级数 | 工况 | 默认归档模型 |
+| --- | ---: | --- | --- |
+| [RDK-408S](RDK-408S/) | 2 | 50 Hz、60 Hz | 两级二次回归 |
+| [RDK-400B](RDK-400B/) | 1 | 50 Hz、60 Hz | PCHIP |
+| [RDE-418D4](RDE-418D4/) | 2 | 50 Hz、60 Hz | 两级二次回归 |
+
+三个模块均有相同的 17 个文件。相同用途的 CSV 使用相同列名，两种频率使用 `frequency_Hz` 区分。每个机型的 README 提供相同顺序的资料入口。
+
+| 目录 | 内容 |
+| --- | --- |
+| `configs` | 原厂来源、页码、图谱条件、PDF SHA-256 和坐标标定 |
+| `data/raw` | 原厂容量图 PDF |
+| `data/interim` | 原厂曲线的数字化顶点 |
+| `data/processed` | 拟合样本和等负荷线交点 |
+| `outputs/models` | 分频率的模型系数、有效域和可用的候选系数 |
+| `outputs/metrics` | 重建误差、留出误差汇总、逐点预测、正算及反解样例 |
+| `outputs/figures` | 静态图谱、留出误差图和离线交互图 |
+| `outputs/qa`、`outputs/run_records` | 数字化检查、模型稳定性检查、来源及文件校验和 |
+
+## 统一字段
+
+- 温度以 K 为单位，制冷功率以 W 为单位。拟合样本中的 `load_W` 是 `stage` 对应的标注功率。
+- 双级机的原厂曲线表以 `load_W` 标记等负荷线。单级机的 `Q_W` 是原厂温度–功率曲线的纵坐标，`T2_K` 留空，交点表保留列名。
+- `observed_W` 和 `predicted_W` 分别是留出标签和预测功率，残差为预测减标签。RDK-400B 按原厂标记留点，双级机按等负荷线留出。样本数量、覆盖率和图谱边缘误差可在汇总表中查看。
+- `capacity_map_*hz.json` 的 `parameters_by_stage` 与 `solver_examples.json` 对应默认归档模型。RDK-408S 的离线交互图使用一级三次式和二级二次式，其分阶误差也在模块的验证表中。
+
+## 重新生成
+
+从项目根目录安装现有项目依赖后运行以下命令。打包器读取原厂 PDF 和各机型已有的计算结果，核对源文件后生成同构目录。
+
+```sh
+python scripts/build_cryocooler_modules.py
+```
+
+从 PDF 重新拟合时，先运行 `python scripts/run_pipeline.py`、`python scripts/plot_loadmap.py --stage1-cubic`、`python scripts/build_interactive_loadmap.py` 和 `python new_maps/build_maps.py`，再运行打包命令。[取点和拟合流程](../docs/cryocooler_workflow.md)

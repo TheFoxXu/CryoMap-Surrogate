@@ -1,0 +1,84 @@
+{
+  "50": {
+    "forward": {
+      "frequency_Hz": 50,
+      "model": "pchip",
+      "T_K": 50.0,
+      "Q_W": 101.47360198642755,
+      "status": "ok"
+    },
+    "inverse": {
+      "frequency_Hz": 50,
+      "model": "pchip",
+      "Q_W": 100,
+      "T_K": 49.276163543392215,
+      "status": "ok",
+      "residual_W": 0.0
+    },
+    "roundtrip": {
+      "frequency_Hz": 50,
+      "model": "pchip",
+      "Q_W": 101.47360198642755,
+      "T_K": 50.000000000000036,
+      "status": "ok",
+      "residual_W": 7.105427357601002e-14
+    },
+    "additional_cases": {
+      "outside_temperature": {
+        "frequency_Hz": 50,
+        "model": "pchip",
+        "T_K": 0.0,
+        "Q_W": null,
+        "status": "outside_calibration_domain"
+      },
+      "outside_load": {
+        "frequency_Hz": 50,
+        "model": "pchip",
+        "Q_W": -1.0,
+        "T_K": null,
+        "status": "outside_load_range"
+      }
+    }
+  },
+  "60": {
+    "forward": {
+      "frequency_Hz": 60,
+      "model": "pchip",
+      "T_K": 50.0,
+      "Q_W": 125.12563199377806,
+      "status": "ok"
+    },
+    "inverse": {
+      "frequency_Hz": 60,
+      "model": "pchip",
+      "Q_W": 100,
+      "T_K": 41.36079292272706,
+      "status": "ok",
+      "residual_W": 0.0
+    },
+    "roundtrip": {
+      "frequency_Hz": 60,
+      "model": "pchip",
+      "Q_W": 125.12563199377806,
+      "T_K": 50.00000000000001,
+      "status": "ok",
+      "residual_W": 1.4210854715202004e-14
+    },
+    "additional_cases": {
+      "outside_temperature": {
+        "frequency_Hz": 60,
+        "model": "pchip",
+        "T_K": 0.0,
+        "Q_W": null,
+        "status": "outside_calibration_domain"
+      },
+      "outside_load": {
+        "frequency_Hz": 60,
+        "model": "pchip",
+        "Q_W": -1.0,
+        "T_K": null,
+        "status": "outside_load_range"
+      }
+    }
+  }
+}

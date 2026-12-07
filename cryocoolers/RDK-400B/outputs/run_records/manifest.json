@@ -1,0 +1,112 @@
+{
+  "source": {
+    "machine": "RDK-400B",
+    "stages": 1,
+    "frequency_Hz": [
+      50,
+      60
+    ],
+    "original_filename": "RDK-400B_Capacity_Map.pdf",
+    "source_pdf": "data/raw/capacity_map.pdf",
+    "sha256": "f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771",
+    "source_pages": {
+      "50": 1,
+      "60": 1
+    },
+    "compressor": "F-50",
+    "helium_lines_m": 20
+  },
+  "validation_unit": "marker",
+  "module_builder_sha256": "cf0a228a738a7cbc17cb6419dd3f66e62cc1b1621aa2248a69ce998c1dfd346f",
+  "archived_run_manifest": {
+    "model": "RDK-400B",
+    "manufacturer_model": "SRDK-400B",
+    "manufacturer": "SHI Cryogenics Group",
+    "source": "RDK-400B_Capacity_Map.pdf",
+    "sha256": "f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771",
+    "source_date": "2019-08",
+    "source_page": 1,
+    "compressor": "F-50",
+    "helium_lines_m": 20,
+    "stages": 1,
+    "frame": 47,
+    "T_limits": [
+      0,
+      120
+    ],
+    "Q_limits": [
+      0,
+      240
+    ],
+    "x_ticks": [
+      47,
+      79,
+      77,
+      75,
+      73,
+      71,
+      69,
+      67,
+      65,
+      63,
+      61,
+      59,
+      47
+    ],
+    "y_ticks": [
+      47,
+      49,
+      51,
+      53,
+      55,
+      57,
+      47
+    ],
+    "frequency_Hz": [
+      50,
+      60
+    ],
+    "python": "3.11.15",
+    "dependencies": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.2",
+      "PyMuPDF": "2.2",
+      "matplotlib": "3.11.2",
+      "shapely": "2.2.0",
+      "contourpy": "1.3.3",
+      "plotly": "7.2.0",
+      "PyYAML": "6.0.4"
+    },
+    "repository_base_commit": "bf75bd5d708da25c7a7c5b31d1e98434b500ac61",
+    "workflow_file_sha256": {
+      "build_maps.py": "3bcf22dac0740c741fd4d9d06933b1465975b0f3fd554e3d2aaf0e5fc285c86d",
+      "digitize_maps.py": "ed9ef6bae30846e66374eddbdea7c0a8610236d72ec515d59d27abd3bca73bc1",
+      "simulate.py": "6de80768584db0b872e072d92e485bd7a9c75a13d2849dc431d7b432b4f7afeb",
+      "loadmap_template.html": "9be571ba97f184210849b42dcb832511e132fbcb9418583259d838a5abd43ebd",
+      "../scripts/loadmap_viewer.html": "16ae339facf9c49b403ac7dca5befc79cb059525e820e9564583d05bde384378"
+    },
+    "calibration_config": "configs/calibration.yaml",
+    "source_path": "data/raw/RDK-400B_Capacity_Map.pdf",
+    "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
+  },
+  "file_sha256": {
+    "README.md": "1d382fa21fbb3c7ebf298c444a0107cc7ae93a14b6dbb7558a5876c44059082d",
+    "configs/calibration.yaml": "3915fe34a850f0f4147413c8af6543acb5982e46724e084cce617ddefec6f13d",
+    "data/interim/source_curves.csv": "1b99e08d83699d9d27ab88c37d4b64104a69084b19db29137a28791e2d4df89a",
+    "data/processed/fit_samples.csv": "f6c5858055cee7d80f99af0b87c423c8950cc8f84253103856bc470fc3904ef0",
+    "data/processed/intersections.csv": "961fee830cc772b2e175c6d984b76aacc71e618617adba9473187e1f8391c880",
+    "data/raw/capacity_map.pdf": "f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771",
+    "outputs/figures/holdout_errors.png": "f7c652ec9efe3b9364753ce3bf15b103886cf89fb818d7c6c0d68f12f00f7836",
+    "outputs/figures/loadmap.html": "9a8a90d827820c79ab2174d3cb9c9666caea890564ed88681846f2220b699317",
+    "outputs/figures/loadmap.png": "2a217dbe3a7b063358d1617e9eab97a44d6c7ed5083345a53c1fd169b0243eaf",
+    "outputs/metrics/heldout_predictions.csv.gz": "2835c8532d31f0dc926d5c1407e348b5bcfca92850c4304994fcf1ecaf90909a",
+    "outputs/metrics/holdout_summary.csv": "f500c2dcb38951078ab0868fb93d9c4bb64c478c9faa8999ad3e3e49104fbeb3",
+    "outputs/metrics/reconstruction.csv": "0dbd4c29730e6e3a6f50a12158471d2dd271d24c1feff422bb8626c162479c05",
+    "outputs/metrics/solver_examples.json": "729a1de6cfbf265b8f22407ec8fe2921e96afd1d4610fdda549fdcfc6f9d8a96",
+    "outputs/models/capacity_map_50hz.json": "5e220ed1acef9f1e2fc6b82c99db15336a886c14e6dea24ba6a8aafacf349850",
+    "outputs/models/capacity_map_60hz.json": "8e0131feb4122019b964cff001330e69ddcfc4c061e476e921a2680e6a837b5c",
+    "outputs/qa/checks.json": "b4e8cbaef2758043f165e5d0c2f392f1a39a7467bed8ca657c60e988d35ad6b5"
+  }
+}

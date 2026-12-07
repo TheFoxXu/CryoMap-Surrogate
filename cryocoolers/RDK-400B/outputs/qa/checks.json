@@ -1,0 +1,71 @@
+{
+  "intersections_applicable": false,
+  "by_frequency_Hz": {
+    "50": {
+      "digitization": {
+        "frame_pt": [
+          133.3426513671875,
+          258.64178466796875,
+          288.98541259765625,
+          399.3691711425781
+        ],
+        "axis_scale_K_W_per_pt": [
+          0.7709785363523651,
+          -1.705308872072462
+        ],
+        "axis_offset_K_W": [
+          -102.80297612536003,
+          681.0557262437678
+        ],
+        "tick_max_residual_pt": [
+          0.014036880386754547,
+          0.024825868576954235
+        ],
+        "panels": {
+          "50": {
+            "marker_count": 8,
+            "vector_segment_count": 115,
+            "max_marker_to_nominal_grid_W": 0.5629622907370049,
+            "minimum_dQ_dT_W_per_K_on_grid": 0.9790487604218767
+          }
+        }
+      },
+      "model_stability": {
+        "minimum_dQ_dT_W_per_K_on_grid": 0.9790487604218767
+      }
+    },
+    "60": {
+      "digitization": {
+        "frame_pt": [
+          133.3426513671875,
+          258.64178466796875,
+          288.98541259765625,
+          399.3691711425781
+        ],
+        "axis_scale_K_W_per_pt": [
+          0.7709785363523651,
+          -1.705308872072462
+        ],
+        "axis_offset_K_W": [
+          -102.80297612536003,
+          681.0557262437678
+        ],
+        "tick_max_residual_pt": [
+          0.014036880386754547,
+          0.024825868576954235
+        ],
+        "panels": {
+          "60": {
+            "marker_count": 8,
+            "vector_segment_count": 116,
+            "max_marker_to_nominal_grid_W": 2.060623994853927,
+            "minimum_dQ_dT_W_per_K_on_grid": 1.0567175119528087
+          }
+        }
+      },
+      "model_stability": {
+        "minimum_dQ_dT_W_per_K_on_grid": 1.0567175119528087
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+machine: RDK-400B
+stages: 1
+frequency_Hz:
+- 50
+- 60
+original_filename: RDK-400B_Capacity_Map.pdf
+source_pdf: data/raw/capacity_map.pdf
+sha256: f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771
+source_pages:
+  50: 1
+  60: 1
+compressor: F-50
+helium_lines_m: 20
+source_calibration:
+  model: RDK-400B
+  manufacturer_model: SRDK-400B
+  manufacturer: SHI Cryogenics Group
+  source: RDK-400B_Capacity_Map.pdf
+  sha256: f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771
+  source_date: 2019-08
+  source_page: 1
+  compressor: F-50
+  helium_lines_m: 20
+  stages: 1
+  frame: 47
+  T_limits:
+  - 0
+  - 120
+  Q_limits:
+  - 0
+  - 240
+  x_ticks:
+  - 47
+  - 79
+  - 77
+  - 75
+  - 73
+  - 71
+  - 69
+  - 67
+  - 65
+  - 63
+  - 61
+  - 59
+  - 47
+  y_ticks:
+  - 47
+  - 49
+  - 51
+  - 53
+  - 55
+  - 57
+  - 47
+  panels:
+    50:
+      path_ranges:
+      - - 91
+        - 203
+      - - 87
+        - 87
+      - - 89
+        - 89
+      marker_paths:
+      - 338
+      - 336
+      - 340
+      - 342
+      - 344
+      - 346
+      - 348
+      - 350
+      marker_loads_W:
+      - 0
+      - 20
+      - 40
+      - 60
+      - 80
+      - 100
+      - 140
+      - 180
+    60:
+      path_ranges:
+      - - 204
+        - 318
+      - - 86
+        - 86
+      marker_paths:
+      - 322
+      - 320
+      - 324
+      - 326
+      - 328
+      - 330
+      - 332
+      - 334
+      marker_loads_W:
+      - 0
+      - 20
+      - 40
+      - 80
+      - 100
+      - 140
+      - 180
+      - 220

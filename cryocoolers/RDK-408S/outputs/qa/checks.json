@@ -1,0 +1,1232 @@
+{
+  "intersections_applicable": true,
+  "by_frequency_Hz": {
+    "50": {
+      "digitization": {
+        "frequency_Hz": 50,
+        "page": 1,
+        "frame_pt": [
+          77.26376342773438,
+          149.5567626953125,
+          343.7722473144531,
+          288.1929016113281
+        ],
+        "slope_K_per_pt": [
+          0.3001779386521475,
+          -0.11541010612493129
+        ],
+        "offset_K": [
+          -3.192879477327992,
+          39.26039715286769
+        ],
+        "axis_tick_max_residual_pt": [
+          0.00033654106979952303,
+          0.0003058527688324375
+        ],
+        "plot_limits_K": [
+          [
+            20,
+            100
+          ],
+          [
+            6,
+            22
+          ]
+        ],
+        "bounds_K": [
+          24.598854229487998,
+          6.657160241518838,
+          93.08882791720055,
+          20.69342651614171
+        ],
+        "contours": [
+          {
+            "contour_id": "Q1_0W",
+            "path_seq": 77,
+            "segment_start": 8,
+            "segment_stop": 11,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 1.8931097704333404,
+            "subdivision_hausdorff_pt": 0.0003422125405959573,
+            "station_centerline_gap_pt": 2.8484554522277684e-14
+          },
+          {
+            "contour_id": "Q1_40W",
+            "path_seq": 78,
+            "segment_start": 0,
+            "segment_stop": 3,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 1.301417311963899,
+            "subdivision_hausdorff_pt": 0.0004653562270729145,
+            "station_centerline_gap_pt": 3.7887819458064667e-14
+          },
+          {
+            "contour_id": "Q1_60W",
+            "path_seq": 79,
+            "segment_start": 0,
+            "segment_stop": 3,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 0.960560035555573,
+            "subdivision_hausdorff_pt": 0.0010861360953600683,
+            "station_centerline_gap_pt": 5.959470649688206e-14
+          },
+          {
+            "contour_id": "Q1_80W",
+            "path_seq": 77,
+            "segment_start": 3,
+            "segment_stop": 5,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 1.1759578882598092,
+            "subdivision_hausdorff_pt": 0.001640470269806796,
+            "station_centerline_gap_pt": 4.5459847721080025e-14
+          },
+          {
+            "contour_id": "Q2_0W",
+            "path_seq": 77,
+            "segment_start": 5,
+            "segment_stop": 8,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 0.4747184081478556,
+            "subdivision_hausdorff_pt": 0.0006609753372634137,
+            "station_centerline_gap_pt": 6.157560280204846e-14
+          },
+          {
+            "contour_id": "Q2_4W",
+            "path_seq": 81,
+            "segment_start": 0,
+            "segment_stop": 3,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 1.2967541089862502,
+            "subdivision_hausdorff_pt": 0.00040804474420389934,
+            "station_centerline_gap_pt": 4.753681856147464e-14
+          },
+          {
+            "contour_id": "Q2_8W",
+            "path_seq": 80,
+            "segment_start": 0,
+            "segment_stop": 2,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 0.1092370512789449,
+            "subdivision_hausdorff_pt": 0.0010931094654062492,
+            "station_centerline_gap_pt": 4.038169798987083e-14
+          },
+          {
+            "contour_id": "Q2_20W",
+            "path_seq": 77,
+            "segment_start": 0,
+            "segment_stop": 3,
+            "stroke_width_pt": 0.646034836769104,
+            "distance_to_label_center_pt": 0.019790827393028343,
+            "subdivision_hausdorff_pt": 0.00024848794990316647,
+            "station_centerline_gap_pt": 3.0303078426723776e-14
+          }
+        ],
+        "max_intersection_refinement_shift_K": [
+          6.569366436792734e-05,
+          1.7459679234832493e-05
+        ],
+        "maximum_intersection_join_gap_pt": 0.0007120625587490254,
+        "intersection_methods": {
+          "centerline": 11,
+          "within_half_stroke": 5
+        }
+      },
+      "model_stability": {
+        "poly1": {
+          "grid_n": 15619,
+          "n_covered": 15619,
+          "n_with_finite_jacobian": 15619,
+          "load_min_W": [
+            6.148257807516398,
+            1.4177681452512703
+          ],
+          "load_max_W": [
+            89.23692552367176,
+            21.54998016775459
+          ],
+          "negative_count": [
+            0,
+            0
+          ],
+          "derivative_min_W_per_K": [
+            [
+              1.2212393809917907,
+              -1.0430706513129784
+            ],
+            [
+              0.053971116265144906,
+              1.4710667973218057
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              1.2212393809917907,
+              -1.0430706513129784
+            ],
+            [
+              0.053971116265144906,
+              1.4710667973218057
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              15619
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "determinant_min": 1.8528203923536313,
+          "determinant_max": 1.8528203923536313,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.081212064217515,
+            2.081212064217515,
+            2.081212064217515
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.0126310292247336,
+            1.0126310292247336,
+            1.0126310292247336
+          ]
+        },
+        "poly2": {
+          "grid_n": 15619,
+          "n_covered": 15619,
+          "n_with_finite_jacobian": 15619,
+          "load_min_W": [
+            0.2609197220555597,
+            -0.7597245904266112
+          ],
+          "load_max_W": [
+            80.77431541537925,
+            20.3372015880149
+          ],
+          "negative_count": [
+            0,
+            28
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.11907269384836489,
+              -2.319657396225705
+            ],
+            [
+              -0.06585024330199576,
+              0.08282022676460972
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              2.3438529189362325,
+              0.6760683683364472
+            ],
+            [
+              0.16128692575308357,
+              3.015976646694932
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              14126
+            ],
+            [
+              2823,
+              0
+            ]
+          ],
+          "determinant_min": 0.06158947523387246,
+          "determinant_max": 7.095910339791053,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.378422204979699,
+            7.842007375781079,
+            24.99321247162434
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.795800036772197,
+            6.884444029342008,
+            30.381027437538556
+          ]
+        },
+        "poly3": {
+          "grid_n": 15619,
+          "n_covered": 15619,
+          "n_with_finite_jacobian": 15619,
+          "load_min_W": [
+            -0.7848188377294658,
+            -0.6455181259461371
+          ],
+          "load_max_W": [
+            81.24802228783697,
+            20.13826089312302
+          ],
+          "negative_count": [
+            15,
+            29
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.5846920815192329,
+              -3.788469547942303
+            ],
+            [
+              -0.06960862229135872,
+              0.8645637024934495
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              3.2441669606001273,
+              -0.10396060645420778
+            ],
+            [
+              0.15497869269205858,
+              3.5425026507979145
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              15619
+            ],
+            [
+              3002,
+              0
+            ]
+          ],
+          "determinant_min": 0.5868357532042467,
+          "determinant_max": 10.41406668875398,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.282233558409648,
+            7.276796880035828,
+            11.62532735114509
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.5868341954794496,
+            3.4234051470010267,
+            4.97385201198785
+          ]
+        },
+        "poly4": {
+          "grid_n": 15619,
+          "n_covered": 15619,
+          "n_with_finite_jacobian": 15619,
+          "load_min_W": [
+            -1.0387667989576121,
+            -0.25311686752980955
+          ],
+          "load_max_W": [
+            80.52389803916633,
+            20.214899035385148
+          ],
+          "negative_count": [
+            8,
+            18
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.03750618186518725,
+              -4.709123960844078
+            ],
+            [
+              -0.2681244624994076,
+              -0.25295739529882755
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              3.9868907310631374,
+              0.21830685449433976
+            ],
+            [
+              0.22801709933060074,
+              6.926858681062035
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              15319
+            ],
+            [
+              5890,
+              252
+            ]
+          ],
+          "determinant_min": -0.06365076864720863,
+          "determinant_max": 14.66554100081168,
+          "determinant_nonpositive_count": 347,
+          "condition_p50_p95_max": [
+            3.255499097627436,
+            10.225410491128095,
+            7303.746985746757
+          ],
+          "condition_scaled_p50_p95_max": [
+            2.590482830671959,
+            20.980698420931276,
+            16682.936287363773
+          ]
+        },
+        "poly5": {
+          "grid_n": 15619,
+          "n_covered": 15619,
+          "n_with_finite_jacobian": 15619,
+          "load_min_W": [
+            -1.5576151191743293,
+            -5.117140532065724
+          ],
+          "load_max_W": [
+            80.2084390050506,
+            22.67507785754458
+          ],
+          "negative_count": [
+            186,
+            261
+          ],
+          "derivative_min_W_per_K": [
+            [
+              -1.3310504159613905,
+              -7.2015442356921655
+            ],
+            [
+              -0.1511586432661475,
+              -4.6713250200565
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              7.131322661025949,
+              0.571394416088117
+            ],
+            [
+              1.2694433250766577,
+              17.700188830830214
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              2331,
+              13538
+            ],
+            [
+              3276,
+              2575
+            ]
+          ],
+          "determinant_min": -33.14766560231073,
+          "determinant_max": 34.34507099620389,
+          "determinant_nonpositive_count": 4674,
+          "condition_p50_p95_max": [
+            4.761468439913246,
+            37.864019178079275,
+            24238.66710525408
+          ],
+          "condition_scaled_p50_p95_max": [
+            3.4648751891551464,
+            28.551578501400062,
+            9346.841879194377
+          ]
+        },
+        "linear_nd": {
+          "grid_n": 15619,
+          "n_covered": 15532,
+          "n_with_finite_jacobian": 15532,
+          "load_min_W": [
+            0.020929349578726646,
+            0.0007743386062765456
+          ],
+          "load_max_W": [
+            79.98560178880604,
+            19.997980506686165
+          ],
+          "negative_count": [
+            0,
+            0
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.524421544747466,
+              -6.08297944379984
+            ],
+            [
+              -0.009803431056131824,
+              1.1643935375411638
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              2.9450204410531104,
+              -0.2998167373668465
+            ],
+            [
+              0.20181858533987723,
+              3.7185837031532856
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              15532
+            ],
+            [
+              2429,
+              0
+            ]
+          ],
+          "determinant_min": 0.9319114223058059,
+          "determinant_max": 9.538868086630792,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            1.9453887352712105,
+            7.02368499166423,
+            13.956437331069058
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.4494156853337394,
+            2.961885605350485,
+            4.573610156358994
+          ]
+        },
+        "clough_tocher": {
+          "grid_n": 15619,
+          "n_covered": 15532,
+          "n_with_finite_jacobian": 15532,
+          "load_min_W": [
+            -0.7698863474697717,
+            -0.06073274347352209
+          ],
+          "load_max_W": [
+            79.89301734907379,
+            20.107433728020315
+          ],
+          "negative_count": [
+            35,
+            7
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.46395460648010595,
+              -6.045586206940646
+            ],
+            [
+              -0.22231335446715758,
+              0.19276886455619863
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              3.3514670660914136,
+              1.9622925539375702
+            ],
+            [
+              0.3592312447207684,
+              3.8244172833948413
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              12180
+            ],
+            [
+              6904,
+              0
+            ]
+          ],
+          "determinant_min": 0.19815100009943137,
+          "determinant_max": 9.635669908998091,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.542114062557593,
+            8.110299843855298,
+            17.939528920827744
+          ],
+          "condition_scaled_p50_p95_max": [
+            2.024138201826781,
+            5.014945580666109,
+            9.032120931646988
+          ]
+        },
+        "rbf": {
+          "grid_n": 15619,
+          "n_covered": 15532,
+          "n_with_finite_jacobian": 15532,
+          "load_min_W": [
+            -0.27954646441886555,
+            -0.023801220967415417
+          ],
+          "load_max_W": [
+            80.07259170527972,
+            20.07717759834592
+          ],
+          "negative_count": [
+            6,
+            2
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.3770198868089803,
+              -4.349700666748321
+            ],
+            [
+              -0.04178467885054413,
+              0.7857453594725708
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              3.1231033339008225,
+              0.5972698263433184
+            ],
+            [
+              0.2857950300767517,
+              3.5498400858600463
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              12248
+            ],
+            [
+              5511,
+              0
+            ]
+          ],
+          "determinant_min": 0.6714686934148584,
+          "determinant_max": 7.291822474965742,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.2023306123047997,
+            7.840660502555742,
+            12.413459143646781
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.740653207733811,
+            3.1058778580781765,
+            4.410314824279996
+          ]
+        }
+      }
+    },
+    "60": {
+      "digitization": {
+        "frequency_Hz": 60,
+        "page": 1,
+        "frame_pt": [
+          77.43838500976562,
+          383.64459228515625,
+          345.0491943359375,
+          522.5739135742188
+        ],
+        "slope_K_per_pt": [
+          0.2615738903636562,
+          -0.1151665477148008
+        ],
+        "offset_K": [
+          -0.2558476565309565,
+          66.18305924795852
+        ],
+        "axis_tick_max_residual_pt": [
+          0.0001752036230016074,
+          0.0003126344020643046
+        ],
+        "plot_limits_K": [
+          [
+            20,
+            90
+          ],
+          [
+            6,
+            22
+          ]
+        ],
+        "bounds_K": [
+          23.272768883379154,
+          7.0354069811269895,
+          80.51839799017282,
+          20.693425690762673
+        ],
+        "contours": [
+          {
+            "contour_id": "Q1_0W",
+            "path_seq": 112,
+            "segment_start": 9,
+            "segment_stop": 12,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 1.5534976882702283,
+            "subdivision_hausdorff_pt": 0.00010069842235496614,
+            "station_centerline_gap_pt": 5.684341886080802e-14
+          },
+          {
+            "contour_id": "Q1_40W",
+            "path_seq": 115,
+            "segment_start": 0,
+            "segment_stop": 3,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 1.4809190585155763,
+            "subdivision_hausdorff_pt": 0.00046840535622540846,
+            "station_centerline_gap_pt": 4.2175348620831066e-14
+          },
+          {
+            "contour_id": "Q1_60W",
+            "path_seq": 116,
+            "segment_start": 0,
+            "segment_stop": 3,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 1.44724196221215,
+            "subdivision_hausdorff_pt": 0.00011001257745700595,
+            "station_centerline_gap_pt": 3.7942024390614596e-14
+          },
+          {
+            "contour_id": "Q1_80W",
+            "path_seq": 112,
+            "segment_start": 3,
+            "segment_stop": 6,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 1.6124324516104653,
+            "subdivision_hausdorff_pt": 0.0010665783909959328,
+            "station_centerline_gap_pt": 6.386156884682416e-14
+          },
+          {
+            "contour_id": "Q2_0W",
+            "path_seq": 112,
+            "segment_start": 6,
+            "segment_stop": 9,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 0.13905984262019228,
+            "subdivision_hausdorff_pt": 0.0006037626974308674,
+            "station_centerline_gap_pt": 8.125690729484646e-14
+          },
+          {
+            "contour_id": "Q2_4W",
+            "path_seq": 118,
+            "segment_start": 0,
+            "segment_stop": 2,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 0.26662408585454733,
+            "subdivision_hausdorff_pt": 0.0004171172261648934,
+            "station_centerline_gap_pt": 7.492834033164193e-14
+          },
+          {
+            "contour_id": "Q2_8W",
+            "path_seq": 117,
+            "segment_start": 0,
+            "segment_stop": 2,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 0.15654128240954962,
+            "subdivision_hausdorff_pt": 0.00012286758501094325,
+            "station_centerline_gap_pt": 6.09465175655078e-14
+          },
+          {
+            "contour_id": "Q2_20W",
+            "path_seq": 112,
+            "segment_start": 0,
+            "segment_stop": 3,
+            "stroke_width_pt": 0.6480843424797058,
+            "distance_to_label_center_pt": 0.102678806974436,
+            "subdivision_hausdorff_pt": 0.0004322698143023047,
+            "station_centerline_gap_pt": 7.176677327913689e-14
+          }
+        ],
+        "max_intersection_refinement_shift_K": [
+          0.00010995903875254953,
+          1.8129515957809872e-05
+        ],
+        "maximum_intersection_join_gap_pt": 0.04451381932012191,
+        "intersection_methods": {
+          "centerline": 10,
+          "within_half_stroke": 5,
+          "stroke_cluster": 1
+        }
+      },
+      "model_stability": {
+        "poly1": {
+          "grid_n": 14735,
+          "n_covered": 14735,
+          "n_with_finite_jacobian": 14735,
+          "load_min_W": [
+            1.6284157590483357,
+            0.9818399683152208
+          ],
+          "load_max_W": [
+            89.21839061642626,
+            22.542024594192164
+          ],
+          "negative_count": [
+            0,
+            0
+          ],
+          "derivative_min_W_per_K": [
+            [
+              1.5174070168103562,
+              -1.2308980797480809
+            ],
+            [
+              0.016075194496744303,
+              1.6198559469808163
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              1.5174070168103562,
+              -1.2308980797480809
+            ],
+            [
+              0.016075194496744303,
+              1.6198559469808163
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              14735
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "determinant_min": 2.477767706208294,
+          "determinant_max": 2.477767706208294,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.130470764676048,
+            2.130470764676048,
+            2.130470764676048
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.1620303750451355,
+            1.1620303750451355,
+            1.1620303750451355
+          ]
+        },
+        "poly2": {
+          "grid_n": 14735,
+          "n_covered": 14735,
+          "n_with_finite_jacobian": 14735,
+          "load_min_W": [
+            -0.7414904125343273,
+            -0.45263472368688906
+          ],
+          "load_max_W": [
+            81.30986310856564,
+            20.43294821617828
+          ],
+          "negative_count": [
+            24,
+            22
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.3326628523616618,
+              -2.1460092296512707
+            ],
+            [
+              -0.05954454571820267,
+              0.5285641160057241
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              2.7493000682314768,
+              0.3476915675575429
+            ],
+            [
+              0.07267458262629795,
+              2.621293117124636
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              14147
+            ],
+            [
+              6694,
+              0
+            ]
+          ],
+          "determinant_min": 0.2755265241366094,
+          "determinant_max": 7.212505094311784,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.066035397988737,
+            4.51651433348979,
+            8.098014100109229
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.5329770977324888,
+            3.6625818491833204,
+            6.3071615124004365
+          ]
+        },
+        "poly3": {
+          "grid_n": 14735,
+          "n_covered": 14735,
+          "n_with_finite_jacobian": 14735,
+          "load_min_W": [
+            -1.4961201193697313,
+            -0.3514296503780248
+          ],
+          "load_max_W": [
+            81.30835051512986,
+            20.185876038039556
+          ],
+          "negative_count": [
+            30,
+            16
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.8022958550564335,
+              -3.1560972659535507
+            ],
+            [
+              -0.06244780462579344,
+              0.4289808355896757
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              3.6878991172697,
+              -0.3769770180197765
+            ],
+            [
+              0.17383227086893668,
+              2.5602730094053263
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              14735
+            ],
+            [
+              7046,
+              0
+            ]
+          ],
+          "determinant_min": 0.7186138077484767,
+          "determinant_max": 9.284183382437645,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.1540910593731106,
+            4.611567806244402,
+            6.98347516045519
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.5635092207543815,
+            2.8613584781367813,
+            7.498330734767397
+          ]
+        },
+        "poly4": {
+          "grid_n": 14735,
+          "n_covered": 14735,
+          "n_with_finite_jacobian": 14735,
+          "load_min_W": [
+            -1.6425460342634306,
+            -0.22426804317269777
+          ],
+          "load_max_W": [
+            80.62151615827798,
+            22.374418102160522
+          ],
+          "negative_count": [
+            22,
+            20
+          ],
+          "derivative_min_W_per_K": [
+            [
+              -0.1338154939496054,
+              -5.235875913664343
+            ],
+            [
+              -0.43483891999336477,
+              -2.7125838166514114
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              4.206729725858709,
+              0.048119510011112435
+            ],
+            [
+              0.09090089563798091,
+              3.061738219919801
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              45,
+              14715
+            ],
+            [
+              5678,
+              761
+            ]
+          ],
+          "determinant_min": -10.414326696754301,
+          "determinant_max": 11.968922832351966,
+          "determinant_nonpositive_count": 791,
+          "condition_p50_p95_max": [
+            2.459463078661147,
+            10.677803728983728,
+            11392.169077121293
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.6040335028372406,
+            7.316238237150836,
+            12270.617521461829
+          ]
+        },
+        "poly5": {
+          "grid_n": 14735,
+          "n_covered": 14735,
+          "n_with_finite_jacobian": 14735,
+          "load_min_W": [
+            -19.88879327538018,
+            -0.04821717493020788
+          ],
+          "load_max_W": [
+            80.2265856595165,
+            31.501775611551572
+          ],
+          "negative_count": [
+            1282,
+            15
+          ],
+          "derivative_min_W_per_K": [
+            [
+              -10.044313015799457,
+              -5.44918849459699
+            ],
+            [
+              -0.46029505390503256,
+              -10.118910237913141
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              6.132006138270234,
+              1.4859249445058917
+            ],
+            [
+              0.8655991923411853,
+              4.445684558045869
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              2246,
+              12857
+            ],
+            [
+              5944,
+              1772
+            ]
+          ],
+          "determinant_min": -61.36724171503045,
+          "determinant_max": 22.62737988625875,
+          "determinant_nonpositive_count": 2624,
+          "condition_p50_p95_max": [
+            3.7221957845573512,
+            28.746649744836073,
+            61557.65556609582
+          ],
+          "condition_scaled_p50_p95_max": [
+            2.470216528632178,
+            23.908079759089887,
+            33117.41711147154
+          ]
+        },
+        "linear_nd": {
+          "grid_n": 14735,
+          "n_covered": 14659,
+          "n_with_finite_jacobian": 14659,
+          "load_min_W": [
+            0.004537651814387166,
+            0.006851028266205309
+          ],
+          "load_max_W": [
+            80.00000000000001,
+            19.99918829158668
+          ],
+          "negative_count": [
+            0,
+            0
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.0,
+              -3.8923848297440222
+            ],
+            [
+              -0.2929130465710277,
+              1.1799393617756913
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              2.798777837370955,
+              0.0
+            ],
+            [
+              0.1840831975630073,
+              3.2615391732286065
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              14640
+            ],
+            [
+              6728,
+              0
+            ]
+          ],
+          "determinant_min": 0.0,
+          "determinant_max": 7.615051230469899,
+          "determinant_nonpositive_count": 19,
+          "condition_p50_p95_max": [
+            2.3983809872735096,
+            4.896403001975993,
+            null
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.6530000707310113,
+            2.6027462486152873,
+            9771189939243110.0
+          ]
+        },
+        "clough_tocher": {
+          "grid_n": 14735,
+          "n_covered": 14659,
+          "n_with_finite_jacobian": 14659,
+          "load_min_W": [
+            -5.434146010291209,
+            0.0006034705764283884
+          ],
+          "load_max_W": [
+            80.29206572460032,
+            20.320246152281886
+          ],
+          "negative_count": [
+            355,
+            0
+          ],
+          "derivative_min_W_per_K": [
+            [
+              -0.3628065747661297,
+              -5.143754035183871
+            ],
+            [
+              -0.17209347807959724,
+              0.49491281125669484
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              3.293476867984424,
+              1.211152365878985
+            ],
+            [
+              0.4254057709652974,
+              2.9965667480086977
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              5,
+              13255
+            ],
+            [
+              8244,
+              0
+            ]
+          ],
+          "determinant_min": -0.8743740322595365,
+          "determinant_max": 9.49730318343985,
+          "determinant_nonpositive_count": 5,
+          "condition_p50_p95_max": [
+            2.536723964931455,
+            4.678674735062412,
+            40.17437110437363
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.6888095492072943,
+            3.8648146373588266,
+            36.89911669781908
+          ]
+        },
+        "rbf": {
+          "grid_n": 14735,
+          "n_covered": 14659,
+          "n_with_finite_jacobian": 14659,
+          "load_min_W": [
+            -0.9985172612160462,
+            -0.012939832878415233
+          ],
+          "load_max_W": [
+            80.52366743834857,
+            20.130500322406974
+          ],
+          "negative_count": [
+            14,
+            1
+          ],
+          "derivative_min_W_per_K": [
+            [
+              0.7241239425621122,
+              -4.245749001195137
+            ],
+            [
+              -0.07307086581552742,
+              0.7054283632765406
+            ]
+          ],
+          "derivative_max_W_per_K": [
+            [
+              3.027062555882585,
+              0.30647174037037966
+            ],
+            [
+              0.15352165023866718,
+              2.832660992259309
+            ]
+          ],
+          "negative_derivative_count": [
+            [
+              0,
+              14314
+            ],
+            [
+              7764,
+              0
+            ]
+          ],
+          "determinant_min": 1.0013460935838092,
+          "determinant_max": 8.122215690519592,
+          "determinant_nonpositive_count": 0,
+          "condition_p50_p95_max": [
+            2.3609224906108057,
+            4.0999286838009805,
+            7.666754978320902
+          ],
+          "condition_scaled_p50_p95_max": [
+            1.5993787947178084,
+            2.7287592052222083,
+            3.3278768198795485
+          ]
+        }
+      }
+    }
+  }
+}
