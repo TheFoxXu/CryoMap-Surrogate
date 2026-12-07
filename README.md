@@ -2,17 +2,23 @@
 
 本项目从 SHI 的 RDK-408S 原厂矢量图提取 50 Hz 和 60 Hz 稳态性能曲线，建立两级热负荷模型，并提供交互式 Loadmap、命令行和 Python API。
 
+RDK-400B 和 RDE-418D4 的 50 Hz 与 60 Hz 数字化数据、模型系数、留出验证及正算和反解示例见[新机型计算与验证](new_maps/README.md)。
+
+后续计算其他机型时，可按流程记录工况、取点、选模型和验证。[新制冷机建模流程](docs/cryocooler_workflow.md)
+
 ## 快速入口
 
 | 需要做什么 | 打开 |
 | --- | --- |
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
-| 输入两级温度，读取负荷并在图上定位 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [下载离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
+| 切换查看三台制冷机的 50 Hz 图谱并查询热负荷 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [三机型离线 HTML](outputs/figures/combined_loadmap_50hz.html) |
+| 查阅 RDK-400B 和 RDE-418D4 的计算及验证结果 | [新机型计算与验证](new_maps/README.md) |
+| 查询 RDK-408S 的 50 Hz 或 60 Hz 图谱 | [下载 RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
 | 查阅各方法的精度和适用条件 | [第五节各方法比较](outputs/reports/section5_method_comparison.md) · [研究报告](outputs/reports/research_report.md) · [适用范围](docs/limitations.md) |
 
-在线版可直接用浏览器打开。离线使用时，登录 GitHub 下载 ZIP，解压后双击 `18_cubic_stage1_loadmap_interactive.html`。也可从 HTML 文件页下载原始文件。两个版本均可输入两级温度（K），读取两级热负荷（W）、结果来源和工况点。[离线 HTML 文件页](outputs/figures/18_cubic_stage1_loadmap_interactive.html)
+三机型在线版和离线 HTML 均可按机型输入一级或两级温度（K），读取热负荷（W）、结果来源和工况点。离线使用时，从 HTML 文件页下载原始文件后用浏览器打开。RDK-408S 原版离线 ZIP 解压后打开 `18_cubic_stage1_loadmap_interactive.html`，可查询 50 Hz 和 60 Hz。
 
 ## 按章节查看
 
@@ -33,7 +39,8 @@
 
 | 入口 | 曲线及计算口径 |
 | --- | --- |
-| [在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 边界和内部等负荷线均沿用原厂数字化曲线。两级分别查线，距该级曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次、二级二次公式计算。超出图谱时留空结果。 |
+| [三机型在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/combined_loadmap_50hz.html) | 仅展示 50 Hz 工况。RDK-400B 用 PCHIP 插值，RDE-418D4 用两级二次回归，RDK-408S 用一级三次式和二级二次式。双级机优先读取输入点附近的原厂曲线标注，并显示各级结果来源。 |
+| [RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 50 Hz 和 60 Hz 均可查询。两级分别查线，距该级原厂曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次式和二级二次式计算。 |
 | [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) · [坐标 CSV](outputs/figures/18_cubic_stage1_loadmap.csv) | 实线为原厂边界，内部虚线由一级三次和二级二次模型生成。CSV 记录实际绘图顶点，适合复画静态图。 |
 | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) | 两级均使用二次模型。一级边界线加权，二级等权。 |
 | [Python API](src/cryocooler/api.py) · [命令行](scripts/simulate.py) | 默认用 `poly2` 对两个级别做二次正向预测或稳态温度反解。 |
@@ -57,6 +64,7 @@ python scripts/run_pipeline.py
 python scripts/plot_loadmap.py
 python scripts/plot_loadmap.py --stage1-cubic
 python scripts/build_interactive_loadmap.py
+python new_maps/build_maps.py
 python -m pytest
 ```
 
@@ -64,7 +72,7 @@ python -m pytest
 
 - `python scripts/run_pipeline.py --digitize-only` 只重建数字化数据。采样数、随机种子和蒙特卡洛次数可通过 `--config` 指定。[默认配置](configs/default.yaml)
 - `python scripts/inspect_calibration.py 60` 生成原厂 PDF 路径与分段的离线查看器。[校准配置](configs/calibration.yaml)
-- 修改图谱数据或交互页模板后，重新运行 `python scripts/build_interactive_loadmap.py` 即可生成单文件 HTML 和 ZIP 下载包。
+- 修改 RDK-408S 图谱数据或模板后，运行 `python scripts/build_interactive_loadmap.py` 生成原版单文件 HTML 和 ZIP。运行 `python new_maps/build_maps.py` 生成新机型计算结果及三机型 HTML。
 
 ## 命令行与 Python API
 

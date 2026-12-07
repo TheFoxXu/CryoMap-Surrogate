@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>制冷机交互式 Loadmap</title>
+  <style>/*__VIEWER_STYLE__*/
+    [hidden] { display: none !important; }
+    .source-label { display: block; margin-bottom: .45rem; font-size: .9rem; font-weight: 650; }
+    .measure select { width: 100%; padding: .6rem 0; border: 0; outline: 0; color: inherit; background: #fff; font: inherit; }
+    .machine-rig { margin: .55rem 0 0; }
+    .readings.single { grid-template-columns: 1fr; }
+    .map-legend .fitted { border-top-style: dotted; }
+    .map-legend .source-marker { background: var(--stage1); }
+    .settings { display: flex; align-items: center; gap: .4rem; margin: .65rem 0; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><h1 id="title">制冷机交互式 Loadmap</h1></header>
+    <main>
+      <section class="controls card" aria-labelledby="conditions">
+        <h2 id="conditions">输入工况</h2>
+        <fieldset>
+          <label id="selector-label" class="source-label" for="selector"></label>
+          <div class="measure"><select id="selector"></select></div>
+          <p class="hint machine-rig" id="rig"></p>
+        </fieldset>
+        <div class="field">
+          <label id="first-label" for="t1">一级温度 T₁（K）</label>
+          <div class="measure"><input id="t1" type="number" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
+        </div>
+        <div class="field" id="second-field">
+          <label for="t2">二级温度 T₂（K）</label>
+          <div class="measure"><input id="t2" type="number" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
+        </div>
+        <p class="hint">输入温度后，图上会标出工况点。</p>
+        <section class="results" aria-labelledby="results-title">
+          <h2 id="results-title">热负荷</h2>
+          <div class="readings" id="readings">
+            <div class="reading"><label id="first-reading" for="q1">一级 Q₁</label><output id="q1" for="t1 t2" aria-describedby="q1-source">—</output> <span>W</span><small id="q1-source"></small></div>
+            <div class="reading" id="second-reading"><label for="q2">二级 Q₂</label><output id="q2" for="t1 t2" aria-describedby="q2-source">—</output> <span>W</span><small id="q2-source"></small></div>
+          </div>
+          <p id="status" role="status">正在载入图谱…</p>
+        </section>
+      </section>
+      <section class="plot-card card" aria-labelledby="map-title">
+        <div class="plot-head"><h2 id="map-title">制冷功率图谱 <span id="chart-frequency"></span></h2></div>
+        <div id="loadmap" role="group" aria-label="制冷功率图谱"></div>
+        <div class="map-legend" aria-label="图例">
+          <span data-dual><i class="line first" aria-hidden="true"></i>一级 Q₁</span>
+          <span data-dual><i class="line second" aria-hidden="true"></i>二级 Q₂</span>
+          <span data-dual><i class="line" aria-hidden="true"></i>原厂边界</span>
+          <span data-dual><i class="line dashed" aria-hidden="true"></i>原厂内部等负荷线</span>
+          <span data-single hidden><i class="line first" aria-hidden="true"></i>原厂曲线</span>
+          <span data-single hidden><i class="dot source-marker" aria-hidden="true"></i>原厂标记</span>
+          <span data-single hidden><i class="line first dashed" aria-hidden="true"></i>PCHIP 插值</span>
+          <span id="fit-legend" hidden><i class="line fitted" aria-hidden="true"></i>模型等负荷线</span>
+          <span><i class="dot" aria-hidden="true"></i>输入工况</span>
+        </div>
+        <details>
+          <summary>取值规则与拟合公式</summary>
+          <p id="range-rule"></p>
+          <p id="formula-rule" data-dual>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。表中系数显示 9 位有效数字，计算使用完整精度。</p>
+          <table id="coefficients" aria-label="模型参数">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+          <label class="settings" data-dual><input id="show-fit" type="checkbox">叠加模型等负荷线</label>
+        </details>
+      </section>
+    </main>
+  </div>
+  <script id="map-data" type="application/json">__MAP_DATA__</script>
+  <script>/*__PLOTLY_SOURCE__*/</script>
+  <script>
+    "use strict";
+    const payload = document.getElementById("map-data").textContent.trim();
+    if (payload.startsWith("{")) {
+      startViewer(JSON.parse(payload));
+    } else {
+      window.location.replace("../outputs/figures/combined_loadmap_50hz.html");
+    }
+
+    function startViewer(data) {
+      const element = id => document.getElementById(id);
+      const selector = element("selector");
+      const showFit = element("show-fit");
+      const map = element("loadmap");
+      const temperatures = [element("t1"), element("t2")];
+      const outputs = [element("q1"), element("q2")];
+      const sources = [element("q1-source"), element("q2-source")];
+      const status = element("status");
+      const table = element("coefficients");
+      const comparing = Boolean(data.machines);
+      const markerColor = "#6d39b8";
+      const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
+      const report = value => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
+      const degreeNames = ["", "一次", "二次", "三次"];
+      let selected;
+      let frame;
+      let pendingPlot = Promise.resolve();
+
+      element("selector-label").textContent = comparing ? "机型" : "运行频率";
+      for (const key of Object.keys(comparing ? data.machines : data.panels)) {
+        selector.add(new Option(comparing ? key : key + " Hz", key));
+      }
+
+      function segmentDistance(point, a, b) {
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const length2 = dx * dx + dy * dy;
+        const f = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((point[0] - a[0]) * dx +
+          (point[1] - a[1]) * dy) / length2));
+        return Math.hypot(point[0] - a[0] - f * dx, point[1] - a[1] - f * dy);
+      }
+
+      function inPolygon(point, outline, tolerance) {
+        let inside = false;
+        for (let i = 1; i < outline.length; i++) {
+          const a = outline[i - 1], b = outline[i];
+          if (segmentDistance(point, a, b) <= tolerance) return true;
+          if ((a[1] > point[1]) !== (b[1] > point[1]) &&
+              point[0] < a[0] + (point[1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inside = !inside;
+        }
+        return inside;
+      }
+
+      function pchip(t, panel) {
+        const knots = panel.knot_T_K;
+        const next = knots.findIndex(x => x > t);
+        const i = next < 0 ? knots.length - 2 : next - 1;
+        const h = t - knots[i];
+        return panel.local_cubic_coefficients.reduce((value, row) => value * h + row[i], 0);
+      }
+
+      function evaluate(point, panel, single) {
+        if (!point.every(Number.isFinite)) {
+          return {note: single ? "请输入有效的温度值。" : "请输入两个有效的温度值。"};
+        }
+        if (single) {
+          const [lo, hi] = panel.domain_K;
+          if (point[0] < lo || point[0] > hi) return {note: "输入温度超出原厂图谱范围。", warning: true};
+          return {loads: [pchip(point[0], panel)], methods: ["PCHIP 插值"],
+                  note: `图上已标记 T = ${report(point[0])} K。`};
+        }
+        if (!inPolygon(point, panel.outline_K, panel.geometry_tolerance_K)) {
+          return {note: "该工况超出当前机型的原厂图谱范围。", warning: true};
+        }
+        const methods = [];
+        const loads = panel.polynomials.map((model, index) => {
+          let best = panel.contour_tolerance_K, original = null;
+          for (const curve of panel.source_curves) {
+            if (curve.stage !== index + 1) continue;
+            for (let i = 1; i < curve.xy.length; i++) {
+              const distance = segmentDistance(point, curve.xy[i - 1], curve.xy[i]);
+              if (distance <= best) {
+                best = distance;
+                original = curve.load_W;
+              }
+            }
+          }
+          methods.push(original === null
+            ? degreeNames[Math.max(...model.powers.map(([i, j]) => i + j))] + "拟合"
+            : "原厂曲线");
+          if (original !== null) return original;
+          const z = point.map((t, axis) => (t - model.center[axis]) / model.scale[axis]);
+          return model.powers.reduce((sum, [i, j], term) =>
+            sum + model.coefficients[term] * z[0] ** i * z[1] ** j, 0);
+        });
+        const warning = loads.some((q, i) =>
+          q < panel.load_limits_W[i][0] - 1e-8 || q > panel.load_limits_W[i][1] + 1e-8);
+        return {loads, methods, warning, note: warning
+          ? "工况位于图谱内，拟合值超出原厂标注的负荷范围。"
+          : `图上已标记 T₁ = ${report(point[0])} K，T₂ = ${report(point[1])} K。`};
+      }
+
+      function xyTrace(points, settings) {
+        return {type: "scatter", mode: "lines", x: points.map(p => p[0]), y: points.map(p => p[1]), ...settings};
+      }
+
+      function chartTraces(panel, single, compact) {
+        if (single) {
+          const color = data.stage_colors[0];
+          const raw = panel.raw_segments.flatMap(([a, b]) => [a, b, [null, null]]);
+          const hover = "%{x:.3f} K · %{y:.3f} W<extra>%{fullData.name}</extra>";
+          return {annotations: [], traces: [
+            xyTrace(raw, {name: "原厂曲线", line: {color, width: 2.4}, hovertemplate: hover}),
+            xyTrace(panel.digitized_markers, {name: "原厂标记", mode: "markers",
+              marker: {color, size: 6}, hovertemplate: hover}),
+            xyTrace(panel.fit_curve, {name: "PCHIP 插值", line: {color, width: 1.8, dash: "dash"},
+              hovertemplate: hover}),
+          ]};
+        }
+        const traces = [xyTrace(panel.outline_K, {fill: "toself", fillcolor: "#edf4fa",
+          line: {width: 0}, hoverinfo: "skip", name: "图谱适用域"})];
+        const annotations = [];
+        for (const curve of panel.source_curves) {
+          const color = data.stage_colors[curve.stage - 1];
+          const stage = curve.stage === 1 ? "一级" : "二级";
+          const boundary = panel.load_limits_W[curve.stage - 1].includes(curve.load_W);
+          const name = `${stage} ${curve.load_W} W`;
+          traces.push(xyTrace(curve.xy, {name, line: {color, width: boundary ? 2.4 : 1.8,
+            dash: boundary ? "solid" : "dash", simplify: false},
+            hovertemplate: `${name} · ${boundary ? "原厂边界" : "原厂等负荷线"}<br>` +
+              "T₁ %{x:.3f} K<br>T₂ %{y:.3f} K<extra></extra>"}));
+          const lowest = curve.load_W === panel.load_limits_W[curve.stage - 1][0];
+          const label = curve.label_offset ?? (curve.stage === 2 ? {yshift: 9}
+            : lowest ? {xshift: 7, xanchor: "left"} : {xshift: -7, xanchor: "right"});
+          annotations.push({x: curve.label_K[0], y: curve.label_K[1], yanchor: "middle",
+            ...label, text: curve.load_W + " W", showarrow: false,
+            font: {size: compact ? 10 : 12, color}});
+        }
+        if (showFit.checked) {
+          for (const curve of panel.fit_curves) {
+            for (const path of curve.paths) {
+              const stage = curve.stage === 1 ? "一级" : "二级";
+              traces.push(xyTrace(path, {name: `${stage}模型 ${curve.load_W} W`, opacity: 0.67,
+                line: {color: data.stage_colors[curve.stage - 1], width: 1.4, dash: "dot"},
+                hovertemplate: "T₁ %{x:.3f} K<br>T₂ %{y:.3f} K<extra>%{fullData.name}</extra>"}));
+            }
+          }
+        }
+        return {traces, annotations};
+      }
+
+      function showParameters(panel, single) {
+        let headers, rows;
+        if (single) {
+          headers = ["节点温度（K）", "节点热负荷（W）"];
+          rows = panel.knot_T_K.map((t, i) => [number(t), number(panel.knot_Q_W[i])]);
+        } else {
+          headers = ["多项式项", "一级 Q₁ 系数", "二级 Q₂ 系数"];
+          const variable = (name, n) => n === 0 ? "" : name + (n === 1 ? "" : "²³"[n - 2]);
+          const coefficients = panel.polynomials.map(model =>
+            new Map(model.powers.map((power, i) => [power.join(","), model.physical_coefficients[i]])));
+          const terms = new Set(coefficients.flatMap(model => [...model.keys()]));
+          rows = Array.from(terms, power => {
+            const [i, j] = power.split(",").map(Number);
+            return [variable("T₁", i) + variable("T₂", j) || "1",
+                    ...coefficients.map(model => number(model.get(power)))];
+          });
+        }
+        table.tHead.replaceChildren();
+        const head = table.tHead.insertRow();
+        for (const value of headers) {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          cell.textContent = value;
+          head.append(cell);
+        }
+        const body = table.tBodies[0];
+        body.replaceChildren();
+        for (const values of rows) {
+          const row = body.insertRow();
+          for (const value of values) row.insertCell().textContent = value;
+        }
+      }
+
+      function switchPanel(machine, name, hz, panel, single) {
+        document.title = element("title").textContent = name + " 交互式 Loadmap";
+        element("chart-frequency").textContent = hz + " Hz";
+        element("rig").textContent = machine.compressor + " 压缩机 · " + machine.helium_lines_m + " m 氦气管路";
+        element("second-field").hidden = element("second-reading").hidden = single;
+        element("readings").classList.toggle("single", single);
+        element("first-label").textContent = single ? "温度 T（K）" : "一级温度 T₁（K）";
+        element("first-reading").textContent = single ? "制冷功率 Q" : "一级 Q₁";
+        outputs[0].setAttribute("for", single ? "t1" : "t1 t2");
+        document.querySelectorAll("[data-dual]").forEach(item => { item.hidden = single; });
+        document.querySelectorAll("[data-single]").forEach(item => { item.hidden = !single; });
+        element("range-rule").textContent = single
+          ? "在原厂图谱标记范围内，按相邻标记进行 PCHIP 插值。"
+          : "按级别分别取值。输入点距该级原厂曲线不超过 " +
+            panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。";
+        temperatures.forEach((input, i) => { input.value = panel.example_T_K[i] ?? ""; });
+        showParameters(panel, single);
+      }
+
+      function draw() {
+        const key = selector.value;
+        const machine = comparing ? data.machines[key] : data;
+        const name = comparing ? key : machine.name;
+        const hz = comparing ? data.frequency_Hz : key;
+        const panel = comparing ? machine.panel : machine.panels[hz];
+        const single = machine.stages === 1;
+        if (selected !== key) {
+          switchPanel(machine, name, hz, panel, single);
+          selected = key;
+        }
+        element("fit-legend").hidden = single || !showFit.checked;
+        const point = temperatures.slice(0, machine.stages).map(input => input.valueAsNumber);
+        const evaluation = evaluate(point, panel, single);
+        outputs.forEach((output, i) => {
+          output.value = evaluation.loads?.[i] === undefined ? "—" : report(evaluation.loads[i]);
+          sources[i].textContent = evaluation.methods?.[i] ?? "";
+        });
+        status.dataset.state = evaluation.warning ? "warning" : "ready";
+        status.textContent = evaluation.note;
+
+        const compact = map.clientWidth < 470;
+        const chart = chartTraces(panel, single, compact);
+        const [xRange, yRange] = panel.axis_limits;
+        const [x, y] = [point[0], single ? evaluation.loads?.[0] : point[1]];
+        if (evaluation.loads) {
+          chart.traces.push(xyTrace([[xRange[0], y], [x, y], [x, yRange[0]]],
+            {name: "坐标投影", hoverinfo: "skip", line: {color: "#8f70b9", width: 1.2, dash: "dot"}}));
+          const readings = evaluation.loads.map((q, i) => report(q) + " W（" + evaluation.methods[i] + "）");
+          chart.traces.push(xyTrace([[x, y]], {name: "输入工况", mode: "markers",
+            marker: {size: 13, color: markerColor, line: {color: "#fff", width: 2.5}},
+            hovertemplate: "输入工况<br>" + (single ? "T %{x:.2f} K" : "T₁ %{x:.2f} K · T₂ %{y:.2f} K") +
+              "<br>" + readings.join("<br>") + "<extra></extra>"}));
+        }
+        const axes = {gridcolor: "#e8eef3", showline: true, linecolor: "#677e94"};
+        return Plotly.react(map, chart.traces, {
+          autosize: true, uirevision: `${key}:${x}:${y}`,
+          showlegend: false, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+          font: {family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', color: "#17283a", size: 13},
+          margin: {l: compact ? 53 : 68, r: compact ? 18 : 30, t: 34, b: 62},
+          hovermode: "closest", annotations: chart.annotations,
+          xaxis: {...axes, range: xRange, tick0: xRange[0], dtick: compact ? 20 : 10,
+            title: {text: single ? "温度 T（K）" : "一级温度 T₁（K）", standoff: 12}},
+          yaxis: {...axes, range: yRange, tick0: yRange[0], dtick: single ? 40 : yRange[1] > 22 ? 5 : 2,
+            title: {text: single ? "制冷功率 Q（W）" : "二级温度 T₂（K）", standoff: 10}},
+        }, {responsive: true, displaylogo: false, scrollZoom: false,
+          modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "sendChartToCloud"],
+          toImageButtonOptions: {filename: name + "-loadmap-" + hz + "hz", scale: 2}});
+      }
+
+      function scheduleUpdate() {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          pendingPlot = pendingPlot.then(draw).catch(error => {
+            console.error(error);
+            status.dataset.state = "warning";
+            status.textContent = "图谱载入失败，请重新打开此文件。";
+          });
+        });
+      }
+
+      selector.addEventListener("change", scheduleUpdate);
+      temperatures.forEach(input => input.addEventListener("input", scheduleUpdate));
+      showFit.addEventListener("change", scheduleUpdate);
+      window.addEventListener("resize", scheduleUpdate);
+      scheduleUpdate();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+"""Build the two map workups using the repository's fitting and solver routines."""
+import gzip
+from hashlib import sha256
+import json
+from importlib.metadata import version
+from itertools import groupby
+import platform
+import re
+import subprocess
+
+from contourpy import contour_generator
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+import numpy as np
+from numpy.polynomial import Polynomial as UnivariatePolynomial
+import pandas as pd
+from plotly.offline import get_plotlyjs
+from scipy.interpolate import PPoly, PchipInterpolator, interp1d
+from shapely.geometry import LineString, Point, Polygon
+
+from cryocooler.digitize import XY, intersections, sampled
+from cryocooler.figures import COLORS
+from cryocooler.models import Domain, Polynomial, PolynomialPair
+from cryocooler.validation import (
+    common_support_scores, contour_error_bars, metrics, pool_folds, regional_physics, validate,
+)
+from digitize_maps import (
+    MACHINES, ROOT, STAGE_COLORS, dual_geometry_qa, overlay, read_dual, read_single, read_source,
+)
+from simulate import forward, reverse
+
+FREQUENCY_COLORS = {50: "#17629b", 60: "#aa4c16"}
+SAMPLES_PER_LINE = 50
+DOMAIN_TOLERANCE_K = 0.001
+CONTOUR_TOLERANCE_K = 0.10
+SINGLE_METHODS = {
+    "linear_fit": lambda t, q: UnivariatePolynomial.fit(t, q, 1),
+    "quadratic_fit": lambda t, q: UnivariatePolynomial.fit(t, q, 2),
+    "linear_interpolation": lambda t, q: interp1d(t, q, fill_value="extrapolate"),
+    "pchip": lambda t, q: PchipInterpolator(t, q, extrapolate=True),
+}
+
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+                    encoding="utf-8")
+
+
+def run_single(config, pdf, folder):
+    frame, axes, inputs = read_single(config, pdf)
+    output = {}
+    fold_frames, scores, reconstructions, recon_points, overlays = [], [], [], [], []
+    qa = {"frame_pt": frame, "axis_scale_K_W_per_pt": axes.slopes.tolist(),
+          "axis_offset_K_W": axes.offsets.tolist(),
+          "tick_max_residual_pt": axes.tick_residual_pt.tolist(), "panels": {}}
+    for frequency, (segments, markers) in inputs.items():
+        t, q = markers[["T_K", "grid_load_W"]].to_numpy().T
+        markers.assign(frequency_Hz=frequency, source_page=config["source_page"]).to_csv(
+            folder / f"markers_{frequency}hz.csv", index=False)
+        segments.assign(frequency_Hz=frequency, source_page=config["source_page"]).to_csv(
+            folder / f"segments_{frequency}hz.csv", index=False)
+        stations = np.linspace(0, 1, 11)
+        start = segments[["T0_K", "Q0_W"]].to_numpy()
+        end = segments[["T1_K", "Q1_W"]].to_numpy()
+        samples = (start[:, None, :] + stations[None, :, None] * (end - start)[:, None, :])
+        trace_t, trace_q = np.unique(samples.reshape(-1, 2), axis=0).T
+        for name, fit in SINGLE_METHODS.items():
+            pred = np.full(len(t), np.nan)
+            stress = np.full(len(t), np.nan)
+            for i in range(len(t)):
+                keep = np.arange(len(t)) != i
+                trained = fit(t[keep], q[keep])
+                if t[keep].min() <= t[i] <= t[keep].max():
+                    pred[i] = trained(t[i])
+                else:
+                    stress[i] = trained(t[i])
+            split = np.where(np.isfinite(stress), "boundary", "interior")
+            fold_frames.append(pd.DataFrame({
+                "frequency_Hz": frequency, "model": name, "split": split,
+                "held_source_path": markers.source_path, "T_K": t, "observed_W": q,
+                "predicted_W": pred, "stress_extrapolation_W": stress,
+            }))
+            for label in ("interior", "boundary"):
+                mask = split == label
+                scores.append({"frequency_Hz": frequency, "model": name, "split": label,
+                               **metrics(q[mask], pred[mask]),
+                               "stress_extrapolation_RMSE_W": metrics(q[mask], stress[mask])["RMSE_W"]})
+            model = fit(t, q)
+            inside = (trace_t >= t[0]) & (trace_t <= t[-1])
+            trace_pred = np.full(len(trace_t), np.nan)
+            trace_pred[inside] = model(trace_t[inside])
+            reconstructions.append({"frequency_Hz": frequency, "model": name,
+                                    **metrics(trace_q, trace_pred)})
+            recon_points.append(pd.DataFrame({
+                "frequency_Hz": frequency, "model": name, "T_K": trace_t,
+                "observed_W": trace_q, "predicted_W": trace_pred,
+            }))
+        pchip = SINGLE_METHODS["pchip"](t, q)
+        slopes = pchip.derivative()(np.linspace(t[0], t[-1], 401))
+        if slopes.min() <= 0:
+            raise ValueError(f"Non-monotone selected model at {frequency} Hz")
+        panel = {"model": "pchip", "domain_K": [t[0], t[-1]], "load_limits_W": [q[0], q[-1]],
+                 "knot_T_K": t.tolist(), "knot_Q_W": q.tolist(),
+                 "local_cubic_coefficients": pchip.c.tolist()}
+        write_json(folder / f"capacity_map_{frequency}hz.json", panel)
+        dense = np.linspace(*panel["domain_K"], 401)
+        fit = PPoly(np.array(panel["local_cubic_coefficients"]), t, extrapolate=False)
+        raw_segments = segments[["T0_K", "Q0_W", "T1_K", "Q1_W"]].to_numpy().reshape(-1, 2, 2)
+        output[frequency] = panel | {
+            "example_T_K": [50.0], "axis_limits": axes.limits.tolist(), "raw_segments": raw_segments.tolist(),
+            "digitized_markers": markers[["T_K", "marker_Q_W"]].to_numpy().tolist(),
+            "fit_curve": np.column_stack([dense, fit(dense)]).tolist(),
+        }
+        color = FREQUENCY_COLORS[frequency]
+        for i, point_pair in enumerate(axes.pdf(raw_segments)):
+            overlays.append((point_pair, color, f"{frequency} Hz source segments" if i == 0 else None))
+        qa["panels"][frequency] = {
+            "marker_count": len(markers), "vector_segment_count": len(segments),
+            "max_marker_to_nominal_grid_W": float(np.max(np.abs(markers.marker_Q_W - q))),
+            "minimum_dQ_dT_W_per_K_on_grid": float(slopes.min()),
+        }
+    overlay(pdf, config["source_page"], frame, overlays, folder / "digitization_overlay.png",
+            markers=[(t[1][["x_pt", "y_pt"]].to_numpy(), FREQUENCY_COLORS[hz], f"{hz} Hz markers")
+                     for hz, t in inputs.items()])
+    for name, frame in {
+        "marker_holdout": pd.concat(fold_frames), "cv_summary": pd.DataFrame(scores),
+        "reconstruction": pd.DataFrame(reconstructions),
+        "reconstruction_predictions": pd.concat(recon_points),
+    }.items():
+        frame.to_csv(folder / f"{name}.csv", index=False)
+    write_json(folder / "digitization_qa.json", qa)
+    return output
+
+
+def common_cv(points):
+    shared = ["frequency_Hz", "stage", "split", "contour_id", "T1_K", "T2_K", "observed_W"]
+    all_models = points.groupby(shared)["predicted_W"].transform(lambda values: values.notna().all())
+    keys = ["frequency_Hz", "stage", "split", "model", "strategy"]
+    rows = []
+    for values, table in points.assign(shared=all_models).groupby(keys):
+        common = table[table.shared]
+        scores = (metrics(common.observed_W.to_numpy(), common.predicted_W.to_numpy())
+                  if len(common) else {"n_test": 0, "n_scored": 0, "coverage": 0.0})
+        rows.append(dict(zip(keys, values)) | {"n_reference": len(table),
+                    "fraction_kept": len(common) / len(table)} | scores)
+    return pd.DataFrame(rows)
+
+
+def source_labels(chart):
+    """Match the repeated 0 W and 20 W labels to their closest source strokes."""
+    labels = {}
+    by_load = sorted(chart.contours, key=lambda curve: curve.load)
+    for load, group in groupby(by_load, key=lambda curve: curve.load):
+        curves = list(group)
+        centers = [np.array([(a + c) / 2, (b + d) / 2])
+                   for a, b, c, d, name in chart.labels if name == f"{load:g}W"]
+        if len(curves) == 2:
+            a, b = [LineString(curve.pdf_points) for curve in curves]
+            x, y = map(Point, centers)
+            if a.distance(y) + b.distance(x) < a.distance(x) + b.distance(y):
+                centers.reverse()
+        for curve, position in zip(curves, centers, strict=True):
+            labels[curve.id] = chart.axes.temperature(position).tolist()
+    return labels
+
+
+def model_contours(pair, domain, loads):
+    xx, yy, mask = domain.grid(301)
+    zz = pair.predict(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape + (2,))
+    fitted = []
+    for stage, levels in enumerate(loads, start=1):
+        generator = contour_generator(x=xx, y=yy,
+                                      z=np.ma.array(zz[:, :, stage - 1], mask=~mask))
+        for level in levels:
+            fitted.append({"stage": stage, "load_W": level,
+                           "paths": [line.tolist() for line in generator.lines(level)]})
+    return fitted
+
+
+def run_dual(config, pdf, folder):
+    charts = read_dual(config, pdf, 64)
+    refined = read_dual(config, pdf, 128)
+    panels = {}
+    for frequency, chart in charts.items():
+        destination = folder / f"{frequency}hz"
+        destination.mkdir(exist_ok=True)
+        nodes = intersections(chart)
+        fine_nodes = intersections(refined[frequency])
+        assert nodes[["Q1_W", "Q2_W"]].equals(fine_nodes[["Q1_W", "Q2_W"]])
+        qa = dual_geometry_qa(chart, refined[frequency], nodes)
+        qa["max_intersection_refinement_shift_K"] = (nodes[XY] - fine_nodes[XY]).abs().max().tolist()
+        lines = {(c.stage, c.load): LineString(c.pdf_points) for c in chart.contours}
+        available = set(zip(nodes.Q1_W, nodes.Q2_W))
+        qa["omitted_crossings"] = [
+            {"Q1_W": q1, "Q2_W": q2, "gap_pt": a.distance(b), "match_limit_pt": 0.317}
+            for (stage1, q1), a in lines.items() if stage1 == 1
+            for (stage2, q2), b in lines.items() if stage2 == 2 and (q1, q2) not in available
+        ]
+        write_json(destination / "digitization_qa.json", qa)
+        nodes.to_csv(destination / "intersections.csv", index=False)
+        labels = source_labels(chart)
+        centers, curves, overlay_curves = [], [], []
+        for curve, tem in chart.temperature_curves():
+            centers.append(pd.DataFrame({
+                "stage": curve.stage, "load_W": curve.load, "contour_id": curve.id,
+                "vertex": np.arange(len(tem)), XY[0]: tem[:, 0], XY[1]: tem[:, 1],
+                "pdf_x_pt": curve.pdf_points[:, 0], "pdf_y_pt": curve.pdf_points[:, 1],
+                "frequency_Hz": frequency, "source_page": config["source_page"],
+                "source_path": curve.seq, "item_start": curve.start, "item_stop_exclusive": curve.stop,
+            }))
+            curves.append({"stage": curve.stage, "load_W": curve.load, "xy": tem.tolist(),
+                           "label_K": labels[curve.id]})
+            color = STAGE_COLORS[curve.stage - 1]
+            first = curve.load == 0
+            overlay_curves.append((curve.pdf_points, color, f"Stage {curve.stage}" if first else None))
+        pd.concat(centers).to_csv(destination / "centerlines.csv", index=False)
+        overlay(pdf, config["source_page"], chart.frame, overlay_curves,
+                destination / "digitization_overlay.png", nodes=nodes[["pdf_x_pt", "pdf_y_pt"]].to_numpy())
+
+        data = sampled(chart, SAMPLES_PER_LINE)
+        for stage, table in data.items():
+            table.to_csv(destination / f"stage{stage}_contours.csv", index=False)
+        polynomials, full, folds, points, density = validate(chart, data, nodes, [25, 50, 100, 200])
+        cv = pool_folds(points)
+        for name, frame in {
+            "reconstruction": full, "contour_folds": folds, "cv_summary": cv,
+            "cv_common_support": common_cv(points),
+            "reconstruction_common_support": common_support_scores(chart, polynomials, nodes),
+            "contour_residuals": contour_error_bars(points), "sampling_density": density,
+        }.items():
+            frame.to_csv(destination / f"{name}.csv", index=False)
+        with (destination / "heldout_predictions.csv.gz").open("wb") as target:
+            with gzip.GzipFile(fileobj=target, mode="wb", mtime=0) as compressed:
+                compressed.write(points.to_csv(index=False).encode("utf-8"))
+
+        pair = PolynomialPair(polynomials[1][2], polynomials[2][2])
+        rmse = cv.query("model == 'poly2' and strategy == 'contours' and split == 'interior'")
+        domain = Domain(chart.outline, DOMAIN_TOLERANCE_K)
+        model = {
+            "manufacturer_model": config["manufacturer_model"], "frequency_Hz": frequency,
+            "compressor": config["compressor"], "helium_lines_m": config["helium_lines_m"],
+            "source_sha256": config["sha256"], "source_page": config["source_page"],
+            "selected_model": "poly2",
+            "outline_K": list(chart.outline.exterior.coords),
+            "geometry_tolerance_K": domain.tolerance_K,
+            "polynomials": {f"poly{degree}": [polynomials[stage][degree].serialize() for stage in (1, 2)]
+                            for degree in sorted(polynomials[1].keys() & polynomials[2].keys())},
+            "intersection_temperatures_K": nodes[XY].to_numpy().tolist(),
+            "intersection_loads_W": nodes[["Q1_W", "Q2_W"]].to_numpy().tolist(),
+            "poly2_interior_cv_rmse_W": rmse.sort_values("stage").RMSE_W.tolist(),
+            "poly2_mc_coefficients": [],
+        }
+        write_json(folder / f"capacity_map_{frequency}hz.json", model)
+        write_json(destination / "physics_audit.json", regional_physics(pair, domain, 151))
+        fitted = model_contours(pair, domain, (range(10, 80, 20), (3, 7.5, 12.5, 17.5)))
+        panels[frequency] = {
+            "model": "poly2", "outline_K": model["outline_K"], "source_curves": curves,
+            "fit_curves": fitted, "polynomials": model["polynomials"]["poly2"],
+            "geometry_tolerance_K": domain.tolerance_K,
+            "contour_tolerance_K": CONTOUR_TOLERANCE_K,
+            "load_limits_W": [[0, 80], [0, 20]], "axis_limits": chart.axes.limits.tolist(),
+            "example_T_K": [65, 12],
+        }
+        pd.DataFrame(
+            ((curve["stage"], curve["load_W"], line, i, x, y)
+             for curve in fitted for line, path in enumerate(curve["paths"])
+             for i, (x, y) in enumerate(path)),
+            columns=["stage", "load_W", "segment", "vertex", *XY],
+        ).to_csv(destination / "additional_contours.csv", index=False)
+    return panels
+
+
+def existing_408s_panel(figures):
+    """Reuse the published viewer's 50 Hz curves and off-contour models."""
+    source = figures / "18_cubic_stage1_loadmap_interactive.html"
+    match = re.search(r'<script id="loadmap-data" type="application/json">(.*?)</script>',
+                      source.read_text(encoding="utf-8"), re.DOTALL)
+    if match is None:
+        raise ValueError(f"Missing capacity map data in {source}")
+    payload = json.loads(match[1])
+    panel = payload["charts"]["50"]
+    polynomials = [panel["models"][str(stage)] for stage in (1, 2)]
+    pair = PolynomialPair(*(Polynomial.from_dict(model) for model in polynomials))
+    domain = Domain(Polygon(panel["outline_K"]), payload["tolerance_K"])
+    source_curves = [
+        {"stage": curve["stage"], "load_W": curve["load_W"], "xy": np.array(path).T.tolist(),
+         "label_K": [curve["label"]["x"], curve["label"]["y"]],
+         "label_offset": {name: curve["label"][name] for name in ("xshift", "yshift", "xanchor")}}
+        for curve in panel["contours"] for path in curve["paths"]
+    ]
+    levels = [sorted({curve["load_W"] for curve in source_curves if curve["stage"] == stage})
+              for stage in (1, 2)]
+    intermediate = [[(a + b) / 2 for a, b in zip(loads, loads[1:])] for loads in levels]
+    return {
+        "outline_K": panel["outline_K"], "source_curves": source_curves,
+        "fit_curves": model_contours(pair, domain, intermediate), "polynomials": polynomials,
+        "geometry_tolerance_K": domain.tolerance_K, "contour_tolerance_K": domain.tolerance_K,
+        "load_limits_W": [[loads[0], loads[-1]] for loads in levels], "axis_limits": [[20, 100], [6, 22]],
+        "example_T_K": [55, 12],
+    }
+
+
+def write_viewer(destination, template, plotly, payload):
+    html = template.replace("__MAP_DATA__", json.dumps(payload, separators=(",", ":"), allow_nan=False))
+    destination.write_text(html.replace("/*__PLOTLY_SOURCE__*/", plotly), encoding="utf-8")
+
+
+def static_map(config, panels, destination):
+    single = config["stages"] == 1
+    fig, axes = plt.subplots(1, 1 if single else 2,
+                             figsize=(7.6, 5.6) if single else (12.6, 5.9), layout="constrained")
+    axes = np.atleast_1d(axes)
+    for index, (frequency, panel) in enumerate(panels.items()):
+        ax = axes[0 if single else index]
+        if single:
+            color = FREQUENCY_COLORS[frequency]
+            for segment in panel["raw_segments"]:
+                ax.plot(*np.array(segment).T, color=color, lw=1, alpha=0.55)
+            ax.scatter(*np.array(panel["digitized_markers"]).T, color=color, s=14,
+                       label=f"{frequency} Hz · source")
+            ax.plot(*np.array(panel["fit_curve"]).T, linestyle="--", color=color, lw=1.5,
+                    label=f"{frequency} Hz · PCHIP")
+            ax.set(xlabel="Temperature (K)", ylabel="Cooling power (W)")
+        else:
+            ax.fill(*np.array(panel["outline_K"]).T, color="#eff3f5", zorder=0)
+            fit = panel["fit_curves"]
+            for curve in fit:
+                for line in curve["paths"]:
+                    ax.plot(*np.array(line).T, "--", color=STAGE_COLORS[curve["stage"] - 1], lw=0.9)
+            for curve in panel["source_curves"]:
+                color = STAGE_COLORS[curve["stage"] - 1]
+                ax.plot(*np.array(curve["xy"]).T, color=color, lw=1.3)
+                ax.text(*curve["label_K"], f"{curve['load_W']:g} W", color=color, fontsize=8,
+                        ha="center", va="center", bbox={"fc": "white", "ec": "none", "alpha": 0.9, "pad": 1})
+            handles = [Line2D([], [], color=color, label=f"Stage {stage} · source")
+                       for stage, color in enumerate(STAGE_COLORS, start=1)]
+            handles.append(Line2D([], [], color="#52616c", ls="--", label="Model contours"))
+            ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.13),
+                      ncol=3, frameon=False, fontsize=8)
+            ax.set(title=f"{frequency} Hz", xlabel="Stage 1 temperature (K)",
+                   ylabel="Stage 2 temperature (K)")
+        ax.grid(alpha=0.25)
+        ax.set_axisbelow(True)
+    if single:
+        axes[0].legend(frameon=False)
+    fig.suptitle(f"{config['manufacturer_model']} capacity map  ·  F-50 compressor, 20 m He lines")
+    fig.savefig(destination, dpi=195)
+    plt.close(fig)
+
+
+def main():
+    template = (ROOT / "loadmap_template.html").read_text(encoding="utf-8")
+    reference = ROOT.parent / "scripts" / "loadmap_viewer.html"
+    style = re.search(r"<style>(.*?)</style>", reference.read_text(encoding="utf-8"), re.DOTALL)
+    if style is None:
+        raise ValueError(f"Missing viewer stylesheet in {reference}")
+    template = template.replace("/*__VIEWER_STYLE__*/", style[1])
+    stage_colors = [COLORS[1], COLORS[2]]
+    plotly = get_plotlyjs()
+    figures = ROOT.parent / "outputs" / "figures"
+    machines = {"RDK-408S": {
+        "stages": 2, "compressor": "F-50", "helium_lines_m": 6, "panel": existing_408s_panel(figures),
+    }}
+    for machine in MACHINES:
+        config, pdf = read_source(machine)
+        folder = ROOT / machine
+        panels = (run_single if config["stages"] == 1 else run_dual)(config, pdf, folder)
+        static_map(config, panels, folder / "loadmap.png")
+        rig = {key: config[key] for key in ("stages", "compressor", "helium_lines_m")}
+        machines[machine] = rig | {"panel": panels[50]}
+        write_viewer(folder / "loadmap.html", template, plotly,
+                     rig | {"name": machine, "panels": panels, "stage_colors": stage_colors})
+        examples = {}
+        for frequency, panel in panels.items():
+            temperatures = panel["example_T_K"]
+            loads = [100] if config["stages"] == 1 else [50, 8]
+            prediction = forward(machine, frequency, temperatures)
+            roundtrip_q = [prediction["Q_W"]] if config["stages"] == 1 else [prediction["Q1_W"], prediction["Q2_W"]]
+            examples[frequency] = {
+                "forward": prediction, "reverse": reverse(machine, frequency, loads),
+                "model_roundtrip": reverse(machine, frequency, roundtrip_q),
+                "outside_temperature": forward(machine, frequency, [0.0] * config["stages"]),
+                "outside_load": reverse(machine, frequency, [-1.0] * config["stages"]),
+            }
+            example = examples[frequency]
+            if config["stages"] == 2:
+                example["no_in_domain_root"] = reverse(machine, frequency, [0.0, 0.0])
+                assert example["no_in_domain_root"]["status"] == "no_in_domain_root_found"
+            assert example["forward"]["status"] == example["reverse"]["status"] == "ok"
+            assert example["outside_temperature"]["status"] == "outside_calibration_domain"
+            assert example["outside_load"]["status"] == "outside_load_range"
+            root = examples[frequency]["model_roundtrip"]
+            recovered = [root["T_K"]] if config["stages"] == 1 else [root["T1_K"], root["T2_K"]]
+            np.testing.assert_allclose(recovered, temperatures, atol=1e-5, rtol=0)
+        write_json(folder / "solver_examples.json", examples)
+        write_json(folder / "run_manifest.json", {
+            **{k: v for k, v in config.items() if k != "panels"},
+            "frequency_Hz": list(panels), "python": platform.python_version(),
+            "dependencies": {name: version(name) for name in
+                             ("numpy", "scipy", "scikit-learn", "pandas", "PyMuPDF",
+                              "matplotlib", "shapely", "contourpy", "plotly", "PyYAML")},
+            "repository_base_commit": subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+            "workflow_file_sha256": {name: sha256((ROOT / name).read_bytes()).hexdigest()
+                                     for name in ("build_maps.py", "digitize_maps.py", "simulate.py",
+                                                  "loadmap_template.html", "../scripts/loadmap_viewer.html")},
+            "calibration_config": "calibration.yaml",
+            "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py",
+        })
+    write_viewer(figures / "combined_loadmap_50hz.html", template, plotly,
+                 {"machines": machines, "frequency_Hz": 50, "stage_colors": stage_colors})
+
+
+if __name__ == "__main__":
+    main()

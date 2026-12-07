@@ -1,0 +1,46 @@
+{
+  "frame_pt": [
+    82.24739837646484,
+    147.61489868164062,
+    339.1434020996094,
+    284.3369140625
+  ],
+  "axis_slope_K_per_pt": [
+    0.3892627635929187,
+    -0.25599343350037834
+  ],
+  "axis_offset_K": [
+    -12.015963858096802,
+    72.78839331825607
+  ],
+  "tick_max_residual_pt": [
+    0.00029354913196755206,
+    0.00020090776112624553
+  ],
+  "temperature_bounds_K": [
+    32.57490360518766,
+    2.212742720094127,
+    116.51766937651465,
+    34.24648352109985
+  ],
+  "contour_count": 11,
+  "max_bezier_refinement_shift_pt": 0.006248228005531435,
+  "intersections": 29,
+  "intersection_methods": {
+    "centerline": 25,
+    "within_half_stroke": 4
+  },
+  "max_join_gap_pt": 0.24398766605109895,
+  "max_intersection_refinement_shift_K": [
+    0.0008889733455106352,
+    0.00015316154539135596
+  ],
+  "omitted_crossings": [
+    {
+      "Q1_W": 0,
+      "Q2_W": 15,
+      "gap_pt": 0.3953643077613567,
+      "match_limit_pt": 0.317
+    }
+  ]
+}

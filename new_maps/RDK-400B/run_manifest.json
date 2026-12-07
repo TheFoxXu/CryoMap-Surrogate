@@ -1,0 +1,72 @@
+{
+  "model": "RDK-400B",
+  "manufacturer_model": "SRDK-400B",
+  "manufacturer": "SHI Cryogenics Group",
+  "source": "RDK-400B_Capacity_Map.pdf",
+  "sha256": "f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771",
+  "source_date": "2019-08",
+  "source_page": 1,
+  "compressor": "F-50",
+  "helium_lines_m": 20,
+  "stages": 1,
+  "frame": 47,
+  "T_limits": [
+    0,
+    120
+  ],
+  "Q_limits": [
+    0,
+    240
+  ],
+  "x_ticks": [
+    47,
+    79,
+    77,
+    75,
+    73,
+    71,
+    69,
+    67,
+    65,
+    63,
+    61,
+    59,
+    47
+  ],
+  "y_ticks": [
+    47,
+    49,
+    51,
+    53,
+    55,
+    57,
+    47
+  ],
+  "frequency_Hz": [
+    50,
+    60
+  ],
+  "python": "3.11.15",
+  "dependencies": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "PyMuPDF": "2.2",
+    "matplotlib": "3.11.2",
+    "shapely": "2.2.0",
+    "contourpy": "1.3.3",
+    "plotly": "7.2.0",
+    "PyYAML": "6.0.4"
+  },
+  "repository_base_commit": "dc6d805c3c81e6f89eb542323acffacd763ab66e",
+  "workflow_file_sha256": {
+    "build_maps.py": "d8dba0b7c16833df8d64937cb7a17a152a5faafd86c5af253f24fbb977010326",
+    "digitize_maps.py": "eac2ad812dfb9bc106ee2b1952b332434c8b7c7874bd006a775ed25529ded458",
+    "simulate.py": "6bd9125ede8ca8d8df526409a8b1b334df981733cf79e2956fc70eb90a339535",
+    "loadmap_template.html": "624839c12af1b68aacd3cc459ed2cded789614e789fd99c1a0b8676752ed9fcd",
+    "../scripts/loadmap_viewer.html": "16ae339facf9c49b403ac7dca5befc79cb059525e820e9564583d05bde384378"
+  },
+  "calibration_config": "calibration.yaml",
+  "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
+}
