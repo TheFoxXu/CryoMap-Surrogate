@@ -6,10 +6,12 @@
 
 汇总表按机组编号输入温度。#1 和 #3 使用 RDE-418D4 图谱，#2 使用 RDK-400B 图谱，#4 和 #5 使用 RDK-408S 图谱。同型号的机组独立记录温度和冷量。#2 为单级机组，只填一级温度。点击表头编号可在上方查看相应工况点。
 
+两个机型目录都沿用 RDK-408S 的归档顺序。原厂 PDF 在 `data/raw`，数字化中心线或标记在 `data/interim`，实际拟合输入在 `data/processed`。模型、误差、静态图、检查结果及运行清单分别放在 `outputs/models`、`outputs/metrics`、`outputs/figures`、`outputs/qa` 和 `outputs/run_records`。进入机型目录可通过索引直接查看对应文件。[RDK-400B 归档](RDK-400B/README.md) · [RDE-418D4 归档](RDE-418D4/README.md)
+
 | 机型与原图 | 查询和制图 | 取点检查 |
 | --- | --- | --- |
-| RDK-400B 单级 · [SHI 2019-08 PDF](RDK-400B/source/RDK-400B_Capacity_Map.pdf) | [交互图](RDK-400B/loadmap.html) · [静态图](RDK-400B/loadmap.png) | [叠加图](RDK-400B/digitization_overlay.png) |
-| RDE-418D4 双级 · [SHI 2019-12 PDF](RDE-418D4/source/RDE-418D4_Capacity_Map-2.pdf) | [交互图](RDE-418D4/loadmap.html) · [静态图](RDE-418D4/loadmap.png) | [50 Hz 叠加](RDE-418D4/50hz/digitization_overlay.png) · [60 Hz 叠加](RDE-418D4/60hz/digitization_overlay.png) |
+| RDK-400B 单级 · [SHI 2019-08 PDF](RDK-400B/data/raw/RDK-400B_Capacity_Map.pdf) | [交互图](RDK-400B/loadmap.html) · [静态图](RDK-400B/outputs/figures/loadmap.png) | [叠加图](RDK-400B/outputs/figures/digitization_overlay.png) |
+| RDE-418D4 双级 · [SHI 2019-12 PDF](RDE-418D4/data/raw/RDE-418D4_Capacity_Map-2.pdf) | [交互图](RDE-418D4/loadmap.html) · [静态图](RDE-418D4/outputs/figures/loadmap.png) | [50 Hz 叠加](RDE-418D4/outputs/figures/50hz/digitization_overlay.png) · [60 Hz 叠加](RDE-418D4/outputs/figures/60hz/digitization_overlay.png) |
 
 ## RDK-400B 单级图
 
@@ -24,9 +26,11 @@
 
 每个频率的两次端点留出都超出训练温区，实际插值规则的覆盖率为 0%。另行允许外推做压力测试时，PCHIP 端点 RMSE 分别为 38.21 W 和 27.60 W。交互页和命令行都在表中温度范围内计算。
 
-[标记 50 Hz](RDK-400B/markers_50hz.csv) · [标记 60 Hz](RDK-400B/markers_60hz.csv) · [原图线段 50 Hz](RDK-400B/segments_50hz.csv) · [原图线段 60 Hz](RDK-400B/segments_60hz.csv) · [数字化核验](RDK-400B/digitization_qa.json) · [逐点留出](RDK-400B/marker_holdout.csv) · [验证汇总](RDK-400B/cv_summary.csv) · [重建指标](RDK-400B/reconstruction.csv)
+[实际拟合输入 50 Hz](RDK-400B/data/processed/fit_points_50hz.csv) · [实际拟合输入 60 Hz](RDK-400B/data/processed/fit_points_60hz.csv) · [PCHIP 内部留点误差图](RDK-400B/outputs/figures/holdout_errors.png)
 
-[PCHIP 参数 50 Hz](RDK-400B/capacity_map_50hz.json) · [PCHIP 参数 60 Hz](RDK-400B/capacity_map_60hz.json) · [求解样例](RDK-400B/solver_examples.json) · [标定配置](RDK-400B/calibration.yaml) · [复算记录](RDK-400B/run_manifest.json)
+[标记 50 Hz](RDK-400B/data/interim/markers_50hz.csv) · [标记 60 Hz](RDK-400B/data/interim/markers_60hz.csv) · [原图线段 50 Hz](RDK-400B/data/interim/segments_50hz.csv) · [原图线段 60 Hz](RDK-400B/data/interim/segments_60hz.csv) · [数字化核验](RDK-400B/outputs/qa/digitization_qa.json) · [逐点留出](RDK-400B/outputs/metrics/marker_holdout.csv) · [验证汇总](RDK-400B/outputs/metrics/cv_summary.csv) · [重建指标](RDK-400B/outputs/metrics/reconstruction.csv)
+
+[PCHIP 参数 50 Hz](RDK-400B/outputs/models/capacity_map_50hz.json) · [PCHIP 参数 60 Hz](RDK-400B/outputs/models/capacity_map_60hz.json) · [求解样例](RDK-400B/outputs/metrics/solver_examples.json) · [标定配置](RDK-400B/configs/calibration.yaml) · [复算记录](RDK-400B/outputs/run_records/run_manifest.json)
 
 ## RDE-418D4 双级图
 
@@ -43,13 +47,15 @@
 
 表内二次式在全部留出的原图采样点上都可求值。每条测试线取 401 个点，边界误差反映移除最低或最高负荷线后的外推。实际部署用原厂边界围成的多边形检查温度，几何容差为 0.001 K。交互页另用 0.10 K 距离判断是否优先读取本级原厂线的标签，约为该图半线宽对应的一个坐标轴温差量级。多边形边缘若出现负功率或超出图示范围，结果会提示。60 Hz 的低负荷边缘对二次式反求尤其敏感，域内网格的缩放 Jacobian 条件数第 95 百分位约 6.27，最大约 2090。
 
+[一阶和二阶整线留出误差图](RDE-418D4/outputs/figures/contour_holdout_errors.png)。各点为平均残差，误差棒为该线 401 个样本残差的总体标准差。
+
 | 资料 | 50 Hz | 60 Hz |
 | --- | --- | --- |
-| 原厂中心线与交点 | [中心线](RDE-418D4/50hz/centerlines.csv) · [交点](RDE-418D4/50hz/intersections.csv) · [数字化核验](RDE-418D4/50hz/digitization_qa.json) | [中心线](RDE-418D4/60hz/centerlines.csv) · [交点](RDE-418D4/60hz/intersections.csv) · [数字化核验](RDE-418D4/60hz/digitization_qa.json) |
-| 拟合输入与模型 | [一级样本](RDE-418D4/50hz/stage1_contours.csv) · [二级样本](RDE-418D4/50hz/stage2_contours.csv) · [系数和域](RDE-418D4/capacity_map_50hz.json) | [一级样本](RDE-418D4/60hz/stage1_contours.csv) · [二级样本](RDE-418D4/60hz/stage2_contours.csv) · [系数和域](RDE-418D4/capacity_map_60hz.json) |
-| 模型验证 | [重建](RDE-418D4/50hz/reconstruction.csv) · [留出汇总](RDE-418D4/50hz/cv_summary.csv) · [共同覆盖](RDE-418D4/50hz/cv_common_support.csv) · [物理检查](RDE-418D4/50hz/physics_audit.json) | [重建](RDE-418D4/60hz/reconstruction.csv) · [留出汇总](RDE-418D4/60hz/cv_summary.csv) · [共同覆盖](RDE-418D4/60hz/cv_common_support.csv) · [物理检查](RDE-418D4/60hz/physics_audit.json) |
+| 原厂中心线与交点 | [中心线](RDE-418D4/data/interim/50hz/centerlines.csv) · [交点](RDE-418D4/data/processed/50hz/intersections.csv) · [数字化核验](RDE-418D4/outputs/qa/50hz/digitization_qa.json) | [中心线](RDE-418D4/data/interim/60hz/centerlines.csv) · [交点](RDE-418D4/data/processed/60hz/intersections.csv) · [数字化核验](RDE-418D4/outputs/qa/60hz/digitization_qa.json) |
+| 拟合输入与模型 | [一级样本](RDE-418D4/data/processed/50hz/stage1_contours.csv) · [二级样本](RDE-418D4/data/processed/50hz/stage2_contours.csv) · [系数和域](RDE-418D4/outputs/models/capacity_map_50hz.json) | [一级样本](RDE-418D4/data/processed/60hz/stage1_contours.csv) · [二级样本](RDE-418D4/data/processed/60hz/stage2_contours.csv) · [系数和域](RDE-418D4/outputs/models/capacity_map_60hz.json) |
+| 模型验证 | [重建](RDE-418D4/outputs/metrics/50hz/reconstruction.csv) · [留出汇总](RDE-418D4/outputs/metrics/50hz/cv_summary.csv) · [共同覆盖](RDE-418D4/outputs/metrics/50hz/cv_common_support.csv) · [物理检查](RDE-418D4/outputs/qa/50hz/physics_audit.json) | [重建](RDE-418D4/outputs/metrics/60hz/reconstruction.csv) · [留出汇总](RDE-418D4/outputs/metrics/60hz/cv_summary.csv) · [共同覆盖](RDE-418D4/outputs/metrics/60hz/cv_common_support.csv) · [物理检查](RDE-418D4/outputs/qa/60hz/physics_audit.json) |
 
-各频率目录另附逐折验证、逐点预测（CSV.gz）、残差均值与标准差、取样密度对比及模型生成的中间等负荷线坐标。模型系数 JSON 中，`physical_coefficients` 与 `powers` 一一对应，指数对 `[i, j]` 对应以 K 为单位的 `T1_K**i * T2_K**j`。[求解样例](RDE-418D4/solver_examples.json) · [标定配置](RDE-418D4/calibration.yaml) · [复算记录](RDE-418D4/run_manifest.json)
+每个频率的 `outputs/metrics` 子目录另附逐折验证、逐点预测（CSV.gz）、残差均值与标准差及取样密度对比。模型生成的中间等负荷线坐标见 `outputs/figures`。模型系数 JSON 中，`physical_coefficients` 与 `powers` 一一对应，指数对 `[i, j]` 对应以 K 为单位的 `T1_K**i * T2_K**j`。[求解样例](RDE-418D4/outputs/metrics/solver_examples.json) · [标定配置](RDE-418D4/configs/calibration.yaml) · [复算记录](RDE-418D4/outputs/run_records/run_manifest.json)
 
 ## 正算、反解与复算
 
@@ -65,3 +71,5 @@
 .venv/bin/python new_maps/build_maps.py
 .venv/bin/python -m pytest
 ```
+
+已在干净目录用新建 Python 3.11 环境和仓库冻结依赖复算。两机型的原厂 PDF 校验和、拟合输入、模型系数、留出误差和正反算样例均已核对。取样密度表的拟合耗时随运行环境变化。

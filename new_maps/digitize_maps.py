@@ -20,8 +20,8 @@ STAGE_COLORS = ("#d95821", "#008472")
 
 def read_source(machine):
     folder = ROOT / machine
-    config = yaml.safe_load((folder / "calibration.yaml").read_text())
-    pdf = folder / "source" / config["source"]
+    config = yaml.safe_load((folder / "configs/calibration.yaml").read_text(encoding="utf-8"))
+    pdf = folder / "data/raw" / config["source"]
     if sha256(pdf.read_bytes()).hexdigest() != config["sha256"]:
         raise ValueError(f"Unexpected source PDF: {pdf}")
     return config, pdf

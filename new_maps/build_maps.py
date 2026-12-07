@@ -21,7 +21,7 @@ from scipy.interpolate import PPoly, PchipInterpolator, interp1d
 from shapely.geometry import LineString, Point, Polygon
 
 from cryocooler.digitize import XY, intersections, sampled
-from cryocooler.figures import COLORS
+from cryocooler.figures import COLORS, INK, SETTINGS, linear_fit_errorbar_figure, save_figure
 from cryocooler.models import Domain, Polynomial, PolynomialPair
 from cryocooler.validation import (
     common_support_scores, contour_error_bars, metrics, pool_folds, regional_physics, validate,
@@ -49,8 +49,26 @@ def write_json(path, data):
                     encoding="utf-8")
 
 
+def single_holdout_figure(folds, path):
+    holdouts = folds.query("model == 'pchip' and split == 'interior'")
+    with plt.rc_context(SETTINGS):
+        fig, ax = plt.subplots(figsize=(5.9, 3.4), layout="constrained")
+        ax.axhline(0, color=INK, lw=0.65, ls="--")
+        for (frequency, points), marker in zip(holdouts.groupby("frequency_Hz"), ("o", "D"), strict=True):
+            ax.scatter(points.observed_W, points.predicted_W - points.observed_W,
+                       s=25, marker=marker, color=FREQUENCY_COLORS[frequency], label=f"{frequency} Hz")
+        ax.set(title="RDK-400B · PCHIP", xlabel="Held manufacturer load (W)",
+               ylabel="Predicted minus reference load (W)")
+        ax.legend(loc="lower right")
+        save_figure(fig, path)
+
+
 def run_single(config, pdf, folder):
     frame, axes, inputs = read_single(config, pdf)
+    interim = folder / "data/interim"
+    processed = folder / "data/processed"
+    figures = folder / "outputs/figures"
+    metrics_dir = folder / "outputs/metrics"
     output = {}
     fold_frames, scores, reconstructions, recon_points, overlays = [], [], [], [], []
     qa = {"frame_pt": frame, "axis_scale_K_W_per_pt": axes.slopes.tolist(),
@@ -58,10 +76,13 @@ def run_single(config, pdf, folder):
           "tick_max_residual_pt": axes.tick_residual_pt.tolist(), "panels": {}}
     for frequency, (segments, markers) in inputs.items():
         t, q = markers[["T_K", "grid_load_W"]].to_numpy().T
-        markers.assign(frequency_Hz=frequency, source_page=config["source_page"]).to_csv(
-            folder / f"markers_{frequency}hz.csv", index=False)
+        marker_data = markers.assign(frequency_Hz=frequency, source_page=config["source_page"])
+        marker_data.to_csv(interim / f"markers_{frequency}hz.csv", index=False)
+        marker_data.rename(columns={"grid_load_W": "Q_W"})[
+            ["T_K", "Q_W", "source_path", "frequency_Hz", "source_page"]
+        ].to_csv(processed / f"fit_points_{frequency}hz.csv", index=False)
         segments.assign(frequency_Hz=frequency, source_page=config["source_page"]).to_csv(
-            folder / f"segments_{frequency}hz.csv", index=False)
+            interim / f"segments_{frequency}hz.csv", index=False)
         stations = np.linspace(0, 1, 11)
         start = segments[["T0_K", "Q0_W"]].to_numpy()
         end = segments[["T1_K", "Q1_W"]].to_numpy()
@@ -105,7 +126,7 @@ def run_single(config, pdf, folder):
         panel = {"model": "pchip", "domain_K": [t[0], t[-1]], "load_limits_W": [q[0], q[-1]],
                  "knot_T_K": t.tolist(), "knot_Q_W": q.tolist(),
                  "local_cubic_coefficients": pchip.c.tolist()}
-        write_json(folder / f"capacity_map_{frequency}hz.json", panel)
+        write_json(folder / "outputs/models" / f"capacity_map_{frequency}hz.json", panel)
         dense = np.linspace(*panel["domain_K"], 401)
         fit = PPoly(np.array(panel["local_cubic_coefficients"]), t, extrapolate=False)
         raw_segments = segments[["T0_K", "Q0_W", "T1_K", "Q1_W"]].to_numpy().reshape(-1, 2, 2)
@@ -122,16 +143,18 @@ def run_single(config, pdf, folder):
             "max_marker_to_nominal_grid_W": float(np.max(np.abs(markers.marker_Q_W - q))),
             "minimum_dQ_dT_W_per_K_on_grid": float(slopes.min()),
         }
-    overlay(pdf, config["source_page"], frame, overlays, folder / "digitization_overlay.png",
+    overlay(pdf, config["source_page"], frame, overlays, figures / "digitization_overlay.png",
             markers=[(t[1][["x_pt", "y_pt"]].to_numpy(), FREQUENCY_COLORS[hz], f"{hz} Hz markers")
                      for hz, t in inputs.items()])
+    folds = pd.concat(fold_frames)
     for name, frame in {
-        "marker_holdout": pd.concat(fold_frames), "cv_summary": pd.DataFrame(scores),
+        "marker_holdout": folds, "cv_summary": pd.DataFrame(scores),
         "reconstruction": pd.DataFrame(reconstructions),
         "reconstruction_predictions": pd.concat(recon_points),
     }.items():
-        frame.to_csv(folder / f"{name}.csv", index=False)
-    write_json(folder / "digitization_qa.json", qa)
+        frame.to_csv(metrics_dir / f"{name}.csv", index=False)
+    write_json(folder / "outputs/qa/digitization_qa.json", qa)
+    single_holdout_figure(folds, figures / "holdout_errors")
     return output
 
 
@@ -184,9 +207,15 @@ def run_dual(config, pdf, folder):
     charts = read_dual(config, pdf, 64)
     refined = read_dual(config, pdf, 128)
     panels = {}
+    holdout_bars = []
     for frequency, chart in charts.items():
-        destination = folder / f"{frequency}hz"
-        destination.mkdir(exist_ok=True)
+        hz = f"{frequency}hz"
+        interim, processed, figures, metrics_dir, qa_dir = (
+            folder / path / hz for path in ("data/interim", "data/processed", "outputs/figures",
+                                            "outputs/metrics", "outputs/qa")
+        )
+        for directory in (interim, processed, figures, metrics_dir, qa_dir):
+            directory.mkdir(exist_ok=True)
         nodes = intersections(chart)
         fine_nodes = intersections(refined[frequency])
         assert nodes[["Q1_W", "Q2_W"]].equals(fine_nodes[["Q1_W", "Q2_W"]])
@@ -199,8 +228,8 @@ def run_dual(config, pdf, folder):
             for (stage1, q1), a in lines.items() if stage1 == 1
             for (stage2, q2), b in lines.items() if stage2 == 2 and (q1, q2) not in available
         ]
-        write_json(destination / "digitization_qa.json", qa)
-        nodes.to_csv(destination / "intersections.csv", index=False)
+        write_json(qa_dir / "digitization_qa.json", qa)
+        nodes.to_csv(processed / "intersections.csv", index=False)
         labels = source_labels(chart)
         centers, curves, overlay_curves = [], [], []
         for curve, tem in chart.temperature_curves():
@@ -216,23 +245,25 @@ def run_dual(config, pdf, folder):
             color = STAGE_COLORS[curve.stage - 1]
             first = curve.load == 0
             overlay_curves.append((curve.pdf_points, color, f"Stage {curve.stage}" if first else None))
-        pd.concat(centers).to_csv(destination / "centerlines.csv", index=False)
+        pd.concat(centers).to_csv(interim / "centerlines.csv", index=False)
         overlay(pdf, config["source_page"], chart.frame, overlay_curves,
-                destination / "digitization_overlay.png", nodes=nodes[["pdf_x_pt", "pdf_y_pt"]].to_numpy())
+                figures / "digitization_overlay.png", nodes=nodes[["pdf_x_pt", "pdf_y_pt"]].to_numpy())
 
         data = sampled(chart, SAMPLES_PER_LINE)
         for stage, table in data.items():
-            table.to_csv(destination / f"stage{stage}_contours.csv", index=False)
+            table.to_csv(processed / f"stage{stage}_contours.csv", index=False)
         polynomials, full, folds, points, density = validate(chart, data, nodes, [25, 50, 100, 200])
         cv = pool_folds(points)
+        bars = contour_error_bars(points)
+        holdout_bars.append(bars.query("strategy == 'contours' and model in ['poly1', 'poly2']"))
         for name, frame in {
             "reconstruction": full, "contour_folds": folds, "cv_summary": cv,
             "cv_common_support": common_cv(points),
             "reconstruction_common_support": common_support_scores(chart, polynomials, nodes),
-            "contour_residuals": contour_error_bars(points), "sampling_density": density,
+            "contour_residuals": bars, "sampling_density": density,
         }.items():
-            frame.to_csv(destination / f"{name}.csv", index=False)
-        with (destination / "heldout_predictions.csv.gz").open("wb") as target:
+            frame.to_csv(metrics_dir / f"{name}.csv", index=False)
+        with (metrics_dir / "heldout_predictions.csv.gz").open("wb") as target:
             with gzip.GzipFile(fileobj=target, mode="wb", mtime=0) as compressed:
                 compressed.write(points.to_csv(index=False).encode("utf-8"))
 
@@ -253,8 +284,8 @@ def run_dual(config, pdf, folder):
             "poly2_interior_cv_rmse_W": rmse.sort_values("stage").RMSE_W.tolist(),
             "poly2_mc_coefficients": [],
         }
-        write_json(folder / f"capacity_map_{frequency}hz.json", model)
-        write_json(destination / "physics_audit.json", regional_physics(pair, domain, 151))
+        write_json(folder / "outputs/models" / f"capacity_map_{frequency}hz.json", model)
+        write_json(qa_dir / "physics_audit.json", regional_physics(pair, domain, 151))
         fitted = model_contours(pair, domain, (range(10, 80, 20), (3, 7.5, 12.5, 17.5)))
         panels[frequency] = {
             "model": "poly2", "outline_K": model["outline_K"], "source_curves": curves,
@@ -269,7 +300,8 @@ def run_dual(config, pdf, folder):
              for curve in fitted for line, path in enumerate(curve["paths"])
              for i, (x, y) in enumerate(path)),
             columns=["stage", "load_W", "segment", "vertex", *XY],
-        ).to_csv(destination / "additional_contours.csv", index=False)
+        ).to_csv(figures / "additional_contours.csv", index=False)
+    linear_fit_errorbar_figure(pd.concat(holdout_bars), folder / "outputs/figures/contour_holdout_errors")
     return panels
 
 
@@ -367,8 +399,11 @@ def main():
     for machine in MACHINES:
         config, pdf = read_source(machine)
         folder = ROOT / machine
+        for path in ("data/interim", "data/processed", "outputs/figures", "outputs/metrics",
+                     "outputs/models", "outputs/qa", "outputs/run_records"):
+            (folder / path).mkdir(parents=True, exist_ok=True)
         panels = (run_single if config["stages"] == 1 else run_dual)(config, pdf, folder)
-        static_map(config, panels, folder / "loadmap.png")
+        static_map(config, panels, folder / "outputs/figures/loadmap.png")
         rig = {key: config[key] for key in ("stages", "compressor", "helium_lines_m")}
         machines[machine] = rig | {"panel": panels[50]}
         write_viewer(folder / "loadmap.html", template, plotly,
@@ -395,8 +430,8 @@ def main():
             root = examples[frequency]["model_roundtrip"]
             recovered = [root["T_K"]] if config["stages"] == 1 else [root["T1_K"], root["T2_K"]]
             np.testing.assert_allclose(recovered, temperatures, atol=1e-5, rtol=0)
-        write_json(folder / "solver_examples.json", examples)
-        write_json(folder / "run_manifest.json", {
+        write_json(folder / "outputs/metrics/solver_examples.json", examples)
+        write_json(folder / "outputs/run_records/run_manifest.json", {
             **{k: v for k, v in config.items() if k != "panels"},
             "frequency_Hz": list(panels), "python": platform.python_version(),
             "dependencies": {name: version(name) for name in
@@ -407,7 +442,8 @@ def main():
             "workflow_file_sha256": {name: sha256((ROOT / name).read_bytes()).hexdigest()
                                      for name in ("build_maps.py", "digitize_maps.py", "simulate.py",
                                                   "loadmap_template.html", "../scripts/loadmap_viewer.html")},
-            "calibration_config": "calibration.yaml",
+            "calibration_config": "configs/calibration.yaml",
+            "source_path": f"data/raw/{config['source']}",
             "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py",
         })
     write_viewer(figures / "combined_loadmap_50hz.html", template, plotly,

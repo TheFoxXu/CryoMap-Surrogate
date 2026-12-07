@@ -12,7 +12,7 @@ RDK-400B 和 RDE-418D4 的 50 Hz 与 60 Hz 数字化数据、模型系数、留�
 | --- | --- |
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
 | 填写五台制冷机的温度，汇总 50 Hz 冷量并切换图谱 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/combined_loadmap_50hz.html) |
-| 查阅 RDK-400B 和 RDE-418D4 的计算及验证结果 | [新机型计算与验证](new_maps/README.md) |
+| 查阅 RDK-400B 和 RDE-418D4 的原厂数据、拟合及误差 | [RDK-400B 归档](new_maps/RDK-400B/README.md) · [RDE-418D4 归档](new_maps/RDE-418D4/README.md) · [计算方法与验证](new_maps/README.md) |
 | 查询 RDK-408S 的 50 Hz 或 60 Hz 图谱 | [下载 RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |

@@ -26,14 +26,15 @@
     "plotly": "7.2.0",
     "PyYAML": "6.0.4"
   },
-  "repository_base_commit": "dc6d805c3c81e6f89eb542323acffacd763ab66e",
+  "repository_base_commit": "bf75bd5d708da25c7a7c5b31d1e98434b500ac61",
   "workflow_file_sha256": {
-    "build_maps.py": "d8dba0b7c16833df8d64937cb7a17a152a5faafd86c5af253f24fbb977010326",
-    "digitize_maps.py": "eac2ad812dfb9bc106ee2b1952b332434c8b7c7874bd006a775ed25529ded458",
-    "simulate.py": "6bd9125ede8ca8d8df526409a8b1b334df981733cf79e2956fc70eb90a339535",
-    "loadmap_template.html": "624839c12af1b68aacd3cc459ed2cded789614e789fd99c1a0b8676752ed9fcd",
+    "build_maps.py": "3bcf22dac0740c741fd4d9d06933b1465975b0f3fd554e3d2aaf0e5fc285c86d",
+    "digitize_maps.py": "ed9ef6bae30846e66374eddbdea7c0a8610236d72ec515d59d27abd3bca73bc1",
+    "simulate.py": "6de80768584db0b872e072d92e485bd7a9c75a13d2849dc431d7b432b4f7afeb",
+    "loadmap_template.html": "9be571ba97f184210849b42dcb832511e132fbcb9418583259d838a5abd43ebd",
     "../scripts/loadmap_viewer.html": "16ae339facf9c49b403ac7dca5befc79cb059525e820e9564583d05bde384378"
   },
-  "calibration_config": "calibration.yaml",
+  "calibration_config": "configs/calibration.yaml",
+  "source_path": "data/raw/RDE-418D4_Capacity_Map-2.pdf",
   "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
 }

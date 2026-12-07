@@ -10,8 +10,12 @@ from cryocooler.api import CapacityMap
 from digitize_maps import MACHINES, ROOT
 
 
+def model_directory(machine):
+    return ROOT / machine / "outputs/models"
+
+
 def single_model(machine, frequency):
-    path = ROOT / machine / f"capacity_map_{frequency}hz.json"
+    path = model_directory(machine) / f"capacity_map_{frequency}hz.json"
     record = json.loads(path.read_text(encoding="utf-8"))
     curve = PPoly(np.array(record["local_cubic_coefficients"]), record["knot_T_K"], extrapolate=False)
     return record, curve
@@ -19,7 +23,7 @@ def single_model(machine, frequency):
 
 def forward(machine, frequency, temperatures):
     if machine == "RDE-418D4":
-        return CapacityMap(frequency, ROOT / machine).predict_load(*temperatures)
+        return CapacityMap(frequency, model_directory(machine)).predict_load(*temperatures)
     (t,) = temperatures
     if not np.isfinite(t):
         raise ValueError("Temperature must be finite.")
@@ -33,7 +37,7 @@ def forward(machine, frequency, temperatures):
 
 def reverse(machine, frequency, loads):
     if machine == "RDE-418D4":
-        return CapacityMap(frequency, ROOT / machine).predict_temperature(*loads)
+        return CapacityMap(frequency, model_directory(machine)).predict_temperature(*loads)
     (q,) = loads
     if not np.isfinite(q):
         raise ValueError("Load must be finite.")
