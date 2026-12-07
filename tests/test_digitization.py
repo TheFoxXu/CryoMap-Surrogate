@@ -5,9 +5,10 @@ import numpy as np
 import pytest
 
 from cryocooler.digitize import arc_sample, inspect_pdf, intersections, read_charts, sampled
+from cryocooler.module_data import RDK408S_PDF
 
 ROOT = Path(__file__).resolve().parents[1]
-PDF = ROOT / "data/raw/RDK-408S_RoHS_Capacity_Map.pdf"
+PDF = ROOT / RDK408S_PDF
 
 
 @pytest.fixture(scope="module")

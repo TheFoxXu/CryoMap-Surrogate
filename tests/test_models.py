@@ -6,6 +6,7 @@ import pytest
 
 from cryocooler import CapacityMap, predict_load, predict_temperature
 from cryocooler.models import UnidentifiablePolynomial, fit_interpolator, fit_polynomial
+from cryocooler.module_data import INTERSECTIONS, RDK408S_DATA
 from cryocooler.validation import contour_error_bars, metrics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,7 @@ def test_rank_deficiency_and_constant_r2():
 
 @pytest.mark.parametrize("model", ["linear_nd", "clough_tocher", "rbf"])
 def test_scattered_models_interpolate_nodes_and_refuse_extrapolation(model):
-    nodes = pd.read_csv(ROOT / "data/processed/intersections_50hz.csv")
+    nodes = pd.read_csv(ROOT / RDK408S_DATA / INTERSECTIONS).query("frequency_Hz == 50")
     temperatures = nodes[["T1_K", "T2_K"]].to_numpy()
     load = nodes[["Q1_W", "Q2_W"]].to_numpy()
     fitted = fit_interpolator(model, temperatures, load)

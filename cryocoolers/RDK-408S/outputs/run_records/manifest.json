@@ -17,7 +17,7 @@
     "helium_lines_m": 6
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "efc08bf358d8f76d1df451e2fc3033a2226080cb384848bfe75c0ee350bce1cb",
+  "module_builder_sha256": "6c1fb76e3faa69873acf32ad4fc19f2eca9013b3044bd4e7d0e89eaebee6ea3b",
   "archived_run_manifest": {
     "source_sha256": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
     "config": {

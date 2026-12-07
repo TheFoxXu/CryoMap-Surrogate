@@ -19,7 +19,7 @@ RDK-408S、RDK-400B 和 RDE-418D4 的数据、模型、误差和求解示例均�
 | 按相同目录查阅三种机型的原厂数据、拟合及误差 | [RDK-408S](cryocoolers/RDK-408S/) · [RDK-400B](cryocoolers/RDK-400B/) · [RDE-418D4](cryocoolers/RDE-418D4/) |
 | 查询 RDK-408S 的 50 Hz 或 60 Hz 图谱 | [下载 RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
-| 获取原厂数字化曲线 | [50 Hz CSV](data/interim/vector_centerlines_50hz.csv) · [60 Hz CSV](data/interim/vector_centerlines_60hz.csv) · [矢量 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) |
+| 获取 RDK-408S 原厂数字化曲线 | [50/60 Hz 中心线 CSV](cryocoolers/RDK-408S/data/interim/source_curves.csv) · [矢量 PDF](cryocoolers/RDK-408S/data/raw/capacity_map.pdf) |
 | 查阅各方法的精度和适用条件 | [第五节各方法比较](outputs/reports/section5_method_comparison.md) · [研究报告](outputs/reports/research_report.md) · [适用范围](docs/limitations.md) |
 
 在线版和离线 HTML 均可在五台机组汇总表中独立输入温度（K）并计算热负荷（W）。点击列头编号或使用上方下拉列表，可查看对应机组的图谱和工况点。离线使用时，从 HTML 文件页下载原始文件后用浏览器打开。RDK-408S 原版离线 ZIP 解压后打开 `18_cubic_stage1_loadmap_interactive.html`，可查询 50 Hz 和 60 Hz。
@@ -28,7 +28,7 @@ RDK-408S、RDK-400B 和 RDE-418D4 的数据、模型、误差和求解示例均�
 
 | 论文章节 | 计算代码 | 数据与图件 |
 | --- | --- | --- |
-| **1 取点方法** | [PDF 校准与矢量提取](src/cryocooler/digitize.py) · [提取笔记本](notebooks/02_data_extraction.ipynb) | [原厂 PDF](data/raw/RDK-408S_RoHS_Capacity_Map.pdf) · [中心线与校准](data/interim) · [交点及分级样本](data/processed) |
+| **1 取点方法** | [PDF 校准与矢量提取](src/cryocooler/digitize.py) · [提取笔记本](notebooks/02_data_extraction.ipynb) | [原厂 PDF](cryocoolers/RDK-408S/data/raw/capacity_map.pdf) · [中心线](cryocoolers/RDK-408S/data/interim) · [交点及分级样本](cryocoolers/RDK-408S/data/processed) · [标定核验](outputs/qa/rdk408s_digitization/) |
 | **2 多项式回归** | [最小二乘拟合](src/cryocooler/models.py) · [拟合笔记本](notebooks/03_polynomial_regression.ipynb) · [稳态求解](src/cryocooler/api.py) | [模型与系数](outputs/models) · [拟合阶数对比](outputs/metrics/reconstruction.csv) · [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) |
 | **3 插值方法** | [交点线性、Clough–Tocher 和 RBF 插值](src/cryocooler/models.py) | [共同覆盖点重建指标](outputs/metrics/matched_reconstruction_support.csv) · [插值与适用范围](docs/limitations.md) |
 | **4 正则化、单调约束与边界加权** | [边界加权二次拟合](scripts/plot_loadmap.py) | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) · [方法扩展稿](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
@@ -102,8 +102,7 @@ linear = predict_load(T1=55, T2=12, frequency=50, model="linear_nd")
 
 | 目录 | 内容 |
 | --- | --- |
-| [data/raw](data/raw) · [data/interim](data/interim) · [data/processed](data/processed) | 原厂 PDF、矢量中心线与校准、分级曲线样本及交点 |
-| [cryocoolers](cryocoolers/) | 三种机型使用同一套数据、模型、指标和图件目录 |
+| [cryocoolers](cryocoolers/) | 按机型归档原厂 PDF、矢量中心线、拟合样本、交点、模型和验证结果 |
 | [outputs/models](outputs/models) · [outputs/metrics](outputs/metrics) | 模型系数、曲线留出、采样密度、误差和反解示例 |
 | [outputs/figures](outputs/figures) · [outputs/qa](outputs/qa) | 图件、离线可视化和交付复核 |
 | [src](src) · [scripts](scripts) · [notebooks](notebooks) · [tests](tests) | 模型实现、批处理脚本、分析笔记本和测试 |

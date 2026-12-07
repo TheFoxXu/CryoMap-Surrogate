@@ -8,6 +8,7 @@ import pymupdf
 import yaml
 
 from cryocooler.digitize import blue_stroke, sample_path
+from cryocooler.module_data import RDK408S_DIGITIZATION_QA, RDK408S_PDF
 from download_data import ROOT, download
 
 
@@ -55,7 +56,7 @@ if __name__ == "__main__":
     parser.add_argument("frequency", choices=(50, 60), type=int)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    destination = args.output or ROOT / "data/interim" / f"calibration_{args.frequency}hz.html"
-    calibration_view(download(ROOT / "data/raw/RDK-408S_RoHS_Capacity_Map.pdf"),
+    destination = args.output or ROOT / RDK408S_DIGITIZATION_QA / f"calibration_{args.frequency}hz.html"
+    calibration_view(download(ROOT / RDK408S_PDF),
                      args.frequency, destination)
     print(destination)

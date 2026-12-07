@@ -10,6 +10,10 @@ import yaml
 from cryocooler.api import CapacityMap
 from cryocooler.figures import COLORS, INK, SETTINGS, plt
 from cryocooler.models import Polynomial, PolynomialPair
+from cryocooler.module_data import (
+    CURVE_COLUMNS, FIT_COLUMNS, FIT_SAMPLES, INTERSECTIONS, NODE_COLUMNS, RDK408S_DIGITIZATION_QA,
+    RDK408S_PDF, SOURCE_CURVES,
+)
 from cryocooler.validation import contour_error_bars, regional_physics
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,12 +25,6 @@ MODELS = (ORIGINAL, SINGLE, "RDE-418D4")
 SELECTED_METHODS = {ORIGINAL: ("poly3", "poly2"), SINGLE: ("pchip",), "RDE-418D4": ("poly2", "poly2")}
 
 XY = ["T1_K", "T2_K"]
-CURVE_COLUMNS = ["frequency_Hz", "stage", "contour_id", "vertex", *XY, "load_W", "Q_W",
-                 "source_page", "source_path", "pdf_x_pt", "pdf_y_pt"]
-FIT_COLUMNS = ["frequency_Hz", "stage", "contour_id", *XY, "load_W",
-               "source_page", "source_path", "sampling_method"]
-NODE_COLUMNS = ["frequency_Hz", *XY, "Q1_W", "Q2_W", "source_page", "intersection_method",
-                "gap_pt", "pdf_x_pt", "pdf_y_pt"]
 METHOD = ["frequency_Hz", "stage", "model", "strategy", "selected_for_module"]
 SCORES = ["n_test", "n_scored", "coverage", "R2", "MAE_W", "RMSE_W", "max_abs_W", "bias_W"]
 METRIC_COLUMNS = {
@@ -72,26 +70,14 @@ def single_observations(study):
     return geometry, concatenate(samples), pd.DataFrame(columns=NODE_COLUMNS)
 
 
-def dual_observations(study, original, source_pages):
+def dual_observations(study):
     curves, samples, nodes = [], [], []
     for hz in FREQUENCIES:
-        intermediate = study / "data/interim"
-        processed = study / "data/processed"
-        if original:
-            centerlines = pd.read_csv(intermediate / f"vector_centerlines_{hz}hz.csv")
-            centerlines = centerlines.rename(columns={"path_seq": "source_path"}).assign(
-                frequency_Hz=hz, source_page=source_pages[hz],
-            )
-            pairs = processed / f"intersections_{hz}hz.csv"
-        else:
-            centerlines = pd.read_csv(intermediate / f"{hz}hz/centerlines.csv")
-            pairs = processed / f"{hz}hz/intersections.csv"
-        curves.append(centerlines)
-        nodes.append(pd.read_csv(pairs))
+        processed = study / "data/processed" / f"{hz}hz"
+        curves.append(pd.read_csv(study / "data/interim" / f"{hz}hz/centerlines.csv"))
+        nodes.append(pd.read_csv(processed / "intersections.csv"))
         for stage in (1, 2):
-            filename = (processed / f"stage{stage}_contours_{hz}hz.csv" if original
-                        else processed / f"{hz}hz/stage{stage}_contours.csv")
-            samples.append(pd.read_csv(filename).assign(stage=stage))
+            samples.append(pd.read_csv(processed / f"stage{stage}_contours.csv").assign(stage=stage))
     return concatenate(curves), concatenate(samples), concatenate(nodes)
 
 
@@ -137,7 +123,7 @@ def model_record(study, machine, hz):
 
 def record_checks(study, machine, hz):
     if machine == ORIGINAL:
-        digitization = read_json(study / "data/interim" / f"digitization_qa_{hz}hz.json")
+        digitization = read_json(study / RDK408S_DIGITIZATION_QA / f"digitization_qa_{hz}hz.json")
         stability = read_json(study / "outputs/metrics" / f"physical_audit_{hz}hz.json")
     elif machine == SINGLE:
         digitization = read_json(study / "outputs/qa/digitization_qa.json")
@@ -260,12 +246,13 @@ def build_module(machine):
     prior_manifest_path = study / "outputs/run_records/run_manifest.json"
     prior_manifest = read_json(prior_manifest_path)
     original_pdf = ("RDK-408S_RoHS_Capacity_Map.pdf" if original else calibration["source"])
-    raw_path = study / "data/raw" / original_pdf
+    raw_path = ROOT / RDK408S_PDF if original else study / "data/raw" / original_pdf
     pdf_sha256 = sha256(raw_path.read_bytes()).hexdigest()
     expected_sha256 = prior_manifest["source_sha256"] if original else calibration["sha256"]
     if pdf_sha256 != expected_sha256:
         raise ValueError(f"Unrecognized manufacturer PDF for {machine}: {raw_path.name}")
-    shutil.copyfile(raw_path, folder / "data/raw/capacity_map.pdf")
+    if not original:
+        shutil.copyfile(raw_path, folder / "data/raw/capacity_map.pdf")
     source_pages = {hz: calibration[hz]["page"] if original else calibration["source_page"]
                     for hz in FREQUENCIES}
     source_record = {"machine": machine, "stages": 1 if single else 2, "frequency_Hz": list(FREQUENCIES),
@@ -274,14 +261,18 @@ def build_module(machine):
                      "helium_lines_m": 6 if original else calibration["helium_lines_m"]}
     (folder / "configs/calibration.yaml").write_text(
         yaml.safe_dump(source_record | {"source_calibration": calibration}, sort_keys=False), encoding="utf-8")
-    geometry, samples, nodes = (single_observations(study) if single
-                                else dual_observations(study, original, source_pages))
-    for frame, cols, path in (
-        (geometry, CURVE_COLUMNS, "data/interim/source_curves.csv"),
-        (samples, FIT_COLUMNS, "data/processed/fit_samples.csv"),
-        (nodes, NODE_COLUMNS, "data/processed/intersections.csv"),
-    ):
-        frame.reindex(columns=cols).to_csv(folder / path, index=False)
+    if original:
+        for filename in (SOURCE_CURVES, FIT_SAMPLES, INTERSECTIONS):
+            if not (folder / "data" / filename).is_file():
+                raise FileNotFoundError(f"Missing {filename}. Run scripts/run_pipeline.py --digitize-only.")
+    else:
+        geometry, samples, nodes = single_observations(study) if single else dual_observations(study)
+        for frame, columns, filename in (
+            (geometry, CURVE_COLUMNS, SOURCE_CURVES),
+            (samples, FIT_COLUMNS, FIT_SAMPLES),
+            (nodes, NODE_COLUMNS, INTERSECTIONS),
+        ):
+            frame.reindex(columns=columns).to_csv(folder / "data" / filename, index=False)
     tables = dict(zip(METRIC_COLUMNS, metric_tables(study, machine), strict=True))
     methods = dict(enumerate(SELECTED_METHODS[machine], start=1))
     strategy = "markers" if single else "contours"

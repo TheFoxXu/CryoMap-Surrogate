@@ -16,6 +16,7 @@ import yaml
 from cryocooler.digitize import Array, Chart, XY, read_charts, sampled
 from cryocooler.figures import COLORS, INK, MUTED, SETTINGS, plt
 from cryocooler.models import Polynomial, fit_polynomial
+from cryocooler.module_data import RDK408S_PDF
 from download_data import ROOT, download
 
 
@@ -29,7 +30,7 @@ class LoadContour:
 
 def read_loadmap_inputs() -> tuple[dict[int, Chart], dict]:
     config = yaml.safe_load((ROOT / "configs/default.yaml").read_text(encoding="utf-8"))
-    pdf = ROOT / "data/raw/RDK-408S_RoHS_Capacity_Map.pdf"
+    pdf = ROOT / RDK408S_PDF
     charts = read_charts(download(pdf, pdf), ROOT / "configs/calibration.yaml",
                          config["bezier_subdivisions"])
     return charts, config

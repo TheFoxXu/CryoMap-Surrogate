@@ -28,4 +28,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local-source", type=Path)
     args = parser.parse_args()
-    print(download(ROOT / "data/raw/RDK-408S_RoHS_Capacity_Map.pdf", args.local_source))
+    print(download(ROOT / "cryocoolers/RDK-408S/data/raw/capacity_map.pdf", args.local_source))

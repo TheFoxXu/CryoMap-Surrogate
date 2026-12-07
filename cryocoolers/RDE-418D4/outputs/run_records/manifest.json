@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "efc08bf358d8f76d1df451e2fc3033a2226080cb384848bfe75c0ee350bce1cb",
+  "module_builder_sha256": "6c1fb76e3faa69873acf32ad4fc19f2eca9013b3044bd4e7d0e89eaebee6ea3b",
   "archived_run_manifest": {
     "model": "RDE-418D4",
     "manufacturer_model": "SRDE-418D4",

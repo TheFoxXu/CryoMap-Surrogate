@@ -16,6 +16,10 @@ from cryocooler.api import CapacityMap
 from cryocooler.digitize import XY, inspect_pdf, read_charts
 from cryocooler.figures import chart_figures, linear_fit_errorbar_figure, source_figure
 from cryocooler.models import INTERPOLATORS, Domain, PolynomialPair, fit_interpolator
+from cryocooler.module_data import (
+    CURVE_COLUMNS, FIT_COLUMNS, FIT_SAMPLES, INTERSECTIONS, NODE_COLUMNS, RDK408S_DATA,
+    RDK408S_DIGITIZATION_QA, RDK408S_PDF, SOURCE_CURVES,
+)
 from cryocooler.report import linear_fit_report, research_report
 from cryocooler.validation import (
     common_support_scores, compare_local_trends, contour_error_bars, extract, monte_carlo, pool_folds,
@@ -64,10 +68,12 @@ def alignment_callback(auditor: Path | None, qa_dir: Path):
 def run(root: Path, config_path: Path, local_pdf: Path | None, auditor: Path | None,
         digitize_only: bool = False) -> None:
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    raw, interim, processed = (root / "data" / service for service in ("raw", "interim", "processed"))
+    data = root / RDK408S_DATA
+    digitization_qa = root / RDK408S_DIGITIZATION_QA
     dirs = ("figures", "models", "metrics", "reports", "qa", "run_records")
     figs, models, metrics, reports, qa_dir, run_records = (root / "outputs" / name for name in dirs)
-    for directory in (raw, interim, processed, figs, models, metrics, reports, qa_dir, run_records):
+    for directory in (data / SOURCE_CURVES.parent, data / FIT_SAMPLES.parent, digitization_qa,
+                      figs, models, metrics, reports, qa_dir, run_records):
         directory.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.StreamHandler(), logging.FileHandler(
@@ -75,27 +81,33 @@ def run(root: Path, config_path: Path, local_pdf: Path | None, auditor: Path | N
     logging.getLogger("fontTools").setLevel(logging.WARNING)
     logging.info("Python %s on %s", platform.python_version(), platform.platform())
     logging.info("Parameters %s", config)
-    pdf = download(raw / "RDK-408S_RoHS_Capacity_Map.pdf", local_pdf)
-    write_json(interim / "pdf_inventory.json", inspect_pdf(pdf))
+    pdf = download(root / RDK408S_PDF, local_pdf)
+    write_json(digitization_qa / "pdf_inventory.json", inspect_pdf(pdf))
     calibration = root / "configs/calibration.yaml"
     divisions = config["bezier_subdivisions"]
     charts = read_charts(pdf, calibration, divisions)
     refined = read_charts(pdf, calibration, divisions * 2)
     paths = {}
+    centerlines = []
     for frequency, chart in charts.items():
         samples, nodes, qa = extract(chart, refined[frequency], config["samples_per_contour"])
         logging.info("%s Hz: %s contours, %s intersections, %s digitized samples",
                      frequency, len(chart.contours), len(nodes), sum(map(len, samples.values())))
-        nodes.to_csv(processed / f"intersections_{frequency}hz.csv", index=False)
-        for stage, frame in samples.items():
-            frame.to_csv(processed / f"stage{stage}_contours_{frequency}hz.csv", index=False)
-        pd.concat([pd.DataFrame(xy, columns=XY).assign(
+        centerlines.extend(pd.DataFrame(xy, columns=XY).assign(
             contour_id=contour.id, stage=contour.stage, load_W=contour.load,
-            path_seq=contour.seq, vertex=lambda frame: np.arange(len(frame)),
-        ) for contour, xy in chart.temperature_curves()]).to_csv(
-            interim / f"vector_centerlines_{frequency}hz.csv", index=False)
-        write_json(interim / f"digitization_qa_{frequency}hz.json", qa)
+            source_path=contour.seq, vertex=lambda frame: np.arange(len(frame)),
+            frequency_Hz=frequency, source_page=chart.source_page,
+        ) for contour, xy in chart.temperature_curves())
+        write_json(digitization_qa / f"digitization_qa_{frequency}hz.json", qa)
         paths[frequency] = (samples, nodes, qa)
+    fit_samples = [frame.assign(stage=stage) for samples, _, _ in paths.values()
+                   for stage, frame in samples.items()]
+    for frames, columns, filename in (
+        (centerlines, CURVE_COLUMNS, SOURCE_CURVES),
+        (fit_samples, FIT_COLUMNS, FIT_SAMPLES),
+        ([nodes for _, nodes, _ in paths.values()], NODE_COLUMNS, INTERSECTIONS),
+    ):
+        pd.concat(frames, ignore_index=True).reindex(columns=columns).to_csv(data / filename, index=False)
     if digitize_only:
         return
 
