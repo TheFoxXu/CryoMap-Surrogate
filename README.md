@@ -1,8 +1,8 @@
 # CryoMap-Surrogate
 
-本项目从 SHI 的 RDK-408S 原厂矢量图提取 50 Hz 和 60 Hz 稳态性能曲线，建立两级热负荷模型，并提供交互式 Loadmap、命令行和 Python API。
+本项目从 SHI 的原厂矢量图提取稳态性能曲线，建立两级热负荷模型，并提供交互式 Loadmap、命令行和 Python API。
 
-RDK-408S、RDK-400B 和 RDE-418D4 的 50 Hz 与 60 Hz 数据、模型、误差和求解示例均按同一目录结构归档。[三种制冷机的统一模块](cryocoolers/README.md)
+RDK-408S、RDK-400B 和 RDE-418D4 的数据、模型、误差和求解示例均按同一目录结构归档。[三种制冷机的统一模块](cryocoolers/README.md)
 
 后续计算其他机型时，可按流程记录工况、取点、选模型和验证。[新制冷机建模流程](docs/cryocooler_workflow.md)
 
