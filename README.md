@@ -10,6 +10,34 @@ RDK-408S、RDK-400B 和 RDE-418D4 的数据、模型、误差和求解示例均�
 
 后续计算其他机型时，可按流程记录工况、取点、选模型和验证。[新制冷机建模流程](docs/cryocooler_workflow.md)
 
+## 低温侧域外估算预览
+
+用浏览器打开[五台制冷机 50 Hz 汇总页](outputs/figures/low_temperature/combined_loadmap_50hz.html)，可输入温度或点击图谱查询。三种机型的独立页面各含 50 Hz 和 60 Hz。[RDK-408S](outputs/figures/low_temperature/RDK-408S.html) · [RDE-418D4](outputs/figures/low_temperature/RDE-418D4.html) · [RDK-400B](outputs/figures/low_temperature/RDK-400B.html) · [四个离线页面 ZIP](outputs/figures/low_temperature/loadmaps.zip?raw=true)
+
+双级机按原厂零负荷线及其延长线识别 A、B、C 区。RDK-400B 在允许的低温带内给出 0 W。域外结果是未经实机验证的非负可用制冷功率估算。原厂曲线、域内拟合、域外估算和归零均有来源标记。[适用范围与连续性说明](docs/limitations.md#低温侧域外估算预览) · [区域图与工况对照](docs/low_temperature_validation.md) · [更新记录](CHANGELOG.md)
+
+```python
+from cryocooler import LowTemperatureLimits, predict_operating_load
+
+result = predict_operating_load("RDK-408S", 50, 25, 14.3)
+# 区域 A，Q1_W = 0，Q2_W ≈ 13.60；原始值见 Q1_raw_W 和 Q2_raw_W
+single = predict_operating_load("RDK-400B", 60, 18)
+restricted = predict_operating_load(
+    "RDE-418D4", 50, 30, 1.5,
+    limits=LowTemperatureLimits(max_T1_offset_K=4, max_T2_offset_K=1),
+)
+```
+
+预览与 Python 正算共用归档模型和默认限值。修改 [低温外推配置](configs/low_temperature.json) 后，启动新的 Python 进程并重建 HTML。预览文件可直接打开，也可将同一 HTML 放到静态服务器预览。上方链接仍指向正式线上版本。
+
+```sh
+python new_maps/build_maps.py --low-temperature-preview
+python scripts/plot_low_temperature_regions.py
+python -m pytest
+```
+
+完整测试使用 Node.js 执行生成 HTML 内嵌的 JavaScript，并对照原版数值。
+
 ## 快速入口
 
 | 需要做什么 | 打开 |

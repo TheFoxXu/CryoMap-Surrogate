@@ -1,0 +1,150 @@
+"""Forward calculations with the same selected models and source priority as Loadmap."""
+import csv
+from functools import lru_cache
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.interpolate import PPoly
+from shapely.geometry import LineString, Point, Polygon
+
+from .low_temperature import LowTemperatureDomain, LowTemperatureLimits, continue_load
+from .models import Domain, Polynomial
+
+ROOT = Path(__file__).resolve().parents[2]
+CONTOUR_TOLERANCES_K = {"RDE-418D4": 0.10, "RDK-408S": 0.001}
+
+
+@lru_cache(maxsize=1)
+def default_low_temperature_limits():
+    config = ROOT / "configs/low_temperature.json"
+    return LowTemperatureLimits(**json.loads(config.read_text(encoding="utf-8")))
+
+
+def _source_curves(path, frequency):
+    curves = {}
+    with path.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if int(row["frequency_Hz"]) == frequency:
+                stage, load = int(row["stage"]), float(row["load_W"])
+                curves.setdefault((stage, load), []).append([float(row["T1_K"]), float(row["T2_K"])])
+    return [{"stage": stage, "load_W": load, "xy": path} for (stage, load), path in curves.items()]
+
+
+class OperatingMap:
+    """Estimate nonnegative available power on the bounded cold side of a published map."""
+
+    def __init__(self, machine: str, frequency: int, *, limits: LowTemperatureLimits | None = None):
+        if machine not in (*CONTOUR_TOLERANCES_K, "RDK-400B") or frequency not in (50, 60):
+            raise ValueError("Choose a supported cryocooler and 50 or 60 Hz.")
+        self.machine, self.frequency = machine, int(frequency)
+        self.limits = limits or default_low_temperature_limits()
+        folder = ROOT / "cryocoolers" / machine
+        path = folder / "outputs/models" / f"capacity_map_{self.frequency}hz.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        domain = record["domain"]
+        self.stages = record["stages"]
+        parameters = record["parameters_by_stage"]
+        if self.stages == 1:
+            self.temperature_limits = domain["temperature_K"]
+            self.single_model = PPoly(parameters[0]["local_cubic_coefficients"],
+                                      parameters[0]["knot_T_K"], extrapolate=False)
+            return
+        self.domain = Domain(Polygon(domain["temperature_K"]), domain["tolerance_K"])
+        self.contour_tolerance = CONTOUR_TOLERANCES_K[machine]
+        curves = _source_curves(folder / "data/interim/source_curves.csv", self.frequency)
+        self.models = [Polynomial.from_dict(model) for model in parameters]
+        self.curves = [[(curve["load_W"], LineString(curve["xy"])) for curve in curves
+                        if curve["stage"] == stage] for stage in (1, 2)]
+        self.load_limits = [(min(load for load, _ in stage), max(load for load, _ in stage))
+                            for stage in self.curves]
+        self.cold_side = LowTemperatureDomain(self.domain, curves, self.load_limits, self.limits)
+
+    def _raw_load(self, xy):
+        return [float(model.predict(xy)[0]) for model in self.models]
+
+    def _read_chart(self, point, raw):
+        loads, sources = raw.copy(), ["in_domain_fit"] * 2
+        for i, curves in enumerate(self.curves):
+            best = self.contour_tolerance
+            for load, line in curves:
+                distance = line.distance(point)
+                if distance <= best:
+                    best = distance
+                    loads[i], sources[i] = load, "manufacturer_curve"
+        return loads, sources
+
+    def predict_load(self, T1: float, T2: float | None = None) -> dict:
+        if (T2 is None) != (self.stages == 1):
+            raise ValueError(f"{self.machine} requires {self.stages} temperature(s).")
+        xy = np.array([T1] if T2 is None else [T1, T2], dtype=float)
+        result = {
+            "machine": self.machine, "frequency_Hz": self.frequency,
+            "T1_K": float(xy[0]), "T2_K": None if T2 is None else float(xy[1]),
+            "Q1_raw_W": None, "Q2_raw_W": None, "Q1_W": None, "Q2_W": None,
+            "region": None, "status": "outside_calibration_domain",
+            "in_calibration_domain": False, "extrapolated": False,
+            "clipped": [False] * self.stages, "sources": [None] * self.stages, "warnings": [],
+        }
+        if not np.isfinite(xy).all():
+            raise ValueError("Temperatures must be finite.")
+        if self.stages == 1:
+            lo, hi = self.temperature_limits
+            if lo <= xy[0] <= hi:
+                q = float(self.single_model(xy[0]))
+                return result | {"Q1_raw_W": q, "Q1_W": q, "status": "ok",
+                                 "in_calibration_domain": True, "sources": ["pchip"]}
+            if 0 < xy[0] < lo and lo - xy[0] <= self.limits.max_T1_offset_K:
+                return result | {"Q1_W": 0.0, "status": "low_temperature_zero",
+                                 "clipped": [True], "sources": ["zeroed"]}
+            return result
+
+        point = Point(xy)
+        tolerance = self.domain.tolerance_K
+        distance = self.domain.boundary.distance(point)
+        if distance <= tolerance:
+            raw = self._raw_load(xy)
+            loads, sources = self._read_chart(point, raw)
+            result.update(status="ok", in_calibration_domain=True)
+        else:
+            margins = self.cold_side.margins(xy, self.cold_side.cold)
+            region = self.cold_side.classify(xy, margins)
+            if region is None:
+                return result
+            raw = self._raw_load(xy)
+            depth = distance - tolerance
+            width = self.limits.transition_K
+            boundary_loads = [0.0, 0.0]
+            if depth < width and region != "C":
+                edge = self.domain.boundary.exterior
+                closest = np.asarray(edge.interpolate(edge.project(point)).coords[0])
+                anchor = closest + (xy - closest) * (tolerance / distance)
+                boundary_loads, _ = self._read_chart(Point(anchor), self._raw_load(anchor))
+            loads = [continue_load(q, anchor, margin, depth, width)
+                     for q, anchor, margin in zip(raw, boundary_loads, margins, strict=True)]
+            clipped = [load == 0 for load in loads]
+            sources = ["zeroed" if zero else "outside_estimate" for zero in clipped]
+            result.update(status="extrapolated", region=region, extrapolated=True, clipped=clipped)
+            result["warnings"].extend(f"Q{i}_boundary_model_conflict" for i, (margin, q) in
+                                      enumerate(zip(margins, raw, strict=True), 1)
+                                      if (margin < -1e-9 and q > 1e-8) or
+                                      (margin > 1e-9 and q < -1e-8) or
+                                      (abs(margin) <= 1e-9 and abs(q) > 1e-8))
+            result["warnings"].extend(f"Q{i}_negative_legacy_edge" for i, (margin, anchor) in
+                                      enumerate(zip(margins, boundary_loads, strict=True), 1)
+                                      if margin > 1e-9 and anchor < -1e-8)
+        result["warnings"].extend(f"Q{i}_outside_chart_load" for i, (q, (lo, hi)) in
+                                  enumerate(zip(loads, self.load_limits, strict=True), 1)
+                                  if q < lo - 1e-8 or q > hi + 1e-8)
+        return result | {"Q1_raw_W": raw[0], "Q2_raw_W": raw[1],
+                         "Q1_W": loads[0], "Q2_W": loads[1], "sources": sources}
+
+
+@lru_cache(maxsize=12)
+def _operating_map(machine, frequency, limits):
+    return OperatingMap(machine, frequency, limits=limits)
+
+
+def predict_operating_load(machine: str, frequency: int, T1: float, T2: float | None = None, *,
+                           limits: LowTemperatureLimits | None = None) -> dict:
+    return _operating_map(machine, frequency, limits).predict_load(T1, T2)

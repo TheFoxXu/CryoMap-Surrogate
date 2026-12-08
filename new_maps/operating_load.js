@@ -1,0 +1,151 @@
+/* Loadmap forward calculations. Keep field names and thresholds aligned with cryocooler.operating. */
+"use strict";
+
+function nearestOnPath(point, path, scales = [1, 1]) {
+  let best = {distance: Infinity, point: null};
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i];
+    const dx = (b[0] - a[0]) / scales[0], dy = (b[1] - a[1]) / scales[1];
+    const px = (point[0] - a[0]) / scales[0], py = (point[1] - a[1]) / scales[1];
+    const length2 = dx * dx + dy * dy;
+    const t = length2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / length2)) : 0;
+    const distance = Math.hypot(px - t * dx, py - t * dy);
+    if (distance < best.distance) {
+      best = {distance, point: [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]};
+    }
+  }
+  return best;
+}
+
+function insideOutline([x, y], outline) {
+  let inside = false;
+  for (let i = 1; i < outline.length; i++) {
+    const a = outline[i - 1], b = outline[i];
+    if ((a[1] > y) !== (b[1] > y) &&
+        x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inside = !inside;
+  }
+  return inside;
+}
+
+function smoothstep(value) {
+  const t = Math.min(1, Math.max(0, value));
+  return t * t * (3 - 2 * t);
+}
+
+function marginsAt(point, edges) {
+  return edges.map((path, i) => {
+    const axis = 1 - i;
+    const next = path.findIndex(p => p[axis] > point[axis]);
+    if (next === 0) return point[i] - path[0][i];
+    if (next < 0) return point[i] - path.at(-1)[i];
+    const a = path[next - 1], b = path[next];
+    const fraction = (point[axis] - a[axis]) / (b[axis] - a[axis]);
+    return point[i] - (a[i] + fraction * (b[i] - a[i]));
+  });
+}
+
+function rawLoads(point, panel) {
+  return panel.polynomials.map(model => {
+    const z = point.map((t, axis) => (t - model.center[axis]) / model.scale[axis]);
+    return model.powers.reduce((sum, [i, j], term) =>
+      sum + model.coefficients[term] * z[0] ** i * z[1] ** j, 0);
+  });
+}
+
+function readChart(point, panel, raw) {
+  const sources = [];
+  const loads = raw.map((q, i) => {
+    let best = panel.contour_tolerance_K;
+    let original = null;
+    for (const curve of panel.source_curves) {
+      if (curve.stage !== i + 1) continue;
+      const {distance} = nearestOnPath(point, curve.xy);
+      if (distance <= best) {
+        best = distance;
+        original = curve.load_W;
+      }
+    }
+    sources.push(original === null ? "in_domain_fit" : "manufacturer_curve");
+    return original ?? q;
+  });
+  return {loads, sources};
+}
+
+function calculateOperatingLoad(point, panel, machine, frequency) {
+  const single = Boolean(panel.knot_T_K);
+  const result = {
+    machine, frequency_Hz: Number(frequency), T1_K: point[0], T2_K: point[1] ?? null,
+    Q1_raw_W: null, Q2_raw_W: null, Q1_W: null, Q2_W: null, region: null,
+    status: "outside_calibration_domain", in_calibration_domain: false, extrapolated: false,
+    clipped: single ? [false] : [false, false], sources: single ? [null] : [null, null], warnings: [],
+  };
+  if (!point.every(Number.isFinite)) return {...result, status: "invalid_temperature"};
+  const cold = panel.low_temperature;
+  if (single) {
+    const [t] = point;
+    const [lo, hi] = panel.domain_K;
+    if (lo <= t && t <= hi) {
+      const knots = panel.knot_T_K;
+      const next = knots.findIndex(x => x > t);
+      const i = next < 0 ? knots.length - 2 : next - 1;
+      const h = t - knots[i];
+      const q = panel.local_cubic_coefficients.reduce((value, row) => value * h + row[i], 0);
+      return {...result, Q1_raw_W: q, Q1_W: q, status: "ok", in_calibration_domain: true,
+        sources: ["pchip"]};
+    }
+    if (cold && 0 < t && t < lo && lo - t <= cold.offsets_K[0]) {
+      return {...result, Q1_W: 0, status: "low_temperature_zero", clipped: [true], sources: ["zeroed"]};
+    }
+    return result;
+  }
+
+  const edge = nearestOnPath(point, panel.outline_K);
+  const tolerance = panel.geometry_tolerance_K;
+  const inside = edge.distance <= tolerance || insideOutline(point, panel.outline_K);
+  let raw, loads, sources;
+  if (inside) {
+    raw = rawLoads(point, panel);
+    ({loads, sources} = readChart(point, panel, raw));
+    Object.assign(result, {status: "ok", in_calibration_domain: true});
+  } else {
+    if (!cold || point.some(t => t <= 0)) return result;
+    const margins = marginsAt(point, cold.cold);
+    const [first, second] = margins.map(m => m < -1e-9);
+    if (!(first || second) || marginsAt(point, cold.warm).some(m => m > 1e-9) ||
+        nearestOnPath(point, panel.outline_K, cold.offsets_K).distance > 1 + 1e-12) return result;
+    const region = first && second ? "C" : first ? "A" : "B";
+    raw = rawLoads(point, panel);
+    const depth = edge.distance - tolerance;
+    const width = cold.transition_K;
+    let boundary = [0, 0];
+    if (depth < width && region !== "C") {
+      const anchor = edge.point.map((t, i) => t + (point[i] - t) * tolerance / edge.distance);
+      boundary = readChart(anchor, panel, rawLoads(anchor, panel)).loads;
+    }
+    loads = raw.map((q, i) => {
+      const margin = margins[i];
+      if ((margin < -1e-9 && q > 1e-8) || (margin > 1e-9 && q < -1e-8) ||
+          (Math.abs(margin) <= 1e-9 && Math.abs(q) > 1e-8)) {
+        result.warnings.push(`Q${i + 1}_boundary_model_conflict`);
+      }
+      if (margin <= 1e-9) return 0;
+      const weight = smoothstep(depth / width);
+      const fit = Math.max(0, q) * smoothstep(margin / width);
+      const anchor = Math.max(0, boundary[i]) * smoothstep(margin / Math.min(width, depth));
+      return (1 - weight) * anchor + weight * fit;
+    });
+    boundary.forEach((q, i) => {
+      if (margins[i] > 1e-9 && q < -1e-8) result.warnings.push(`Q${i + 1}_negative_legacy_edge`);
+    });
+    const clipped = loads.map(q => q === 0);
+    sources = clipped.map(zero => zero ? "zeroed" : "outside_estimate");
+    Object.assign(result, {region, clipped, status: "extrapolated", extrapolated: true});
+  }
+  loads.forEach((q, i) => {
+    const [lo, hi] = panel.load_limits_W[i];
+    if (q < lo - 1e-8 || q > hi + 1e-8) result.warnings.push(`Q${i + 1}_outside_chart_load`);
+  });
+  return {...result, Q1_W: loads[0], Q2_W: loads[1], Q1_raw_W: raw[0], Q2_raw_W: raw[1], sources};
+}
+
+if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};

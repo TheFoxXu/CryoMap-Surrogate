@@ -1,0 +1,5 @@
+{
+  "max_T1_offset_K": 6.0,
+  "max_T2_offset_K": 1.5,
+  "transition_K": 0.5
+}

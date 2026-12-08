@@ -1,0 +1,251 @@
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from zipfile import ZipFile
+
+import numpy as np
+import pytest
+
+from cryocooler import LowTemperatureLimits, OperatingMap, predict_operating_load
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FIGURES = ROOT / "outputs/figures"
+PREVIEW = FIGURES / "low_temperature"
+DUAL = ("RDK-408S", "RDE-418D4")
+FREQUENCIES = (50, 60)
+CASES = {
+    ("RDK-408S", 50): [(25, 14.3), (49, 6.5), (22, 7)],
+    ("RDK-408S", 60): [(24, 15.8), (44, 6.4), (20.5, 6.5)],
+    ("RDE-418D4", 50): [(34, 16.7), (55, 1.6), (30, 1.5)],
+    ("RDE-418D4", 60): [(34, 14.6), (48, 1.6), (29.5, 1.6)],
+}
+
+
+def payload(path, tag="map-data"):
+    html = path.read_text(encoding="utf-8")
+    return json.loads(re.search(rf'<script id="{tag}" type="application/json">(.*?)</script>', html, re.S)[1])
+
+
+@pytest.mark.parametrize("machine,hz", CASES)
+def test_regions_and_rejection(machine, hz):
+    m = OperatingMap(machine, hz)
+    for region, xy, expected in zip("ABC", CASES[machine, hz],
+                                     [[True, False], [False, True], [True, True]], strict=True):
+        result = m.predict_load(*xy)
+        assert result["status"] == "extrapolated"
+        assert result["region"] == region
+        assert result["extrapolated"] and result["clipped"] == expected
+        for i, clipped in enumerate(expected, 1):
+            q = result[f"Q{i}_W"]
+            assert q == 0 if clipped else q == pytest.approx(max(0, result[f"Q{i}_raw_W"]))
+    if machine == "RDE-418D4":
+        assert result["Q1_raw_W"] > 0
+        assert result["warnings"] == ["Q1_boundary_model_conflict"]
+    (xlo, ylo), (xhi, yhi) = np.asarray(m.domain.boundary.bounds).reshape(2, 2)
+    warm_corner = m.cold_side.cold[0][-2]
+    high_load_corner = m.cold_side.cold[1][-2]
+    for xy in [(xlo - 8, ylo), (xlo + 10, yhi + 0.5), (xhi + 1, yhi),
+               (warm_corner[0] - 0.2, warm_corner[1] + 0.6),
+               (high_load_corner[0] + 1.5, high_load_corner[1] - 0.1)]:
+        rejected = m.predict_load(*xy)
+        assert rejected["status"] == "outside_calibration_domain", xy
+        assert rejected["Q1_raw_W"] is rejected["Q1_W"] is None
+        assert not rejected["extrapolated"]
+
+
+@pytest.mark.parametrize("machine,hz", CASES)
+def test_zero_lines_and_continuity(machine, hz):
+    m = OperatingMap(machine, hz)
+    zero_edges = m.cold_side.cold
+    intersection = zero_edges[0][1]
+    result = m.predict_load(*intersection)
+    assert result["status"] == "ok"
+    assert result["sources"] == ["manufacturer_curve"] * 2
+    assert [result["Q1_W"], result["Q2_W"]] == [0, 0]
+    for i, edge in enumerate(zero_edges):
+        for fraction in (0.2, 0.45, 0.7):
+            xy = edge[1] + (edge[-2] - edge[1]) * fraction
+            j = 1 - i
+            xy[i] = np.interp(xy[j], edge[:, j], edge[:, i])
+            at = m.predict_load(*xy)
+            assert at["status"] == "ok" and at[f"Q{i + 1}_W"] == 0
+            # Locate the legacy tolerance edge along the same outward transect.
+            inside, outside = 0.0, 0.01
+            direction = np.eye(2)[i]
+            for _ in range(22):
+                mid = (inside + outside) / 2
+                if m.predict_load(*(xy - mid * direction))["status"] == "ok":
+                    inside = mid
+                else:
+                    outside = mid
+            before = m.predict_load(*(xy - (inside - 1e-5) * direction))
+            after = m.predict_load(*(xy - (outside + 1e-5) * direction))
+            assert after["region"] == "AB"[i]
+            for stage in (1, 2):
+                assert after[f"Q{stage}_W"] == pytest.approx(before[f"Q{stage}_W"], abs=0.002)
+
+        # The cold-end extension splits C from the region retaining this stage.
+        on_extension = edge[1] + 0.35 * (edge[0] - edge[1])
+        delta = np.eye(2)[i] * 1e-5
+        warm = m.predict_load(*(on_extension + delta))
+        cold = m.predict_load(*(on_extension - delta))
+        assert [warm["region"], cold["region"]] == ["BA"[i], "C"]
+        assert warm[f"Q{i + 1}_W"] == pytest.approx(cold[f"Q{i + 1}_W"], abs=0.002)
+    near_corner = m.predict_load(*(intersection - [0.002, 0.002]))
+    assert near_corner["region"] == "C"
+    assert [near_corner["Q1_W"], near_corner["Q2_W"]] == [0, 0]
+
+
+@pytest.mark.parametrize("hz", FREQUENCIES)
+def test_single_stage(hz):
+    m = OperatingMap("RDK-400B", hz)
+    lo, hi = m.temperature_limits
+    assert m.predict_load(lo)["Q1_W"] == 0
+    assert m.predict_load(lo + 1e-5)["Q1_W"] == pytest.approx(0, abs=1e-3)
+    zero = m.predict_load(lo - 1e-5)
+    assert zero["status"] == "low_temperature_zero" and zero["clipped"] == [True]
+    assert zero["Q1_W"] == 0 and zero["Q1_raw_W"] is zero["Q2_W"] is zero["region"] is None
+    assert not zero["extrapolated"]
+    for value in (0, hi + 0.01, lo - 6.01):
+        assert m.predict_load(value)["status"] == "outside_calibration_domain"
+
+
+def test_configurable_reach():
+    assert predict_operating_load("RDK-408S", 50, 25, 14.3)["region"] == "A"
+    limits = LowTemperatureLimits(max_T1_offset_K=0.1, max_T2_offset_K=0.1)
+    result = predict_operating_load("RDK-408S", 50, 25, 14.3, limits=limits)
+    assert result["status"] == "outside_calibration_domain"
+    with pytest.raises(ValueError):
+        LowTemperatureLimits(max_T1_offset_K=float("inf"))
+
+
+def test_legacy_negative_edge_remains_visible_and_is_warned():
+    result = predict_operating_load("RDK-408S", 50, 24.626, 7.857)
+    assert result["region"] == "A"
+    assert result["Q2_raw_W"] < 0 and result["Q2_W"] == 0
+    assert result["warnings"] == ["Q1_boundary_model_conflict", "Q2_boundary_model_conflict",
+                                  "Q2_negative_legacy_edge"]
+
+
+@pytest.fixture(scope="module")
+def check_javascript():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is needed for browser calculation parity.")
+    checker = r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+const {calculateOperatingLoad} = require("./new_maps/operating_load.js");
+const {path, jobs} = JSON.parse(fs.readFileSync(0, "utf8"));
+const html = fs.readFileSync(path, "utf8");
+const section = html.match(/<script id="map-data" type="application\/json">(.*?)<\/script>/s)[1];
+const data = JSON.parse(section);
+const source = html.match(/<script>\s*(\/\* Loadmap forward calculations\.[\s\S]*?)<\/script>/)[1];
+const emitted = vm.runInNewContext(source + "\ncalculateOperatingLoad");
+const answers = jobs.map(({machine, hz, point, unit}) => {
+  const panel = unit ? data.machines[data.fleet[unit - 1]].panel : data.panels[hz];
+  if (unit && machine !== data.fleet[unit - 1]) throw Error("incorrect fleet order");
+  const result = emitted(point, panel, machine, hz);
+  if (JSON.stringify(result) !== JSON.stringify(calculateOperatingLoad(point, panel, machine, hz))) {
+    throw Error("the generated HTML uses a stale JavaScript calculator");
+  }
+  return result;
+});
+console.log(JSON.stringify(answers));
+"""
+
+    def run(path, jobs):
+        batch = json.dumps({"path": str(path), "jobs": jobs})
+        return json.loads(subprocess.run([node, "-e", checker], input=batch, text=True,
+                                         capture_output=True, check=True, cwd=ROOT).stdout)
+    return run
+
+
+def assert_equivalent(actual, expected):
+    for key in expected:
+        if key in {"Q1_W", "Q2_W", "Q1_raw_W", "Q2_raw_W"} and expected[key] is not None:
+            assert actual[key] == pytest.approx(expected[key], abs=1e-9, rel=0)
+        else:
+            assert actual[key] == expected[key], key
+
+
+@pytest.mark.parametrize("machine", (*DUAL, "RDK-400B"))
+def test_python_javascript_and_published_loads(machine, check_javascript):
+    path = PREVIEW / f"{machine}.html"
+    panels = payload(path)["panels"]
+    jobs, expectations = [], []
+    for hz in FREQUENCIES:
+        m = OperatingMap(machine, hz)
+        panel = panels[str(hz)]
+        if m.stages == 1:
+            points = [[t] for t in [0, 18, *np.linspace(*m.temperature_limits, 60), 120]]
+        else:
+            lo, hi = np.asarray(m.domain.boundary.bounds).reshape(2, 2)
+            xx, yy = np.meshgrid(*[np.linspace(a, b, 17) for a, b in zip(lo - [7, 2], hi + [2, 2])])
+            points = np.column_stack((xx.ravel(), yy.ravel())).tolist()
+            points.extend(CASES[machine, hz])
+            points.extend(panel["outline_K"][::7])
+            points.extend(p for curve in panel["source_curves"] for p in curve["xy"][::17])
+            for i, line in enumerate(m.cold_side.cold):
+                step = np.eye(2)[i] * 0.02
+                points.extend((line[2:-1:5] - step).tolist())
+        jobs.extend({"machine": machine, "hz": hz, "point": list(xy)} for xy in points)
+        expectations.extend(m.predict_load(*xy) for xy in points)
+    for actual, expected in zip(check_javascript(path, jobs), expectations, strict=True):
+        assert_equivalent(actual, expected)
+    verify_legacy(machine, jobs, expectations)
+
+
+def verify_legacy(machine, jobs, expectations):
+    # Execute the original browser calculations against the original frozen payload.
+    original = (FIGURES / "18_cubic_stage1_loadmap_interactive.html" if machine == "RDK-408S"
+                else ROOT / "new_maps" / machine / "loadmap.html")
+    node = shutil.which("node")
+    checker = r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+const {path, jobs, original408} = JSON.parse(fs.readFileSync(0, "utf8"));
+const text = fs.readFileSync(path, "utf8");
+const tag = original408 ? "loadmap-data" : "map-data";
+const data = JSON.parse(text.split('<script id="' + tag + '" type="application/json">')[1].split('</script>')[0]);
+const source = original408
+  ? text.slice(text.indexOf("function segmentDistanceSquared"), text.indexOf("function fillCoefficients"))
+  : fs.readFileSync("tests/fixtures/legacy_loadmap.js", "utf8");
+const evaluate = original408 ? `(point, hz) => {
+  const panel = data.charts[hz];
+  if (!contains(point, panel.outline_K, data.tolerance_K)) return null;
+  return [1, 2].map(stage => contourLoad(point, panel.contours, stage, data.tolerance_K) ??
+    predict(point, panel.models[stage]));
+}` : "(point, hz) => evaluate(point, data.panels[hz], data.stages === 1).loads ?? null";
+const run = vm.runInNewContext(source + "\n" + evaluate,
+  {data, degreeNames: ["", "一次", "二次", "三次"], report: x => x});
+console.log(JSON.stringify(jobs.map(({point, hz}) => run(point, hz))));
+"""
+    batch = json.dumps({"path": str(original), "jobs": jobs, "original408": machine == "RDK-408S"})
+    old = json.loads(subprocess.run([node, "-e", checker], input=batch, text=True, capture_output=True,
+                                    check=True, cwd=ROOT).stdout)
+    for job, previous, new in zip(jobs, old, expectations, strict=True):
+        assert (previous is not None) == new["in_calibration_domain"], job
+        if previous is not None:
+            assert [new[f"Q{i}_W"] for i in range(1, len(previous) + 1)] == pytest.approx(previous, abs=1e-9, rel=0), job
+
+
+def test_fleet_and_download(check_javascript):
+    path = PREVIEW / "combined_loadmap_50hz.html"
+    cases = [("RDE-418D4", [30, 1.5]), ("RDK-400B", [18]), ("RDE-418D4", [65, 12]),
+             ("RDK-408S", [25, 14.3]), ("RDK-408S", [49, 6.5])]
+    jobs = [{"unit": i, "machine": m, "hz": 50, "point": xy}
+            for i, (m, xy) in enumerate(cases, 1)]
+    results = check_javascript(path, jobs)
+    for actual, (m, xy) in zip(results, cases, strict=True):
+        assert_equivalent(actual, predict_operating_load(m, 50, *xy))
+    assert [r["status"] for r in results] == ["extrapolated", "low_temperature_zero",
+                                              "ok", "extrapolated", "extrapolated"]
+    with ZipFile(PREVIEW / "loadmaps.zip") as archive:
+        names = [path.name, *[f"{machine}.html" for machine in (*DUAL, "RDK-400B")]]
+        assert sorted(archive.namelist()) == sorted(names)
+        for name in names:
+            assert archive.read(name) == (PREVIEW / name).read_bytes()

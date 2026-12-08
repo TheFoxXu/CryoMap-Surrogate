@@ -2,6 +2,8 @@
 outputs/figures/**/*.html linguist-generated
 outputs/qa/rdk408s_digitization/calibration_*hz.html linguist-generated
 cryocoolers/*/outputs/figures/*.html linguist-generated
+outputs/figures/low_temperature/*.html whitespace=-blank-at-eol
+outputs/figures/low_temperature/regions.svg linguist-generated whitespace=-blank-at-eol
 
 # Bundled third-party JavaScript used by the offline visualizations.
 outputs/figures/**/plotly.min.js linguist-vendored

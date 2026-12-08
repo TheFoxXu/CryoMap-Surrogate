@@ -1,4 +1,4 @@
-"""Domain-checked predictions and multistart inversion of fitted polynomials."""
+"""Research solvers and the forward API for the interactive Loadmap."""
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -9,6 +9,9 @@ from shapely.geometry import Polygon
 
 from .digitize import Array
 from .models import Domain, Polynomial, PolynomialPair, fit_interpolator
+from .operating import OperatingMap, predict_operating_load
+
+__all__ = ["CapacityMap", "predict_load", "predict_temperature", "OperatingMap", "predict_operating_load"]
 
 DEFAULT_DIRECTORY = Path(__file__).resolve().parents[2] / "outputs/models"
 
