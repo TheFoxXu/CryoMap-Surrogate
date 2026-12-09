@@ -366,6 +366,8 @@ def build_low_temperature_preview(figures, template, plotly):
                 panel["low_temperature"] = {"offsets_K": [operating.limits.max_T1_offset_K]}
                 continue
             panel["low_temperature"] = operating.cold_side.serialize()
+            if operating.neighbor_bands:
+                panel["low_temperature"]["neighbor_bands"] = [band.serialize() for band in operating.neighbor_bands]
             points = np.array([p for paths in panel["low_temperature"]["regions"].values()
                                for path in paths for p in path])
             ranges = np.asarray(panel["axis_limits"])

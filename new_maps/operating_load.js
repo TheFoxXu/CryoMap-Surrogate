@@ -32,16 +32,30 @@ function smoothstep(value) {
   return t * t * (3 - 2 * t);
 }
 
+function boundaryAt(point, path, i) {
+  const axis = 1 - i;
+  const next = path.findIndex(p => p[axis] > point[axis]);
+  if (next === 0) return path[0][i];
+  if (next < 0) return path.at(-1)[i];
+  const a = path[next - 1], b = path[next];
+  const fraction = (point[axis] - a[axis]) / (b[axis] - a[axis]);
+  return a[i] + fraction * (b[i] - a[i]);
+}
+
 function marginsAt(point, edges) {
-  return edges.map((path, i) => {
-    const axis = 1 - i;
-    const next = path.findIndex(p => p[axis] > point[axis]);
-    if (next === 0) return point[i] - path[0][i];
-    if (next < 0) return point[i] - path.at(-1)[i];
-    const a = path[next - 1], b = path[next];
-    const fraction = (point[axis] - a[axis]) / (b[axis] - a[axis]);
-    return point[i] - (a[i] + fraction * (b[i] - a[i]));
-  });
+  return edges.map((path, i) => point[i] - boundaryAt(point, path, i));
+}
+
+function estimateNeighbor(point, band, margin, i) {
+  const t = point[1 - i];
+  const width = boundaryAt(point, band.line, i) - (point[i] - margin);
+  const supports = ([lo, hi]) => t >= lo - band.max_offset_K && t <= hi + band.max_offset_K;
+  if (!supports(band.source_ranges_K[0])) return [null, "neighbor_unavailable", "zero_line_support_exceeded"];
+  if (margin <= 1e-9) return [0, "zeroed", null];
+  if (!supports(band.source_ranges_K[1])) return [null, "neighbor_unavailable", "neighbor_line_support_exceeded"];
+  if (width <= 0) return [null, "neighbor_unavailable", "invalid_neighbor_order"];
+  if (margin > width + 1e-9) return [null, "neighbor_unavailable", "above_neighbor_band"];
+  return [band.load_W * Math.min(1, margin / width), "neighbor_estimate", null];
 }
 
 function rawLoads(point, panel) {
@@ -115,6 +129,22 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
         nearestOnPath(point, panel.outline_K, cold.offsets_K).distance > 1 + 1e-12) return result;
     const region = first && second ? "C" : first ? "A" : "B";
     raw = rawLoads(point, panel);
+    Object.assign(result, {region, status: "extrapolated", extrapolated: true});
+    raw.forEach((q, i) => {
+      const margin = margins[i];
+      if ((margin < -1e-9 && q > 1e-8) || (margin > 1e-9 && q < -1e-8) ||
+          (Math.abs(margin) <= 1e-9 && Math.abs(q) > 1e-8)) {
+        result.warnings.push(`Q${i + 1}_boundary_model_conflict`);
+      }
+    });
+    if (cold.neighbor_bands) {
+      const stages = cold.neighbor_bands.map((band, i) => estimateNeighbor(point, band, margins[i], i));
+      stages.forEach(([, , warning], i) => {
+        if (warning) result.warnings.push(`Q${i + 1}_${warning}`);
+      });
+      return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], Q1_W: stages[0][0], Q2_W: stages[1][0],
+        clipped: stages.map(([, source]) => source === "zeroed"), sources: stages.map(([, source]) => source)};
+    }
     const depth = edge.distance - tolerance;
     const width = cold.transition_K;
     let boundary = [0, 0];
@@ -124,10 +154,6 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
     }
     loads = raw.map((q, i) => {
       const margin = margins[i];
-      if ((margin < -1e-9 && q > 1e-8) || (margin > 1e-9 && q < -1e-8) ||
-          (Math.abs(margin) <= 1e-9 && Math.abs(q) > 1e-8)) {
-        result.warnings.push(`Q${i + 1}_boundary_model_conflict`);
-      }
       if (margin <= 1e-9) return 0;
       const weight = smoothstep(depth / width);
       const fit = Math.max(0, q) * smoothstep(margin / width);
@@ -139,7 +165,7 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
     });
     const clipped = loads.map(q => q === 0);
     sources = clipped.map(zero => zero ? "zeroed" : "outside_estimate");
-    Object.assign(result, {region, clipped, status: "extrapolated", extrapolated: true});
+    result.clipped = clipped;
   }
   loads.forEach((q, i) => {
     const [lo, hi] = panel.load_limits_W[i];

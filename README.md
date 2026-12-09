@@ -10,9 +10,11 @@ RDK-408S、RDK-400B 和 RDE-418D4 的数据、模型、误差和求解示例均�
 
 后续计算其他机型时，可按流程记录工况、取点、选模型和验证。[新制冷机建模流程](docs/cryocooler_workflow.md)
 
-## 低温侧域外估算预览
+## 低温侧域外估算
 
-用浏览器打开[五台制冷机 50 Hz 汇总页](outputs/figures/low_temperature/combined_loadmap_50hz.html)，可输入温度或点击图谱查询。三种机型的独立页面各含 50 Hz 和 60 Hz。[RDK-408S](outputs/figures/low_temperature/RDK-408S.html) · [RDE-418D4](outputs/figures/low_temperature/RDE-418D4.html) · [RDK-400B](outputs/figures/low_temperature/RDK-400B.html) · [四个离线页面 ZIP](outputs/figures/low_temperature/loadmaps.zip?raw=true)
+五台制冷机 50 Hz 汇总页支持输入温度或点击图谱查询。第 1 台和第 3 台共用 RDE-418D4 50 Hz 图谱，按 0 W 取点拟合线判区，并用最近的非零负荷曲线估算低负荷冷量。输入 28.682 K、3.200 K 得到 A 区，一级 0 W、二级约 0.815 W。[在线汇总页](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线汇总页](outputs/figures/low_temperature/combined_loadmap_50hz.html)
+
+三种机型的独立页面各含 50 Hz 和 60 Hz。[RDK-408S](outputs/figures/low_temperature/RDK-408S.html) · [RDE-418D4](outputs/figures/low_temperature/RDE-418D4.html) · [RDK-400B](outputs/figures/low_temperature/RDK-400B.html) · [四个离线页面 ZIP](outputs/figures/low_temperature/loadmaps.zip?raw=true)
 
 双级机按原厂零负荷线及其延长线识别 A、B、C 区。RDK-400B 在允许的低温带内给出 0 W。域外结果是未经实机验证的非负可用制冷功率估算。原厂曲线、域内拟合、域外估算和归零均有来源标记。[适用范围与连续性说明](docs/limitations.md#低温侧域外估算预览) · [区域图与工况对照](docs/low_temperature_validation.md) · [更新记录](CHANGELOG.md)
 
@@ -21,6 +23,8 @@ from cryocooler import LowTemperatureLimits, predict_operating_load
 
 result = predict_operating_load("RDK-408S", 50, 25, 14.3)
 # 区域 A，Q1_W = 0，Q2_W ≈ 13.60；原始值见 Q1_raw_W 和 Q2_raw_W
+neighbor = predict_operating_load("RDE-418D4", 50, 28.682, 3.2)
+# 区域 A，Q1_W = 0，Q2_W ≈ 0.815，二级来源为 neighbor_estimate
 single = predict_operating_load("RDK-400B", 60, 18)
 restricted = predict_operating_load(
     "RDE-418D4", 50, 30, 1.5,
@@ -28,7 +32,7 @@ restricted = predict_operating_load(
 )
 ```
 
-预览与 Python 正算共用归档模型和默认限值。修改 [低温外推配置](configs/low_temperature.json) 后，启动新的 Python 进程并重建 HTML。预览文件可直接打开，也可将同一 HTML 放到静态服务器预览。上方链接仍指向正式线上版本。
+在线、离线和 Python 正算共用归档数据和默认限值。修改[低温外推配置](configs/low_temperature.json)后，启动新的 Python 进程并重建 HTML。在线汇总页发布的是同一份离线汇总 HTML。
 
 ```sh
 python new_maps/build_maps.py --low-temperature-preview
@@ -43,7 +47,7 @@ python -m pytest
 | 需要做什么 | 打开 |
 | --- | --- |
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
-| 填写五台制冷机的温度，汇总 50 Hz 冷量并切换图谱 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/combined_loadmap_50hz.html) |
+| 填写五台制冷机的温度，汇总 50 Hz 冷量并切换图谱 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/low_temperature/combined_loadmap_50hz.html) |
 | 按相同目录查阅三种机型的原厂数据、拟合及误差 | [RDK-408S](cryocoolers/RDK-408S/) · [RDK-400B](cryocoolers/RDK-400B/) · [RDE-418D4](cryocoolers/RDE-418D4/) |
 | 查询 RDK-408S 的 50 Hz 或 60 Hz 图谱 | [下载 RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
@@ -71,7 +75,7 @@ python -m pytest
 
 | 入口 | 曲线及计算口径 |
 | --- | --- |
-| [三机型在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/combined_loadmap_50hz.html) | 仅展示 50 Hz 工况。RDK-400B 用 PCHIP 插值，RDE-418D4 用两级二次回归，RDK-408S 用一级三次式和二级二次式。双级机优先读取输入点附近的原厂曲线标注，并显示各级结果来源。 |
+| [三机型在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/low_temperature/combined_loadmap_50hz.html) | 展示 50 Hz 工况。双级机域内优先读取原厂曲线，其他域内点使用原拟合。RDE-418D4 低温域外支持邻线估算，其余机型使用各自的低温规则。 |
 | [RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) | 50 Hz 和 60 Hz 均可查询。两级分别查线，距该级原厂曲线不超过 0.001 K 时读取负荷标注，其余图谱内的点按一级三次式和二级二次式计算。 |
 | [静态图 18](outputs/figures/18_cubic_stage1_loadmap.pdf) · [坐标 CSV](outputs/figures/18_cubic_stage1_loadmap.csv) | 实线为原厂边界，内部虚线由一级三次和二级二次模型生成。CSV 记录实际绘图顶点，适合复画静态图。 |
 | [静态图 17](outputs/figures/17_weighted_loadmap.pdf) | 两级均使用二次模型。一级边界线加权，二级等权。 |

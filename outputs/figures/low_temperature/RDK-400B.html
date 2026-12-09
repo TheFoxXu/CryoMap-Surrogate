@@ -153,7 +153,8 @@
           <span data-single hidden><i class="dot source-marker" aria-hidden="true"></i>原厂标记</span>
           <span data-single hidden><i class="line first dashed" aria-hidden="true"></i>PCHIP 插值</span>
           <span id="fit-legend" hidden><i class="line fitted" aria-hidden="true"></i>模型等负荷线</span>
-          <span class="cold-dual" hidden><i class="line dashed" aria-hidden="true"></i>零负荷延长线</span>
+          <span class="cold-dual" hidden><i class="line dashed" aria-hidden="true"></i><span id="zero-line-label">零负荷延长线</span></span>
+          <span id="neighbor-legend" hidden><i class="line fitted" aria-hidden="true"></i>最低非零负荷线延长</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-a" aria-hidden="true"></i>区域 A</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-b" aria-hidden="true"></i>区域 B</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-c" aria-hidden="true"></i>区域 C</span>
@@ -3847,16 +3848,30 @@ function smoothstep(value) {
   return t * t * (3 - 2 * t);
 }
 
+function boundaryAt(point, path, i) {
+  const axis = 1 - i;
+  const next = path.findIndex(p => p[axis] > point[axis]);
+  if (next === 0) return path[0][i];
+  if (next < 0) return path.at(-1)[i];
+  const a = path[next - 1], b = path[next];
+  const fraction = (point[axis] - a[axis]) / (b[axis] - a[axis]);
+  return a[i] + fraction * (b[i] - a[i]);
+}
+
 function marginsAt(point, edges) {
-  return edges.map((path, i) => {
-    const axis = 1 - i;
-    const next = path.findIndex(p => p[axis] > point[axis]);
-    if (next === 0) return point[i] - path[0][i];
-    if (next < 0) return point[i] - path.at(-1)[i];
-    const a = path[next - 1], b = path[next];
-    const fraction = (point[axis] - a[axis]) / (b[axis] - a[axis]);
-    return point[i] - (a[i] + fraction * (b[i] - a[i]));
-  });
+  return edges.map((path, i) => point[i] - boundaryAt(point, path, i));
+}
+
+function estimateNeighbor(point, band, margin, i) {
+  const t = point[1 - i];
+  const width = boundaryAt(point, band.line, i) - (point[i] - margin);
+  const supports = ([lo, hi]) => t >= lo - band.max_offset_K && t <= hi + band.max_offset_K;
+  if (!supports(band.source_ranges_K[0])) return [null, "neighbor_unavailable", "zero_line_support_exceeded"];
+  if (margin <= 1e-9) return [0, "zeroed", null];
+  if (!supports(band.source_ranges_K[1])) return [null, "neighbor_unavailable", "neighbor_line_support_exceeded"];
+  if (width <= 0) return [null, "neighbor_unavailable", "invalid_neighbor_order"];
+  if (margin > width + 1e-9) return [null, "neighbor_unavailable", "above_neighbor_band"];
+  return [band.load_W * Math.min(1, margin / width), "neighbor_estimate", null];
 }
 
 function rawLoads(point, panel) {
@@ -3930,6 +3945,22 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
         nearestOnPath(point, panel.outline_K, cold.offsets_K).distance > 1 + 1e-12) return result;
     const region = first && second ? "C" : first ? "A" : "B";
     raw = rawLoads(point, panel);
+    Object.assign(result, {region, status: "extrapolated", extrapolated: true});
+    raw.forEach((q, i) => {
+      const margin = margins[i];
+      if ((margin < -1e-9 && q > 1e-8) || (margin > 1e-9 && q < -1e-8) ||
+          (Math.abs(margin) <= 1e-9 && Math.abs(q) > 1e-8)) {
+        result.warnings.push(`Q${i + 1}_boundary_model_conflict`);
+      }
+    });
+    if (cold.neighbor_bands) {
+      const stages = cold.neighbor_bands.map((band, i) => estimateNeighbor(point, band, margins[i], i));
+      stages.forEach(([, , warning], i) => {
+        if (warning) result.warnings.push(`Q${i + 1}_${warning}`);
+      });
+      return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], Q1_W: stages[0][0], Q2_W: stages[1][0],
+        clipped: stages.map(([, source]) => source === "zeroed"), sources: stages.map(([, source]) => source)};
+    }
     const depth = edge.distance - tolerance;
     const width = cold.transition_K;
     let boundary = [0, 0];
@@ -3939,10 +3970,6 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
     }
     loads = raw.map((q, i) => {
       const margin = margins[i];
-      if ((margin < -1e-9 && q > 1e-8) || (margin > 1e-9 && q < -1e-8) ||
-          (Math.abs(margin) <= 1e-9 && Math.abs(q) > 1e-8)) {
-        result.warnings.push(`Q${i + 1}_boundary_model_conflict`);
-      }
       if (margin <= 1e-9) return 0;
       const weight = smoothstep(depth / width);
       const fit = Math.max(0, q) * smoothstep(margin / width);
@@ -3954,7 +3981,7 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
     });
     const clipped = loads.map(q => q === 0);
     sources = clipped.map(zero => zero ? "zeroed" : "outside_estimate");
-    Object.assign(result, {region, clipped, status: "extrapolated", extrapolated: true});
+    result.clipped = clipped;
   }
   loads.forEach((q, i) => {
     const [lo, hi] = panel.load_limits_W[i];
@@ -3988,7 +4015,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
       const units = new Map();
       const markerColor = "#6d39b8";
       const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
-      const report = value => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
+      const report = value => value == null ? "—" : (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
       const degreeNames = ["", "一次", "二次", "三次"];
       const regionColors = {A: "#b6cbb6", B: "#c7b8d7", C: "#dfc39e"};
       for (const [region, color] of Object.entries(regionColors)) {
@@ -4004,24 +4031,29 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
         if (result.status === "invalid_temperature") {
           return {note: single ? "请输入有效的温度值。" : "请输入两个有效的温度值。"};
         }
-        if (result.Q1_W === null) {
+        if (result.status === "outside_calibration_domain") {
           return {note: "该工况超出计算范围。", warning: true};
         }
         const loads = [result.Q1_W, result.Q2_W].slice(0, point.length);
+        const values = loads.map((q, i) => result.sources[i] === "neighbor_estimate" ? q.toFixed(3) : report(q));
         const raw = [result.Q1_raw_W, result.Q2_raw_W].slice(0, point.length);
         const labels = {manufacturer_curve: "原厂曲线", pchip: "PCHIP 插值",
-          outside_estimate: "域外估算", zeroed: "归零处理"};
+          outside_estimate: "域外估算", zeroed: "归零处理", neighbor_estimate: "邻线估算",
+          neighbor_unavailable: "超出邻线估算范围"};
         const methods = result.sources.map((source, i) => source === "in_domain_fit"
           ? "域内" + degreeNames[Math.max(...panel.polynomials[i].powers.map(([x, y]) => x + y))] + "拟合"
           : labels[source]);
         const title = result.extrapolated ? `域外估算 · 区域 ${result.region}`
           : result.status === "low_temperature_zero" ? "域外估算 · 低温归零" : "";
         const warningLabels = {boundary_model_conflict: "模型与零负荷边界符号冲突",
-          negative_legacy_edge: "原域边缘为负，跨界归零", outside_chart_load: "超出原厂标注负荷"};
+          negative_legacy_edge: "原域边缘为负，跨界归零", outside_chart_load: "超出原厂标注负荷",
+          zero_line_support_exceeded: "超出零负荷线的延长范围",
+          neighbor_line_support_exceeded: "超出最低非零负荷线的延长范围",
+          above_neighbor_band: "高于邻线估算上限", invalid_neighbor_order: "邻线顺序无效"};
         const warnings = result.warnings.map(code => code.slice(0, 2) + " " + warningLabels[code.slice(3)]);
         const coordinates = single ? `T = ${report(point[0])} K`
           : `T₁ = ${report(point[0])} K，T₂ = ${report(point[1])} K`;
-        return {loads, raw, methods, title, warning: Boolean(warnings.length),
+        return {loads, values, raw, methods, title, warning: Boolean(warnings.length),
           note: [title, title ? "未经实机验证" : "", ...warnings].filter(Boolean).join(" · ") ||
             `图上已标记 ${coordinates}。`};
       }
@@ -4030,7 +4062,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
         const point = unit.inputs.map(input => input.valueAsNumber);
         const result = evaluate(point, unit.machine.panel, unit.name, data.frequency_Hz);
         unit.outputs.forEach((output, i) => {
-          output.value = result.loads ? report(result.loads[i]) : "—";
+          output.value = result.values?.[i] ?? "—";
           output.title = readingSource(result, i);
         });
         const started = unit.inputs.some(input => input.value || input.validity.badInput);
@@ -4142,16 +4174,25 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
                 hoveron: "fills", hovertemplate: "区域 " + region + "<extra></extra>"}));
             }
           }
-          cold.extensions.forEach((paths, i) => {
+          const zeroLines = cold.neighbor_bands ? cold.cold.map(path => [path]) : cold.extensions;
+          zeroLines.forEach((paths, i) => {
             for (const path of paths) {
-              traces.push(xyTrace(path, {name: `Q${i + 1} = 0 W 延长线`,
+              traces.push(xyTrace(path, {name: `Q${i + 1} = 0 W ${cold.neighbor_bands ? "岭回归线" : "延长线"}`,
                 line: {color: data.stage_colors[i], width: 1.8, dash: "dash"},
                 hovertemplate: "%{fullData.name}<extra></extra>"}));
             }
           });
+          cold.neighbor_bands?.forEach((band, i) => {
+            for (const path of band.extensions) {
+              traces.push(xyTrace(path, {name: `Q${i + 1} = ${band.load_W} W 邻线延长`,
+                line: {color: data.stage_colors[i], width: 2, dash: "dot"},
+                hovertemplate: "%{fullData.name}<extra></extra>"}));
+            }
+          });
         }
-        traces.push(xyTrace(panel.outline_K, {fill: "toself", fillcolor: "#edf4fa",
-          line: {width: 0}, hoverinfo: "skip", name: "图谱适用域"}));
+        const outline = xyTrace(panel.outline_K, {fill: "toself", fillcolor: "#edf4fa",
+          line: {width: 0}, hoverinfo: "skip", name: "图谱适用域"});
+        traces.unshift(outline);
         const annotations = [];
         for (const curve of panel.source_curves) {
           const color = data.stage_colors[curve.stage - 1];
@@ -4227,14 +4268,18 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
         document.querySelectorAll("[data-dual]").forEach(item => { item.hidden = single; });
         document.querySelectorAll("[data-single]").forEach(item => { item.hidden = !single; });
         const cold = Boolean(panel.low_temperature);
+        const neighbors = panel.low_temperature?.neighbor_bands;
         document.querySelectorAll(".cold-dual").forEach(item => { item.hidden = single || !cold; });
         element("cold-single").hidden = !single || !cold;
+        element("neighbor-legend").hidden = !neighbors;
+        element("zero-line-label").textContent = neighbors ? "0 W 取点拟合线" : "零负荷延长线";
         map.toggleAttribute("data-queryable", cold);
         element("query-hint").textContent = cold ? "输入温度或点击图谱。" : "输入温度即可定位工况。";
         element("range-rule").textContent = single
           ? "在原厂图谱标记范围内，按相邻标记进行 PCHIP 插值。"
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
-            panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。";
+            panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。" +
+            (neighbors ? "低温侧按岭回归 0 W 线判区，并在一级 0–20 W、二级 0–1.8 W 邻线间估算。" : "");
         showParameters(panel, single);
       }
 
@@ -4261,7 +4306,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
         const point = temperatures.slice(0, machine.stages).map(input => input.valueAsNumber);
         const evaluation = evaluate(point, panel, name, hz);
         outputs.forEach((output, i) => {
-          output.value = evaluation.loads?.[i] === undefined ? "—" : report(evaluation.loads[i]);
+          output.value = evaluation.values?.[i] ?? "—";
           sources[i].textContent = readingSource(evaluation, i);
         });
         status.dataset.state = evaluation.warning ? "warning" : "ready";
@@ -4275,7 +4320,8 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
         if (evaluation.loads) {
           chart.traces.push(xyTrace([[xRange[0], y], [x, y], [x, yRange[0]]],
             {name: "坐标投影", hoverinfo: "skip", line: {color: "#8f70b9", width: 1.2, dash: "dot"}}));
-          const readings = evaluation.loads.map((q, i) => report(q) + " W（" + readingSource(evaluation, i) + "）");
+          const readings = evaluation.loads.map((q, i) =>
+            (q == null ? "—" : evaluation.values[i] + " W") + "（" + readingSource(evaluation, i) + "）");
           chart.traces.push(xyTrace([[x, y]], {name: "输入工况", mode: "markers",
             marker: {size: 13, color: markerColor, line: {color: "#fff", width: 2.5}},
             hovertemplate: "输入工况<br>" + (single ? "T %{x:.2f} K" : "T₁ %{x:.2f} K · T₂ %{y:.2f} K") +

@@ -7,9 +7,11 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import PPoly
 from shapely.geometry import LineString, Point, Polygon
+import yaml
 
 from .low_temperature import LowTemperatureDomain, LowTemperatureLimits, continue_load
 from .models import Domain, Polynomial
+from .neighbor_band import add_neighbor_bands
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTOUR_TOLERANCES_K = {"RDE-418D4": 0.10, "RDK-408S": 0.001}
@@ -39,6 +41,7 @@ class OperatingMap:
             raise ValueError("Choose a supported cryocooler and 50 or 60 Hz.")
         self.machine, self.frequency = machine, int(frequency)
         self.limits = limits or default_low_temperature_limits()
+        self.neighbor_bands = []
         folder = ROOT / "cryocoolers" / machine
         path = folder / "outputs/models" / f"capacity_map_{self.frequency}hz.json"
         record = json.loads(path.read_text(encoding="utf-8"))
@@ -59,6 +62,11 @@ class OperatingMap:
         self.load_limits = [(min(load for load, _ in stage), max(load for load, _ in stage))
                             for stage in self.curves]
         self.cold_side = LowTemperatureDomain(self.domain, curves, self.load_limits, self.limits)
+        if (self.machine, self.frequency) == ("RDE-418D4", 50):
+            calibration = yaml.safe_load((folder / "configs/calibration.yaml").read_text(encoding="utf-8"))
+            panel = calibration["source_calibration"]["panels"][self.frequency]
+            spans = np.ptp([panel["T1_limits"], panel["T2_limits"]], axis=1)
+            self.neighbor_bands = add_neighbor_bands(self.cold_side, curves, spans, self.domain.tolerance_K)
 
     def _raw_load(self, xy):
         return [float(model.predict(xy)[0]) for model in self.models]
@@ -112,6 +120,22 @@ class OperatingMap:
             if region is None:
                 return result
             raw = self._raw_load(xy)
+            result.update(status="extrapolated", region=region, extrapolated=True)
+            result["warnings"].extend(f"Q{i}_boundary_model_conflict" for i, (margin, q) in
+                                      enumerate(zip(margins, raw, strict=True), 1)
+                                      if (margin < -1e-9 and q > 1e-8) or
+                                      (margin > 1e-9 and q < -1e-8) or
+                                      (abs(margin) <= 1e-9 and abs(q) > 1e-8))
+            if self.neighbor_bands:
+                stages = [band.estimate(xy, margin)
+                          for band, margin in zip(self.neighbor_bands, margins, strict=True)]
+                for i, (_, _, warning) in enumerate(stages, 1):
+                    if warning:
+                        result["warnings"].append(f"Q{i}_{warning}")
+                return result | {"Q1_raw_W": raw[0], "Q2_raw_W": raw[1],
+                                 "Q1_W": stages[0][0], "Q2_W": stages[1][0],
+                                 "clipped": [stage[1] == "zeroed" for stage in stages],
+                                 "sources": [stage[1] for stage in stages]}
             depth = distance - tolerance
             width = self.limits.transition_K
             boundary_loads = [0.0, 0.0]
@@ -124,12 +148,7 @@ class OperatingMap:
                      for q, anchor, margin in zip(raw, boundary_loads, margins, strict=True)]
             clipped = [load == 0 for load in loads]
             sources = ["zeroed" if zero else "outside_estimate" for zero in clipped]
-            result.update(status="extrapolated", region=region, extrapolated=True, clipped=clipped)
-            result["warnings"].extend(f"Q{i}_boundary_model_conflict" for i, (margin, q) in
-                                      enumerate(zip(margins, raw, strict=True), 1)
-                                      if (margin < -1e-9 and q > 1e-8) or
-                                      (margin > 1e-9 and q < -1e-8) or
-                                      (abs(margin) <= 1e-9 and abs(q) > 1e-8))
+            result["clipped"] = clipped
             result["warnings"].extend(f"Q{i}_negative_legacy_edge" for i, (margin, anchor) in
                                       enumerate(zip(margins, boundary_loads, strict=True), 1)
                                       if margin > 1e-9 and anchor < -1e-8)

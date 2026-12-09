@@ -1,5 +1,7 @@
 # 低温侧域外估算与原版对照
 
+本页记录首个低温预览的回归截断对照。RDE-418D4 50 Hz 现行版本使用[邻线估算](limitations.md#rde-418d4-50-hz-邻线估算)。
+
 ![四个双级图谱的 A、B、C 区域](../outputs/figures/low_temperature/regions.png)
 
 绿色 A 区归零一级，淡紫 B 区归零二级，浅褐 C 区归零两级。细虚线来自各图谱零负荷线的端部割线。着色按默认有限距离和高负荷端约束绘制，属于工程估算区。[矢量 PDF](../outputs/figures/low_temperature/regions.pdf) · [SVG](../outputs/figures/low_temperature/regions.svg) · [范围和过渡规则](limitations.md#低温侧域外估算预览)

@@ -16,10 +16,11 @@ FIGURES = ROOT / "outputs/figures"
 PREVIEW = FIGURES / "low_temperature"
 DUAL = ("RDK-408S", "RDE-418D4")
 FREQUENCIES = (50, 60)
+NEIGHBOR_PANEL = ("RDE-418D4", 50)
 CASES = {
     ("RDK-408S", 50): [(25, 14.3), (49, 6.5), (22, 7)],
     ("RDK-408S", 60): [(24, 15.8), (44, 6.4), (20.5, 6.5)],
-    ("RDE-418D4", 50): [(34, 16.7), (55, 1.6), (30, 1.5)],
+    NEIGHBOR_PANEL: [(28.682, 3.2), (35, 1.6), (28.682, 2.0)],
     ("RDE-418D4", 60): [(34, 14.6), (48, 1.6), (29.5, 1.6)],
 }
 
@@ -33,20 +34,24 @@ def payload(path, tag="map-data"):
 def test_regions_and_rejection(machine, hz):
     m = OperatingMap(machine, hz)
     for region, xy, expected in zip("ABC", CASES[machine, hz],
-                                     [[True, False], [False, True], [True, True]], strict=True):
+                                    [[True, False], [False, True], [True, True]], strict=True):
         result = m.predict_load(*xy)
         assert result["status"] == "extrapolated"
         assert result["region"] == region
         assert result["extrapolated"] and result["clipped"] == expected
-        for i, clipped in enumerate(expected, 1):
-            q = result[f"Q{i}_W"]
-            assert q == 0 if clipped else q == pytest.approx(max(0, result[f"Q{i}_raw_W"]))
+        if (machine, hz) == NEIGHBOR_PANEL:
+            powers = [(0, 0.814984369), (11.511244486, 0), (0, 0)]["ABC".index(region)]
+            assert [result["Q1_W"], result["Q2_W"]] == pytest.approx(powers, abs=1e-8)
+        else:
+            for i, clipped in enumerate(expected, 1):
+                q = result[f"Q{i}_W"]
+                assert q == 0 if clipped else q == pytest.approx(max(0, result[f"Q{i}_raw_W"]))
     if machine == "RDE-418D4":
         assert result["Q1_raw_W"] > 0
         assert result["warnings"] == ["Q1_boundary_model_conflict"]
     (xlo, ylo), (xhi, yhi) = np.asarray(m.domain.boundary.bounds).reshape(2, 2)
-    warm_corner = m.cold_side.cold[0][-2]
-    high_load_corner = m.cold_side.cold[1][-2]
+    warm_corner = max((p for q, line in m.curves[0] if q == 0 for p in line.coords), key=lambda p: p[1])
+    high_load_corner = max((p for q, line in m.curves[1] if q == 0 for p in line.coords), key=lambda p: p[0])
     for xy in [(xlo - 8, ylo), (xlo + 10, yhi + 0.5), (xhi + 1, yhi),
                (warm_corner[0] - 0.2, warm_corner[1] + 0.6),
                (high_load_corner[0] + 1.5, high_load_corner[1] - 0.1)]:
@@ -56,7 +61,7 @@ def test_regions_and_rejection(machine, hz):
         assert not rejected["extrapolated"]
 
 
-@pytest.mark.parametrize("machine,hz", CASES)
+@pytest.mark.parametrize("machine,hz", [case for case in CASES if case != NEIGHBOR_PANEL])
 def test_zero_lines_and_continuity(machine, hz):
     m = OperatingMap(machine, hz)
     zero_edges = m.cold_side.cold
@@ -97,6 +102,31 @@ def test_zero_lines_and_continuity(machine, hz):
     near_corner = m.predict_load(*(intersection - [0.002, 0.002]))
     assert near_corner["region"] == "C"
     assert [near_corner["Q1_W"], near_corner["Q2_W"]] == [0, 0]
+
+
+def test_neighbor_band_limits_and_continuity():
+    m = OperatingMap(*NEIGHBOR_PANEL)
+    point = [28.682, 3.2]
+    neighbor = m.neighbor_bands[1]
+    lower = point[1] - m.cold_side.margins(point, m.cold_side.cold)[1]
+    upper = np.interp(point[0], neighbor.line[:, 0], neighbor.line[:, 1])
+    assert [lower, upper] == pytest.approx([2.19680588, 4.41249183], abs=1e-8)
+    outputs = [m.predict_load(point[0], t)["Q2_W"] for t in np.linspace(lower, upper, 21)]
+    assert outputs == pytest.approx(np.linspace(0, 1.8, 21), abs=1e-8)
+    for t in (lower - 1e-5, lower + 1e-5):
+        assert m.predict_load(point[0], t)["Q2_W"] == pytest.approx(0, abs=1e-5)
+    query = m.predict_load(*point)
+    assert query["Q2_raw_W"] == pytest.approx(-0.27995480)
+    assert query["sources"] == ["zeroed", "neighbor_estimate"]
+    assert query["warnings"] == ["Q2_boundary_model_conflict"]
+
+    above = m.predict_load(point[0], upper + 0.01)
+    assert above["Q1_W"] == 0 and above["Q2_W"] is None
+    assert "Q2_above_neighbor_band" in above["warnings"]
+    unsupported = m.predict_load(27, 3.1)
+    assert unsupported["Q2_W"] is None
+    assert "Q2_neighbor_line_support_exceeded" in unsupported["warnings"]
+    assert m.predict_load(32.57490360518766, 2.212742720094127)["sources"] == ["manufacturer_curve"] * 2
 
 
 @pytest.mark.parametrize("hz", FREQUENCIES)
@@ -187,6 +217,8 @@ def test_python_javascript_and_published_loads(machine, check_javascript):
             xx, yy = np.meshgrid(*[np.linspace(a, b, 17) for a, b in zip(lo - [7, 2], hi + [2, 2])])
             points = np.column_stack((xx.ravel(), yy.ravel())).tolist()
             points.extend(CASES[machine, hz])
+            if (machine, hz) == NEIGHBOR_PANEL:
+                points.extend([(28.682, 4.5), (27, 3.1)])
             points.extend(panel["outline_K"][::7])
             points.extend(p for curve in panel["source_curves"] for p in curve["xy"][::17])
             for i, line in enumerate(m.cold_side.cold):
@@ -235,7 +267,7 @@ console.log(JSON.stringify(jobs.map(({point, hz}) => run(point, hz))));
 
 def test_fleet_and_download(check_javascript):
     path = PREVIEW / "combined_loadmap_50hz.html"
-    cases = [("RDE-418D4", [30, 1.5]), ("RDK-400B", [18]), ("RDE-418D4", [65, 12]),
+    cases = [("RDE-418D4", [28.682, 3.2]), ("RDK-400B", [18]), ("RDE-418D4", [65, 12]),
              ("RDK-408S", [25, 14.3]), ("RDK-408S", [49, 6.5])]
     jobs = [{"unit": i, "machine": m, "hz": 50, "point": xy}
             for i, (m, xy) in enumerate(cases, 1)]
@@ -244,6 +276,7 @@ def test_fleet_and_download(check_javascript):
         assert_equivalent(actual, predict_operating_load(m, 50, *xy))
     assert [r["status"] for r in results] == ["extrapolated", "low_temperature_zero",
                                               "ok", "extrapolated", "extrapolated"]
+    assert results[0]["Q2_W"] == pytest.approx(0.814984369)
     with ZipFile(PREVIEW / "loadmaps.zip") as archive:
         names = [path.name, *[f"{machine}.html" for machine in (*DUAL, "RDK-400B")]]
         assert sorted(archive.namelist()) == sorted(names)
