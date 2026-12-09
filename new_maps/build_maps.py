@@ -7,6 +7,7 @@ from importlib.metadata import version
 from itertools import groupby
 import platform
 import re
+from shutil import copyfile
 import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -382,6 +383,7 @@ def build_low_temperature_preview(figures, template, plotly):
                      rig | {"name": machine, "panels": original["panels"], "stage_colors": stage_colors})
     write_viewer(destination / names[0], template, plotly,
                  {"machines": fleet, "fleet": FLEET_MODELS, "frequency_Hz": 50, "stage_colors": stage_colors})
+    copyfile(destination / names[0], figures / names[0])
     with ZipFile(destination / "loadmaps.zip", "w") as archive:
         for name in names:
             archive.writestr(ZipInfo(name), (destination / name).read_bytes(), compress_type=ZIP_DEFLATED)
@@ -449,9 +451,6 @@ def main():
     if args.low_temperature_preview:
         build_low_temperature_preview(figures, template, plotly)
         return
-    machines = {"RDK-408S": {
-        "stages": 2, "compressor": "F-50", "helium_lines_m": 6, "panel": existing_408s_panel(figures),
-    }}
     for machine in MACHINES:
         config, pdf = read_source(machine)
         folder = ROOT / machine
@@ -461,7 +460,6 @@ def main():
         panels = (run_single if config["stages"] == 1 else run_dual)(config, pdf, folder)
         static_map(config, panels, folder / "outputs/figures/loadmap.png")
         rig = {key: config[key] for key in ("stages", "compressor", "helium_lines_m")}
-        machines[machine] = rig | {"panel": panels[50]}
         write_viewer(folder / "loadmap.html", template, plotly,
                      rig | {"name": machine, "panels": panels, "stage_colors": stage_colors})
         examples = {}
@@ -502,9 +500,7 @@ def main():
             "source_path": f"data/raw/{config['source']}",
             "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py",
         })
-    write_viewer(figures / "combined_loadmap_50hz.html", template, plotly,
-                 {"machines": machines, "fleet": FLEET_MODELS, "frequency_Hz": 50,
-                  "stage_colors": stage_colors})
+    build_low_temperature_preview(figures, template, plotly)
 
 
 if __name__ == "__main__":

@@ -277,8 +277,33 @@ def test_fleet_and_download(check_javascript):
     assert [r["status"] for r in results] == ["extrapolated", "low_temperature_zero",
                                               "ok", "extrapolated", "extrapolated"]
     assert results[0]["Q2_W"] == pytest.approx(0.814984369)
+    assert (FIGURES / path.name).read_bytes() == path.read_bytes()
     with ZipFile(PREVIEW / "loadmaps.zip") as archive:
         names = [path.name, *[f"{machine}.html" for machine in (*DUAL, "RDK-400B")]]
         assert sorted(archive.namelist()) == sorted(names)
         for name in names:
             assert archive.read(name) == (PREVIEW / name).read_bytes()
+
+
+def test_fleet_level_totals():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is needed to check the fleet total calculation.")
+    program = """
+const fs = require("node:fs");
+const {calculateFleetLevelTotals} = require("./new_maps/operating_load.js");
+const inputs = JSON.parse(fs.readFileSync(0, "utf8"));
+console.log(JSON.stringify(inputs.map(calculateFleetLevelTotals)));
+"""
+    complete = {1: [10.125, 100.331], 2: [20], 3: [30, 300.11], 4: [40, 400.1], 5: [50, 500.22]}
+    partial = complete | {3: [30, None]}
+    no_unit = {key: loads for key, loads in complete.items() if key != 5}
+    zeroes = {key: [0, 0] for key in complete}
+    payloads = [complete, partial, no_unit, zeroes]
+    answers = json.loads(subprocess.run([node, "-e", program], input=json.dumps(payloads), text=True,
+                                        check=True, capture_output=True, cwd=ROOT).stdout)
+    assert [row["total_W"] for row in answers[0]] == pytest.approx([150.125, 900.32, 400.441])
+    assert answers[1][2] == {"total_W": None, "missing": ["3"]}
+    assert [row["total_W"] for row in answers[1][:2]] == pytest.approx([150.125, 900.32])
+    assert [row["missing"] for row in answers[2]] == [["5"], ["5"], []]
+    assert [row["total_W"] for row in answers[3]] == [0, 0, 0]

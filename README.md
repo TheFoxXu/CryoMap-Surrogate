@@ -14,6 +14,8 @@ RDK-408S、RDK-400B 和 RDE-418D4 的数据、模型、误差和求解示例均�
 
 五台制冷机 50 Hz 汇总页支持输入温度或点击图谱查询。第 1 台和第 3 台共用 RDE-418D4 50 Hz 图谱，按 0 W 取点拟合线判区，并用最近的非零负荷曲线估算低负荷冷量。输入 28.682 K、3.200 K 得到 A 区，一级 0 W、二级约 0.815 W。[在线汇总页](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线汇总页](outputs/figures/low_temperature/combined_loadmap_50hz.html)
 
+汇总下方的温区名称只表示分组。30 K 加总五台机组的一级冷量，10 K 加总第 4、5 台的二级冷量，3.2 K 加总第 1、3 台的二级冷量。所需冷头的结果齐全后才显示该组合计。
+
 三种机型的独立页面各含 50 Hz 和 60 Hz。[RDK-408S](outputs/figures/low_temperature/RDK-408S.html) · [RDE-418D4](outputs/figures/low_temperature/RDE-418D4.html) · [RDK-400B](outputs/figures/low_temperature/RDK-400B.html) · [四个离线页面 ZIP](outputs/figures/low_temperature/loadmaps.zip?raw=true)
 
 双级机按原厂零负荷线及其延长线识别 A、B、C 区。RDK-400B 在允许的低温带内给出 0 W。域外结果是未经实机验证的非负可用制冷功率估算。原厂曲线、域内拟合、域外估算和归零均有来源标记。[适用范围与连续性说明](docs/limitations.md#低温侧域外估算预览) · [区域图与工况对照](docs/low_temperature_validation.md) · [更新记录](CHANGELOG.md)

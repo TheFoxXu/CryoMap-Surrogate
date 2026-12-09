@@ -1,6 +1,20 @@
 /* Loadmap forward calculations. Keep field names and thresholds aligned with cryocooler.operating. */
 "use strict";
 
+const FLEET_LEVELS = [
+  {level: "30 K", stage: 0, units: ["1", "2", "3", "4", "5"]},
+  {level: "10 K", stage: 1, units: ["4", "5"]},
+  {level: "3.2 K", stage: 1, units: ["1", "3"]},
+];
+
+function calculateFleetLevelTotals(loadsByUnit) {
+  return FLEET_LEVELS.map(group => {
+    const loads = group.units.map(unit => loadsByUnit[unit]?.[group.stage]);
+    const missing = group.units.filter((_, index) => !Number.isFinite(loads[index]));
+    return {missing, total_W: missing.length ? null : loads.reduce((total, load) => total + load, 0)};
+  });
+}
+
 function nearestOnPath(point, path, scales = [1, 1]) {
   let best = {distance: Infinity, point: null};
   for (let i = 1; i < path.length; i++) {
@@ -174,4 +188,4 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
   return {...result, Q1_W: loads[0], Q2_W: loads[1], Q1_raw_W: raw[0], Q2_raw_W: raw[1], sources};
 }
 
-if (typeof module !== "undefined") module.exports = {calculateOperatingLoad};
+if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, calculateFleetLevelTotals};

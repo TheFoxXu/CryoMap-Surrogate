@@ -34,8 +34,10 @@
     .fleet :is(input, button):focus-visible { outline: 2px solid var(--stage1); outline-offset: 2px; }
     .fleet output { font-weight: 700; color: var(--stage1); }
     #fleet-q2 output { color: var(--stage2); }
-    #fleet-status td { color: var(--muted); font-size: .82rem; }
-    #fleet-status td[data-state="warning"] { color: #963712; }
+    #fleet-status td, .level-status { color: var(--muted); font-size: .82rem; }
+    #fleet-status td[data-state="warning"], .level-status[data-state="warning"] { color: #963712; }
+    .fleet.level-totals table { min-width: 470px; }
+    .level-totals td, .level-totals th { overflow-wrap: anywhere; }
     @media (max-width: 700px) { .fleet tr > :first-child { width: 6.6rem; } }
   </style>
 </head>
@@ -119,6 +121,15 @@
         </table>
       </div>
     </section>
+    <section id="fleet-level-totals" class="fleet level-totals card" aria-labelledby="level-totals-title" hidden>
+      <div class="fleet-head"><h2 id="level-totals-title">各温区冷量合计</h2></div>
+      <div class="fleet-scroll" role="region" aria-label="各温区冷量合计表，可横向滚动" tabindex="0">
+        <table aria-labelledby="level-totals-title">
+          <thead><tr><th scope="col">温区</th><th scope="col">计入冷头</th><th scope="col">合计冷量 (W)</th><th scope="col">状态</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
   </div>
   <script id="map-data" type="application/json">__MAP_DATA__</script>
   <script>/*__PLOTLY_SOURCE__*/</script>
@@ -144,6 +155,7 @@
       const table = element("coefficients");
       const comparing = Boolean(data.machines);
       const units = new Map();
+      const levelRows = [];
       const markerColor = "#6d39b8";
       const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
       const report = value => value == null ? "—" : (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
@@ -184,7 +196,7 @@
         const warnings = result.warnings.map(code => code.slice(0, 2) + " " + warningLabels[code.slice(3)]);
         const coordinates = single ? `T = ${report(point[0])} K`
           : `T₁ = ${report(point[0])} K，T₂ = ${report(point[1])} K`;
-        return {loads, values, raw, methods, title, warning: Boolean(warnings.length),
+        return {loads, values, raw, methods, title, warningCodes: result.warnings, warning: Boolean(warnings.length),
           note: [title, title ? "未经实机验证" : "", ...warnings].filter(Boolean).join(" · ") ||
             `图上已标记 ${coordinates}。`};
       }
@@ -200,6 +212,32 @@
         unit.status.textContent = result.warning || result.title ? result.note : result.loads ? "已计算"
           : started ? result.note : "待输入";
         unit.status.dataset.state = result.warning ? "warning" : "";
+        unit.result = result;
+        refreshLevelTotals();
+      }
+
+      function refreshLevelTotals() {
+        const loads = Object.fromEntries([...units].map(([key, unit]) => [key, unit.result?.loads]));
+        calculateFleetLevelTotals(loads).forEach(({total_W, missing}, index) => {
+          const group = FLEET_LEVELS[index];
+          const {output, status: state} = levelRows[index];
+          output.value = total_W == null ? "—" : total_W.toFixed(3);
+          const waiting = missing.filter(key => units.get(key).inputs.some(input =>
+            input.value === "" && !input.validity.badInput));
+          const unavailable = missing.filter(key => !waiting.includes(key));
+          const label = keys => keys.map(key => "#" + key).join("、");
+          const flags = group.units.map(key => units.get(key).result);
+          const estimated = !missing.length && flags.some(result => result?.title);
+          const warned = !missing.length && flags.some(result =>
+            result?.warningCodes?.some(code => code.startsWith(`Q${group.stage + 1}_`)));
+          state.textContent = [
+            waiting.length ? "待输入 " + label(waiting) : "",
+            unavailable.length ? "无法估算 " + label(unavailable) : "",
+            estimated ? "含域外估算" : "",
+            warned ? "有计算警告" : "",
+          ].filter(Boolean).join(" · ") || "已计算";
+          state.dataset.state = unavailable.length || warned ? "warning" : "";
+        });
       }
 
       function readingSource(result, i) {
@@ -271,6 +309,25 @@
         }
         const previousDefault = data.fleet.indexOf("RDK-408S");
         if (previousDefault !== -1) selector.value = String(previousDefault + 1);
+        const levelTable = element("fleet-level-totals");
+        const body = levelTable.querySelector("tbody");
+        for (const group of FLEET_LEVELS) {
+          const row = body.insertRow();
+          const heading = document.createElement("th");
+          heading.scope = "row";
+          heading.textContent = group.level;
+          row.append(heading);
+          row.insertCell().textContent = group.units.map(key => "#" + key).join("、") +
+            (group.stage === 0 ? " 一级" : " 二级");
+          const output = document.createElement("output");
+          output.setAttribute("aria-label", group.level + " 合计冷量 (W)");
+          row.insertCell().append(output);
+          const state = row.insertCell();
+          state.className = "level-status";
+          levelRows.push({output, status: state});
+        }
+        refreshLevelTotals();
+        levelTable.hidden = false;
         element("fleet-summary").hidden = false;
         element("fleet-jump").hidden = false;
       }
