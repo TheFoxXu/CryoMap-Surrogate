@@ -228,8 +228,11 @@ def write_readme(folder, machine, study, stages):
     point_sections = []
     for hz in FREQUENCIES:
         path = f"data/processed/pdf_points_{hz}hz.csv"
-        points = pd.read_csv(folder / path, dtype=str).rename(columns=point_labels)
-        table = points.to_markdown(index=False, disable_numparse=True, stralign="right")
+        points = pd.read_csv(folder / path, dtype=str)
+        for column in XY[:stages]:
+            points[column] = points[column].map(lambda value: f"{float(value):.3f}")
+        table = points.rename(columns=point_labels).to_markdown(
+            index=False, disable_numparse=True, stralign="right")
         point_sections.append(f"### {hz} Hz\n\n{table}\n\n[下载 CSV]({path})")
     point_tables = "\n\n".join(point_sections)
     folder.joinpath("README.md").write_text(
