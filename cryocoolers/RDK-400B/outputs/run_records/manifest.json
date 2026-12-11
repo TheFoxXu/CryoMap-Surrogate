@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "marker",
-  "module_builder_sha256": "590bb3059119782df5162fec0d6fed2480a29519c94191060d177f74db90279f",
+  "module_builder_sha256": "2505913dbf3194e087810b991d87fe08589279b8654a496dd59ce15334900b02",
   "archived_run_manifest": {
     "model": "RDK-400B",
     "manufacturer_model": "SRDK-400B",
@@ -92,7 +92,7 @@
     "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
   },
   "file_sha256": {
-    "README.md": "de8caadc6f111f1dd8cf058f05808b2b4d11040dc048e3c7c6b319d318aa6629",
+    "README.md": "f0414cf045e9fa9f9781eabab8e748406b3b1671f3d433a0ad13e030110e62bb",
     "configs/calibration.yaml": "3915fe34a850f0f4147413c8af6543acb5982e46724e084cce617ddefec6f13d",
     "data/interim/source_curves.csv": "1b99e08d83699d9d27ab88c37d4b64104a69084b19db29137a28791e2d4df89a",
     "data/processed/fit_samples.csv": "f6c5858055cee7d80f99af0b87c423c8950cc8f84253103856bc470fc3904ef0",

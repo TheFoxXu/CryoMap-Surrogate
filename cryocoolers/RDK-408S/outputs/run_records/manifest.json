@@ -17,7 +17,7 @@
     "helium_lines_m": 6
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "590bb3059119782df5162fec0d6fed2480a29519c94191060d177f74db90279f",
+  "module_builder_sha256": "2505913dbf3194e087810b991d87fe08589279b8654a496dd59ce15334900b02",
   "archived_run_manifest": {
     "source_sha256": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
     "config": {
@@ -52,7 +52,7 @@
     }
   },
   "file_sha256": {
-    "README.md": "d724e8f3dbb443d94bdae0c821a83ac734298a3fc99a051659cacdcfa0eaf6f4",
+    "README.md": "63635ffad894ad7ee12afb746707faaeb2893b523cdc644efdf30b9099c5a288",
     "configs/calibration.yaml": "1f6aa9f2852f315831d68f44977837945cbae9eea4b46e1b127c93e1a931901e",
     "data/interim/source_curves.csv": "92e4b2b42c4333b0bc255fcd0e14e382e482d3928f1651d1e308f6df6cd5a17d",
     "data/processed/fit_samples.csv": "3572560c1fd792a7e358cf86c4cef815c4cb30a5ae2ae17170b705b42efbf5f0",
