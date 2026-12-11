@@ -8,6 +8,7 @@
 | --- | --- |
 | 原始数据 | [原厂 PDF](data/raw/capacity_map.pdf) · [来源与标定](configs/calibration.yaml) |
 | PDF 取点结果 | [50 Hz](#50-hz) · [60 Hz](#60-hz) |
+| 沿线拟合取点 | [50 Hz](../../docs/fit_samples/RDE-418D4.md#50-hz) · [60 Hz](../../docs/fit_samples/RDE-418D4.md#60-hz) |
 | 数字化 | [原厂曲线坐标](data/interim/source_curves.csv) · [拟合样本](data/processed/fit_samples.csv) · [交点](data/processed/intersections.csv) |
 | 拟合 | [50 Hz 模型](outputs/models/capacity_map_50hz.json) · [60 Hz 模型](outputs/models/capacity_map_60hz.json) · [拟合图](outputs/figures/loadmap.png) |
 | 误差 | [重建](outputs/metrics/reconstruction.csv) · [留出汇总](outputs/metrics/holdout_summary.csv) · [逐点预测](outputs/metrics/heldout_predictions.csv.gz) · [误差图](outputs/figures/holdout_errors.png) |

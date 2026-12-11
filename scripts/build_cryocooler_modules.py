@@ -25,6 +25,7 @@ MODELS = (ORIGINAL, SINGLE, "RDE-418D4")
 SELECTED_METHODS = {ORIGINAL: ("poly3", "poly2"), SINGLE: ("pchip",), "RDE-418D4": ("poly2", "poly2")}
 
 XY = ["T1_K", "T2_K"]
+TEMPERATURE_LABELS = {"T1_K": "一级温度 (K)", "T2_K": "二级温度 (K)"}
 METHOD = ["frequency_Hz", "stage", "model", "strategy", "selected_for_module"]
 SCORES = ["n_test", "n_scored", "coverage", "R2", "MAE_W", "RMSE_W", "max_abs_W", "bias_W"]
 METRIC_COLUMNS = {
@@ -219,26 +220,55 @@ def write_pdf_points(data, single):
             data / "processed" / f"pdf_points_{hz}hz.csv", index=False)
 
 
+def format_point_table(points, labels, load_columns):
+    for column in points.columns.intersection(XY):
+        points[column] = points[column].map(lambda value: f"{float(value):.3f}")
+    for column in load_columns:
+        points[column] = points[column].str.replace(r"\.0+$", "", regex=True)
+    return points.rename(columns=labels).to_markdown(
+        index=False, disable_numparse=True, stralign="right")
+
+
+def write_fit_point_tables(folder, machine):
+    document = Path("docs/fit_samples") / f"{machine}.md"
+    source = Path("cryocoolers") / machine / "data" / FIT_SAMPLES
+    samples = pd.read_csv(folder / "data" / FIT_SAMPLES, dtype=str)
+    labels = {"stage": "负荷级别", "load_W": "该级负荷 (W)", **TEMPERATURE_LABELS}
+    sections = [
+        f"# {machine} 沿线拟合取点\n\n"
+        "每行的负荷是该级原厂等负荷线的标注值。温度显示三位小数，"
+        f"完整精度见[拟合样本 CSV](../../{source.as_posix()})。"
+    ]
+    for hz in FREQUENCIES:
+        points = samples.loc[samples.frequency_Hz == str(hz), list(labels)].copy()
+        points["stage"] = points["stage"].map({"1": "一级", "2": "二级"})
+        table = format_point_table(points, labels, ["load_W"])
+        sections.append(f"## {hz} Hz\n\n{table}")
+    destination = ROOT / document
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text("\n\n".join(sections) + "\n", encoding="utf-8")
+    return f"../../{document.as_posix()}"
+
+
 def write_readme(folder, machine, study, stages):
     labels = {"pchip": "PCHIP", "poly2": "二次回归", "poly3": "三次回归"}
     methods = "，".join(f"{stage}级{labels[method]}"
                       for stage, method in zip("一二", SELECTED_METHODS[machine]))
-    point_labels = {"T1_K": "一级温度 (K)", "T2_K": "二级温度 (K)",
-                    "Q1_W": "一级负荷 (W)", "Q2_W": "二级负荷 (W)"}
+    point_labels = {"Q1_W": "一级负荷 (W)", "Q2_W": "二级负荷 (W)", **TEMPERATURE_LABELS}
     load_columns = ["Q1_W", "Q2_W"][:stages]
     temperature_columns = XY[:stages]
     point_sections = []
     for hz in FREQUENCIES:
         path = f"data/processed/pdf_points_{hz}hz.csv"
         points = pd.read_csv(folder / path, dtype=str)[load_columns + temperature_columns]
-        for column in temperature_columns:
-            points[column] = points[column].map(lambda value: f"{float(value):.3f}")
-        for column in load_columns:
-            points[column] = points[column].str.replace(r"\.0+$", "", regex=True)
-        table = points.rename(columns=point_labels).to_markdown(
-            index=False, disable_numparse=True, stralign="right")
+        table = format_point_table(points, point_labels, load_columns)
         point_sections.append(f"### {hz} Hz\n\n{table}\n\n[下载 CSV]({path})")
     point_tables = "\n\n".join(point_sections)
+    fit_point_entry = ""
+    if stages == 2:
+        path = write_fit_point_tables(folder, machine)
+        links = " · ".join(f"[{hz} Hz]({path}#{hz}-hz)" for hz in FREQUENCIES)
+        fit_point_entry = f"| 沿线拟合取点 | {links} |\n"
     folder.joinpath("README.md").write_text(
         f"""# {machine}
 
@@ -250,7 +280,7 @@ def write_readme(folder, machine, study, stages):
 | --- | --- |
 | 原始数据 | [原厂 PDF](data/raw/capacity_map.pdf) · [来源与标定](configs/calibration.yaml) |
 | PDF 取点结果 | [50 Hz](#50-hz) · [60 Hz](#60-hz) |
-| 数字化 | [原厂曲线坐标](data/interim/source_curves.csv) · [拟合样本](data/processed/fit_samples.csv) · [交点](data/processed/intersections.csv) |
+{fit_point_entry}| 数字化 | [原厂曲线坐标](data/interim/source_curves.csv) · [拟合样本](data/processed/fit_samples.csv) · [交点](data/processed/intersections.csv) |
 | 拟合 | [50 Hz 模型](outputs/models/capacity_map_50hz.json) · [60 Hz 模型](outputs/models/capacity_map_60hz.json) · [拟合图](outputs/figures/loadmap.png) |
 | 误差 | [重建](outputs/metrics/reconstruction.csv) · [留出汇总](outputs/metrics/holdout_summary.csv) · [逐点预测](outputs/metrics/heldout_predictions.csv.gz) · [误差图](outputs/figures/holdout_errors.png) |
 | 求解 | [正算、反解与回算](outputs/metrics/solver_examples.json) · [离线交互图](outputs/figures/loadmap.html) |

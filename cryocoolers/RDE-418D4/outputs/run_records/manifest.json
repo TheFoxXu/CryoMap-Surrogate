@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "2505913dbf3194e087810b991d87fe08589279b8654a496dd59ce15334900b02",
+  "module_builder_sha256": "e0c591c3057eeaaa85e530ba92836e0a36560099e16c2b7c9fc57c64b3b5db7e",
   "archived_run_manifest": {
     "model": "RDE-418D4",
     "manufacturer_model": "SRDE-418D4",
@@ -59,7 +59,7 @@
     "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
   },
   "file_sha256": {
-    "README.md": "89b7537f90a8c0000e8718cb184f042aab738e33314144e118fc05e82da33d98",
+    "README.md": "5be411852047eca0d0cfb5a09c6294f0186d75ba001c7e031199a881075e3efc",
     "configs/calibration.yaml": "3de766c2bb5d057d672aef9be6c2cf0ad9f257a6ee49907565e5936354a8cb8b",
     "data/interim/source_curves.csv": "5a98c117d8c9fc0e72bd2c846473f02ffb6ac1c16e7b4e69b6a7716f7bfaa1d5",
     "data/processed/fit_samples.csv": "62c0ad563755b0b0db6d8b2b0b3764899526a04d300ab79e8cd8f63376f80afb",
