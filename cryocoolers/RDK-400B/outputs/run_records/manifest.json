@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "marker",
-  "module_builder_sha256": "6c1fb76e3faa69873acf32ad4fc19f2eca9013b3044bd4e7d0e89eaebee6ea3b",
+  "module_builder_sha256": "e95cb9aeab60dac63a3f76294382d5ecde42aae0b3313c7e78e5006be864cdd8",
   "archived_run_manifest": {
     "model": "RDK-400B",
     "manufacturer_model": "SRDK-400B",
@@ -92,11 +92,13 @@
     "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
   },
   "file_sha256": {
-    "README.md": "6642242955fa31c93ea894cc07d07dcebed9303e90a76c52d7177aef30e95d51",
+    "README.md": "b51235a2298040c49b2c03f2ef6f6899543c13da692034ccb7a079a99db03f4d",
     "configs/calibration.yaml": "3915fe34a850f0f4147413c8af6543acb5982e46724e084cce617ddefec6f13d",
     "data/interim/source_curves.csv": "1b99e08d83699d9d27ab88c37d4b64104a69084b19db29137a28791e2d4df89a",
     "data/processed/fit_samples.csv": "f6c5858055cee7d80f99af0b87c423c8950cc8f84253103856bc470fc3904ef0",
     "data/processed/intersections.csv": "961fee830cc772b2e175c6d984b76aacc71e618617adba9473187e1f8391c880",
+    "data/processed/pdf_points_50hz.csv": "b173f38a1c1aecd6f4f8661610e446641810df9fe56bd91d18cd196adf47cacc",
+    "data/processed/pdf_points_60hz.csv": "7e5ef6dc88757d762bb8ec1f17b557109de4d27756f144cf42399fb3434654d7",
     "data/raw/capacity_map.pdf": "f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771",
     "outputs/figures/holdout_errors.png": "f7c652ec9efe3b9364753ce3bf15b103886cf89fb818d7c6c0d68f12f00f7836",
     "outputs/figures/loadmap.html": "9a8a90d827820c79ab2174d3cb9c9666caea890564ed88681846f2220b699317",

@@ -209,6 +209,16 @@ def figure_sources(study, machine):
             "loadmap.html": study / "loadmap.html"}
 
 
+def write_pdf_points(data, single):
+    source = FIT_SAMPLES if single else INTERSECTIONS
+    points = pd.read_csv(data / source, dtype=str)
+    columns = ["T1_K", "Q1_W"] if single else [*XY, "Q1_W", "Q2_W"]
+    points = points.rename(columns={"load_W": "Q1_W"})
+    for hz in FREQUENCIES:
+        points.loc[points.frequency_Hz == str(hz), columns].to_csv(
+            data / "processed" / f"pdf_points_{hz}hz.csv", index=False)
+
+
 def write_readme(folder, machine, study, stages):
     labels = {"pchip": "PCHIP", "poly2": "二次回归", "poly3": "三次回归"}
     methods = "，".join(f"{stage}级{labels[method]}"
@@ -223,6 +233,7 @@ def write_readme(folder, machine, study, stages):
 | 资料 | 文件 |
 | --- | --- |
 | 原始数据 | [原厂 PDF](data/raw/capacity_map.pdf) · [来源与标定](configs/calibration.yaml) |
+| PDF 取点结果 | [50 Hz](data/processed/pdf_points_50hz.csv) · [60 Hz](data/processed/pdf_points_60hz.csv) |
 | 数字化 | [原厂曲线坐标](data/interim/source_curves.csv) · [拟合样本](data/processed/fit_samples.csv) · [交点](data/processed/intersections.csv) |
 | 拟合 | [50 Hz 模型](outputs/models/capacity_map_50hz.json) · [60 Hz 模型](outputs/models/capacity_map_60hz.json) · [拟合图](outputs/figures/loadmap.png) |
 | 误差 | [重建](outputs/metrics/reconstruction.csv) · [留出汇总](outputs/metrics/holdout_summary.csv) · [逐点预测](outputs/metrics/heldout_predictions.csv.gz) · [误差图](outputs/figures/holdout_errors.png) |
@@ -273,6 +284,7 @@ def build_module(machine):
             (nodes, NODE_COLUMNS, INTERSECTIONS),
         ):
             frame.reindex(columns=columns).to_csv(folder / "data" / filename, index=False)
+    write_pdf_points(folder / "data", single)
     tables = dict(zip(METRIC_COLUMNS, metric_tables(study, machine), strict=True))
     methods = dict(enumerate(SELECTED_METHODS[machine], start=1))
     strategy = "markers" if single else "contours"

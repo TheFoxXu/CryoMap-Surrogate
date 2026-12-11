@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "6c1fb76e3faa69873acf32ad4fc19f2eca9013b3044bd4e7d0e89eaebee6ea3b",
+  "module_builder_sha256": "e95cb9aeab60dac63a3f76294382d5ecde42aae0b3313c7e78e5006be864cdd8",
   "archived_run_manifest": {
     "model": "RDE-418D4",
     "manufacturer_model": "SRDE-418D4",
@@ -59,11 +59,13 @@
     "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
   },
   "file_sha256": {
-    "README.md": "722e954f2ef521c005700747d084968b00e313c16ae41ec789eff451a906d9d0",
+    "README.md": "bf30e1cbb39dd4d514bda8657dad5594cee736967e90dbda52750750cc658bf6",
     "configs/calibration.yaml": "3de766c2bb5d057d672aef9be6c2cf0ad9f257a6ee49907565e5936354a8cb8b",
     "data/interim/source_curves.csv": "5a98c117d8c9fc0e72bd2c846473f02ffb6ac1c16e7b4e69b6a7716f7bfaa1d5",
     "data/processed/fit_samples.csv": "62c0ad563755b0b0db6d8b2b0b3764899526a04d300ab79e8cd8f63376f80afb",
     "data/processed/intersections.csv": "7b5eea09ce94bb29417076478947cd82c772b935f04c5fd7c4f6cf37386b11b5",
+    "data/processed/pdf_points_50hz.csv": "b61dc8372c76d54c164b65905c0d7d24c3ce0c244f77880a7585d8b61b42a3d9",
+    "data/processed/pdf_points_60hz.csv": "4aaf720b0adb02e6d6b1c245ea7c09191920f382d1b5b6c694fa59c63fb3d2a1",
     "data/raw/capacity_map.pdf": "4c6cc53bbf676f1dad50837778968725f503dca7eae07ef25f0dd0f42a8355fd",
     "outputs/figures/holdout_errors.png": "bf36c9d3529b483a860ea47d1fec27f45483ffff279fc33b97bc2a5d1a362f57",
     "outputs/figures/loadmap.html": "9ec2791df5f34c8fd28bc2fe6503fdb1b934568170a99491364988f38adb869f",

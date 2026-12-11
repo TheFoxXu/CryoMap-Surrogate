@@ -1,19 +1,19 @@
 # 三种制冷机的统一模块
 
-| 模块 | 级数 | 工况 | 默认归档模型 |
+| 模块 | 级数 | 原厂 PDF 取点结果 | 默认归档模型 |
 | --- | ---: | --- | --- |
-| [RDK-408S](RDK-408S/) | 2 | 50 Hz、60 Hz | 一级三次、二级二次回归 |
-| [RDK-400B](RDK-400B/) | 1 | 50 Hz、60 Hz | PCHIP |
-| [RDE-418D4](RDE-418D4/) | 2 | 50 Hz、60 Hz | 两级二次回归 |
+| [RDK-408S](RDK-408S/) | 2 | [50 Hz](RDK-408S/data/processed/pdf_points_50hz.csv) · [60 Hz](RDK-408S/data/processed/pdf_points_60hz.csv) | 一级三次、二级二次回归 |
+| [RDK-400B](RDK-400B/) | 1 | [50 Hz](RDK-400B/data/processed/pdf_points_50hz.csv) · [60 Hz](RDK-400B/data/processed/pdf_points_60hz.csv) | PCHIP |
+| [RDE-418D4](RDE-418D4/) | 2 | [50 Hz](RDE-418D4/data/processed/pdf_points_50hz.csv) · [60 Hz](RDE-418D4/data/processed/pdf_points_60hz.csv) | 两级二次回归 |
 
-三个模块均有相同的 17 个文件。相同用途的 CSV 使用相同列名，两种频率使用 `frequency_Hz` 区分。每个机型的 README 提供相同顺序的资料入口。
+双级机取点表列出原厂等负荷线交点的 `T1_K`、`T2_K`、`Q1_W`、`Q2_W`。单级 RDK-400B 取点表列出原厂标记点的 `T1_K`、`Q1_W`。
 
 | 目录 | 内容 |
 | --- | --- |
 | `configs` | 原厂来源、页码、图谱条件、PDF SHA-256 和坐标标定 |
 | `data/raw` | 原厂容量图 PDF |
 | `data/interim` | 原厂曲线的数字化顶点 |
-| `data/processed` | 拟合样本和等负荷线交点 |
+| `data/processed` | 分频率 PDF 取点表、拟合样本和等负荷线交点 |
 | `outputs/models` | 分频率的模型系数、有效域和可用的候选系数 |
 | `outputs/metrics` | 重建误差、留出误差汇总、逐点预测、正算及反解样例 |
 | `outputs/figures` | 静态图谱、留出误差图和离线交互图 |

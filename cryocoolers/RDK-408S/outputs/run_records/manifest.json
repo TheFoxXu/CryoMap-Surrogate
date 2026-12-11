@@ -17,7 +17,7 @@
     "helium_lines_m": 6
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "6c1fb76e3faa69873acf32ad4fc19f2eca9013b3044bd4e7d0e89eaebee6ea3b",
+  "module_builder_sha256": "e95cb9aeab60dac63a3f76294382d5ecde42aae0b3313c7e78e5006be864cdd8",
   "archived_run_manifest": {
     "source_sha256": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
     "config": {
@@ -52,11 +52,13 @@
     }
   },
   "file_sha256": {
-    "README.md": "227617e76988ea765ba3cdd6af3b7ebea4821038e9c8050e8102787af11372fd",
+    "README.md": "c18b6f9ae3308801117d69d72c5632ceb76e4ad436eb25dc5aac98f6ed325c67",
     "configs/calibration.yaml": "1f6aa9f2852f315831d68f44977837945cbae9eea4b46e1b127c93e1a931901e",
     "data/interim/source_curves.csv": "92e4b2b42c4333b0bc255fcd0e14e382e482d3928f1651d1e308f6df6cd5a17d",
     "data/processed/fit_samples.csv": "3572560c1fd792a7e358cf86c4cef815c4cb30a5ae2ae17170b705b42efbf5f0",
     "data/processed/intersections.csv": "402427970330e2aa2f20e1bd44a499d4ff116c33017b288bbea68a691648688b",
+    "data/processed/pdf_points_50hz.csv": "f49eefc19f02fc63e1240dfe49a4bdbf667b2f99390ce54d241f5b724d50aa02",
+    "data/processed/pdf_points_60hz.csv": "1f7636edfedd39bfb8652291040174f7f00e37676a779e4b43bf1a97efa9e929",
     "data/raw/capacity_map.pdf": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
     "outputs/figures/holdout_errors.png": "9b130542ac746c97b4ca23e9a19c71017fad8b52028b604c55c4d1bb71d436ec",
     "outputs/figures/loadmap.html": "66deee7b29a956611e4b737adae5ef44ab4f15da313c4df3cc17c6eca8d35edf",

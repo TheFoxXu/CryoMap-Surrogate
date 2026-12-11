@@ -51,6 +51,7 @@ python -m pytest
 | 阅读文章总结 | [总结PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf) |
 | 填写五台制冷机的温度，汇总 50 Hz 冷量并切换图谱 | [打开在线 Loadmap](https://thefoxxu.github.io/rdk408s-loadmap/) · [离线 HTML](outputs/figures/low_temperature/combined_loadmap_50hz.html) |
 | 按相同目录查阅三种机型的原厂数据、拟合及误差 | [RDK-408S](cryocoolers/RDK-408S/) · [RDK-400B](cryocoolers/RDK-400B/) · [RDE-418D4](cryocoolers/RDE-418D4/) |
+| 查看原厂 PDF 取点的温度和负荷 | [各机型 50 Hz 和 60 Hz 取点表](cryocoolers/README.md) |
 | 查询 RDK-408S 的 50 Hz 或 60 Hz 图谱 | [下载 RDK-408S 原版离线 ZIP](outputs/figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) |
 | 查看或复画静态拟合等值线 | [PDF](outputs/figures/18_cubic_stage1_loadmap.pdf) · [SVG](outputs/figures/18_cubic_stage1_loadmap.svg) · [CSV](outputs/figures/18_cubic_stage1_loadmap.csv) |
 | 获取 RDK-408S 原厂数字化曲线 | [50/60 Hz 中心线 CSV](cryocoolers/RDK-408S/data/interim/source_curves.csv) · [矢量 PDF](cryocoolers/RDK-408S/data/raw/capacity_map.pdf) |
