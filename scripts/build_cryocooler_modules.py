@@ -231,6 +231,8 @@ def write_readme(folder, machine, study, stages):
         points = pd.read_csv(folder / path, dtype=str)
         for column in XY[:stages]:
             points[column] = points[column].map(lambda value: f"{float(value):.3f}")
+        for column in ["Q1_W", "Q2_W"][:stages]:
+            points[column] = points[column].str.replace(r"\.0+$", "", regex=True)
         table = points.rename(columns=point_labels).to_markdown(
             index=False, disable_numparse=True, stralign="right")
         point_sections.append(f"### {hz} Hz\n\n{table}\n\n[下载 CSV]({path})")
