@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "marker",
-  "module_builder_sha256": "e0c591c3057eeaaa85e530ba92836e0a36560099e16c2b7c9fc57c64b3b5db7e",
+  "module_builder_sha256": "b34896fe7767ac278186bb100818c132ffd9ac683e9d663e53d1bd12258e2e6c",
   "archived_run_manifest": {
     "model": "RDK-400B",
     "manufacturer_model": "SRDK-400B",

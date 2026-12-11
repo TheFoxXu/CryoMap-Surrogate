@@ -229,25 +229,18 @@ def format_point_table(points, labels, load_columns):
         index=False, disable_numparse=True, stralign="right")
 
 
-def write_fit_point_tables(folder, machine):
-    document = Path("docs/fit_samples") / f"{machine}.md"
-    source = Path("cryocoolers") / machine / "data" / FIT_SAMPLES
-    samples = pd.read_csv(folder / "data" / FIT_SAMPLES, dtype=str)
+def fit_point_details(samples, hz):
     labels = {"stage": "负荷级别", "load_W": "该级负荷 (W)", **TEMPERATURE_LABELS}
-    sections = [
-        f"# {machine} 沿线拟合取点\n\n"
+    points = samples.loc[samples.frequency_Hz == str(hz), list(labels)].copy()
+    points["stage"] = points["stage"].map({"1": "一级", "2": "二级"})
+    table = format_point_table(points, labels, ["load_W"])
+    return (
+        f'<a name="fit-points-{hz}-hz"></a>\n\n'
+        f"<details>\n<summary>沿线拟合取点（{len(points)} 个）</summary>\n\n"
         "每行的负荷是该级原厂等负荷线的标注值。温度显示三位小数，"
-        f"完整精度见[拟合样本 CSV](../../{source.as_posix()})。"
-    ]
-    for hz in FREQUENCIES:
-        points = samples.loc[samples.frequency_Hz == str(hz), list(labels)].copy()
-        points["stage"] = points["stage"].map({"1": "一级", "2": "二级"})
-        table = format_point_table(points, labels, ["load_W"])
-        sections.append(f"## {hz} Hz\n\n{table}")
-    destination = ROOT / document
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text("\n\n".join(sections) + "\n", encoding="utf-8")
-    return f"../../{document.as_posix()}"
+        f"完整精度见[拟合样本 CSV](data/{FIT_SAMPLES.as_posix()})。\n\n"
+        f"{table}\n\n</details>"
+    )
 
 
 def write_readme(folder, machine, study, stages):
@@ -257,17 +250,20 @@ def write_readme(folder, machine, study, stages):
     point_labels = {"Q1_W": "一级负荷 (W)", "Q2_W": "二级负荷 (W)", **TEMPERATURE_LABELS}
     load_columns = ["Q1_W", "Q2_W"][:stages]
     temperature_columns = XY[:stages]
+    fit_samples = pd.read_csv(folder / "data" / FIT_SAMPLES, dtype=str) if stages == 2 else None
     point_sections = []
     for hz in FREQUENCIES:
         path = f"data/processed/pdf_points_{hz}hz.csv"
         points = pd.read_csv(folder / path, dtype=str)[load_columns + temperature_columns]
         table = format_point_table(points, point_labels, load_columns)
-        point_sections.append(f"### {hz} Hz\n\n{table}\n\n[下载 CSV]({path})")
+        section = f"### {hz} Hz\n\n{table}\n\n[下载 CSV]({path})"
+        if fit_samples is not None:
+            section += "\n\n" + fit_point_details(fit_samples, hz)
+        point_sections.append(section)
     point_tables = "\n\n".join(point_sections)
     fit_point_entry = ""
-    if stages == 2:
-        path = write_fit_point_tables(folder, machine)
-        links = " · ".join(f"[{hz} Hz]({path}#{hz}-hz)" for hz in FREQUENCIES)
+    if fit_samples is not None:
+        links = " · ".join(f"[{hz} Hz](#fit-points-{hz}-hz)" for hz in FREQUENCIES)
         fit_point_entry = f"| 沿线拟合取点 | {links} |\n"
     folder.joinpath("README.md").write_text(
         f"""# {machine}
