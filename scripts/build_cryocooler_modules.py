@@ -223,6 +223,15 @@ def write_readme(folder, machine, study, stages):
     labels = {"pchip": "PCHIP", "poly2": "二次回归", "poly3": "三次回归"}
     methods = "，".join(f"{stage}级{labels[method]}"
                       for stage, method in zip("一二", SELECTED_METHODS[machine]))
+    point_labels = {"T1_K": "一级温度 (K)", "T2_K": "二级温度 (K)",
+                    "Q1_W": "一级负荷 (W)", "Q2_W": "二级负荷 (W)"}
+    point_sections = []
+    for hz in FREQUENCIES:
+        path = f"data/processed/pdf_points_{hz}hz.csv"
+        points = pd.read_csv(folder / path, dtype=str).rename(columns=point_labels)
+        table = points.to_markdown(index=False, disable_numparse=True, stralign="right")
+        point_sections.append(f"### {hz} Hz\n\n{table}\n\n[下载 CSV]({path})")
+    point_tables = "\n\n".join(point_sections)
     folder.joinpath("README.md").write_text(
         f"""# {machine}
 
@@ -233,7 +242,7 @@ def write_readme(folder, machine, study, stages):
 | 资料 | 文件 |
 | --- | --- |
 | 原始数据 | [原厂 PDF](data/raw/capacity_map.pdf) · [来源与标定](configs/calibration.yaml) |
-| PDF 取点结果 | [50 Hz](data/processed/pdf_points_50hz.csv) · [60 Hz](data/processed/pdf_points_60hz.csv) |
+| PDF 取点结果 | [50 Hz](#50-hz) · [60 Hz](#60-hz) |
 | 数字化 | [原厂曲线坐标](data/interim/source_curves.csv) · [拟合样本](data/processed/fit_samples.csv) · [交点](data/processed/intersections.csv) |
 | 拟合 | [50 Hz 模型](outputs/models/capacity_map_50hz.json) · [60 Hz 模型](outputs/models/capacity_map_60hz.json) · [拟合图](outputs/figures/loadmap.png) |
 | 误差 | [重建](outputs/metrics/reconstruction.csv) · [留出汇总](outputs/metrics/holdout_summary.csv) · [逐点预测](outputs/metrics/heldout_predictions.csv.gz) · [误差图](outputs/figures/holdout_errors.png) |
@@ -241,6 +250,10 @@ def write_readme(folder, machine, study, stages):
 | 核验 | [数字化与模型检查](outputs/qa/checks.json) · [运行清单](outputs/run_records/manifest.json) |
 
 [统一字段和复算入口](../README.md) · [完整研究与扩展图件]({study})
+
+## 原厂 PDF 取点结果
+
+{point_tables}
 """, encoding="utf-8")
 
 

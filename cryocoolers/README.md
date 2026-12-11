@@ -2,11 +2,11 @@
 
 | 模块 | 级数 | 原厂 PDF 取点结果 | 默认归档模型 |
 | --- | ---: | --- | --- |
-| [RDK-408S](RDK-408S/) | 2 | [50 Hz](RDK-408S/data/processed/pdf_points_50hz.csv) · [60 Hz](RDK-408S/data/processed/pdf_points_60hz.csv) | 一级三次、二级二次回归 |
-| [RDK-400B](RDK-400B/) | 1 | [50 Hz](RDK-400B/data/processed/pdf_points_50hz.csv) · [60 Hz](RDK-400B/data/processed/pdf_points_60hz.csv) | PCHIP |
-| [RDE-418D4](RDE-418D4/) | 2 | [50 Hz](RDE-418D4/data/processed/pdf_points_50hz.csv) · [60 Hz](RDE-418D4/data/processed/pdf_points_60hz.csv) | 两级二次回归 |
+| [RDK-408S](RDK-408S/) | 2 | [50 Hz](RDK-408S/README.md#50-hz) · [60 Hz](RDK-408S/README.md#60-hz) | 一级三次、二级二次回归 |
+| [RDK-400B](RDK-400B/) | 1 | [50 Hz](RDK-400B/README.md#50-hz) · [60 Hz](RDK-400B/README.md#60-hz) | PCHIP |
+| [RDE-418D4](RDE-418D4/) | 2 | [50 Hz](RDE-418D4/README.md#50-hz) · [60 Hz](RDE-418D4/README.md#60-hz) | 两级二次回归 |
 
-双级机取点表列出原厂等负荷线交点的 `T1_K`、`T2_K`、`Q1_W`、`Q2_W`。单级 RDK-400B 取点表列出原厂标记点的 `T1_K`、`Q1_W`。
+双级机取点表列出原厂等负荷线交点的两级温度和负荷。单级 RDK-400B 取点表列出原厂标记点的一级温度和负荷。
 
 | 目录 | 内容 |
 | --- | --- |
