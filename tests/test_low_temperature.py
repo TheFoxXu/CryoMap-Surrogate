@@ -307,6 +307,15 @@ def test_fleet_frequency_matches_individual_maps(hz, check_javascript):
         assert_equivalent(result, predict_operating_load(job["machine"], hz, *job["point"]))
 
 
+def test_single_viewer_has_only_pdf_curve_data():
+    for path in (PREVIEW / "RDK-400B.html", ROOT / "new_maps/RDK-400B/loadmap.html",
+                 ROOT / "cryocoolers/RDK-400B/outputs/figures/loadmap.html"):
+        for hz, panel in payload(path)["panels"].items():
+            assert len(panel["raw_segments"]) == {"50": 115, "60": 116}[hz]
+            assert len(panel["digitized_markers"]) == 8
+            assert "fit_curve" not in panel and "local_cubic_coefficients" not in panel
+
+
 def test_fleet_and_download(check_javascript):
     path = PREVIEW / "combined_loadmap_50hz.html"
     cases = [("RDE-418D4", [28.682, 3.2]), ("RDK-400B", [18]), ("RDE-418D4", [65, 12]),

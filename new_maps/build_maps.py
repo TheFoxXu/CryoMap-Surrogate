@@ -20,7 +20,7 @@ import numpy as np
 from numpy.polynomial import Polynomial as UnivariatePolynomial
 import pandas as pd
 from plotly.offline import get_plotlyjs
-from scipy.interpolate import PPoly, PchipInterpolator, interp1d
+from scipy.interpolate import PchipInterpolator, interp1d
 from shapely.geometry import LineString, Point, Polygon
 
 from cryocooler.digitize import XY, intersections, sampled
@@ -135,12 +135,11 @@ def run_single(config, pdf, folder):
                  "knot_T_K": t.tolist(), "knot_Q_W": q.tolist(),
                  "local_cubic_coefficients": pchip.c.tolist()}
         write_json(folder / "outputs/models" / f"capacity_map_{frequency}hz.json", panel)
-        dense = np.linspace(*panel["domain_K"], 401)
-        fit = PPoly(np.array(panel["local_cubic_coefficients"]), t, extrapolate=False)
+        # Keep comparison coefficients in the research archive only.
+        del panel["local_cubic_coefficients"]
         output[frequency] = panel | {
             "example_T_K": [50.0], "axis_limits": axes.limits.tolist(),
             "digitized_markers": markers[["T_K", "marker_Q_W"]].to_numpy().tolist(),
-            "fit_curve": np.column_stack([dense, fit(dense)]).tolist(),
         }
         color = FREQUENCY_COLORS[frequency]
         for i, point_pair in enumerate(axes.pdf(raw_segments)):
@@ -402,11 +401,9 @@ def static_map(config, panels, destination):
         if single:
             color = FREQUENCY_COLORS[frequency]
             for segment in panel["raw_segments"]:
-                ax.plot(*np.array(segment).T, color=color, lw=1, alpha=0.55)
+                ax.plot(*np.array(segment).T, color=color, lw=1.5)
             ax.scatter(*np.array(panel["digitized_markers"]).T, color=color, s=14,
                        label=f"{frequency} Hz · source")
-            ax.plot(*np.array(panel["fit_curve"]).T, linestyle="--", color=color, lw=1.5,
-                    label=f"{frequency} Hz · PCHIP comparison")
             ax.set(xlabel="Temperature (K)", ylabel="Cooling power (W)")
         else:
             ax.fill(*np.array(panel["outline_K"]).T, color="#eff3f5", zorder=0)

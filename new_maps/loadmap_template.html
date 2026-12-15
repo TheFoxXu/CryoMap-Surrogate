@@ -86,14 +86,12 @@
           <span data-dual><i class="line dashed" aria-hidden="true"></i>原厂内部等负荷线</span>
           <span data-single hidden><i class="line first" aria-hidden="true"></i>原厂曲线</span>
           <span data-single hidden><i class="dot source-marker" aria-hidden="true"></i>原厂标记</span>
-          <span data-single hidden><i class="line first dashed" aria-hidden="true"></i>PCHIP 对照</span>
           <span id="fit-legend" hidden><i class="line fitted" aria-hidden="true"></i>模型等负荷线</span>
           <span class="cold-dual" hidden><i class="line dashed" aria-hidden="true"></i><span id="zero-line-label">零负荷延长线</span></span>
           <span id="neighbor-legend" hidden><i class="line fitted" aria-hidden="true"></i>最低非零负荷线延长</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-a" aria-hidden="true"></i>区域 A</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-b" aria-hidden="true"></i>区域 B</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-c" aria-hidden="true"></i>区域 C</span>
-          <span id="cold-single" hidden><i class="line dashed" aria-hidden="true"></i>低温归零</span>
           <span><i class="dot" aria-hidden="true"></i>输入工况</span>
         </div>
         <details>
@@ -382,11 +380,6 @@
             xyTrace(raw, {name: "原厂曲线", line: {color, width: 2.4}, hovertemplate: hover}),
             xyTrace(panel.digitized_markers, {name: "原厂标记", mode: "markers",
               marker: {color, size: 6}, hovertemplate: hover}),
-            xyTrace(panel.fit_curve, {name: "PCHIP 对照", line: {color, width: 1.1, dash: "dash"},
-              opacity: 0.55, hoverinfo: "skip"}),
-            ...(cold ? [xyTrace([[Math.max(0, panel.domain_K[0] - cold.offsets_K[0]), 0],
-              [panel.domain_K[0], 0]], {name: "低温归零", line: {color, width: 2, dash: "dash"},
-              hovertemplate: hover})] : []),
           ]};
         }
         const traces = [];
@@ -494,13 +487,12 @@
         const cold = Boolean(panel.low_temperature);
         const neighbors = panel.low_temperature?.neighbor_bands;
         document.querySelectorAll(".cold-dual").forEach(item => { item.hidden = single || !cold; });
-        element("cold-single").hidden = !single || !cold;
         element("neighbor-legend").hidden = !neighbors;
         element("zero-line-label").textContent = neighbors ? "0 W 取点拟合线" : "零负荷延长线";
         map.toggleAttribute("data-queryable", cold);
         element("query-hint").textContent = cold ? "输入温度或点击图谱。" : "输入温度即可定位工况。";
         element("range-rule").textContent = single
-          ? "按原厂线段读数，断段连接最近端点，同温度多值取范围中值。下表为原厂标记，PCHIP 虚线只用于对照。"
+          ? "按原厂线段读数，断段连接最近端点，同温度多值取范围中值。下表为原厂标记。"
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。" +
             (neighbors ? "低温侧按岭回归 0 W 线判区，并在一级 0–20 W、二级 0–1.8 W 邻线间估算。" : "");
