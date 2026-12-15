@@ -27,6 +27,7 @@ from shapely.geometry import LineString, Point, Polygon
 from cryocooler.digitize import XY, intersections, sampled
 from cryocooler.figures import COLORS, INK, SETTINGS, linear_fit_errorbar_figure, save_figure
 from cryocooler.models import Domain, Polynomial, PolynomialPair
+from cryocooler.neighbor_band import add_neighbor_bands
 from cryocooler.operating import OperatingMap
 from cryocooler.validation import (
     common_support_scores, contour_error_bars, metrics, pool_folds, regional_physics, validate,
@@ -372,6 +373,11 @@ def build_low_temperature_preview(figures, template, plotly):
             panel["low_temperature"] = operating.cold_side.serialize()
             if operating.neighbor_bands:
                 panel["low_temperature"]["neighbor_bands"] = [band.serialize() for band in operating.neighbor_bands]
+            else:
+                # 408S 50 Hz keeps its original zero edges for both calculation methods.
+                bands = add_neighbor_bands(operating.cold_side, panel["source_curves"], None,
+                                           operating.domain.tolerance_K)
+                panel["low_temperature"]["interpolation_bands"] = [band.serialize() for band in bands]
             points = np.array([p for paths in panel["low_temperature"]["regions"].values()
                                for path in paths for p in path])
             ranges = np.asarray(panel["axis_limits"])

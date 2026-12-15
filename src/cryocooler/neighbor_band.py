@@ -52,7 +52,7 @@ class NeighborBand:
 
 
 def add_neighbor_bands(domain, curves, axis_spans, tolerance):
-    """Fit both zero-load edges and select the nearest positive lines for this panel."""
+    """Keep the existing zero edges when axis_spans is None, otherwise refit them."""
     bands = []
     for i in range(2):
         axis = 1 - i
@@ -60,19 +60,20 @@ def add_neighbor_bands(domain, curves, axis_spans, tolerance):
         zero = np.asarray(next(curve["xy"] for curve in stage if curve["load_W"] == 0))
         neighbor = min((curve for curve in stage if curve["load_W"] > 0),
                        key=lambda curve: curve["load_W"])
-        points = arc_sample(zero, axis_spans, 50)
-        center, scale = points[:, axis].mean(), points[:, axis].std()
-        z = (points[:, axis] - center) / scale
-        ridge = Ridge(alpha=0.01).fit(np.column_stack([z, z**2]), points[:, i],
-                                     sample_weight=np.full(len(points), 1 / len(points)))
         zero_range = [float(zero[:, axis].min()), float(zero[:, axis].max())]
-        grid = np.unique(np.r_[np.linspace(*domain.bounds[:, axis], 4097), zero_range])
-        z = (grid - center) / scale
-        value = ridge.predict(np.column_stack([z, z**2]))
-        edge = np.column_stack([grid, value])
-        domain.cold[i] = edge[:, ::-1] if axis == 1 else edge
-        domain.extensions[i] = [domain.cold[i][grid <= zero_range[0]].tolist(),
-                                domain.cold[i][grid >= zero_range[1]].tolist()]
+        if axis_spans is not None:
+            points = arc_sample(zero, axis_spans, 50)
+            center, scale = points[:, axis].mean(), points[:, axis].std()
+            z = (points[:, axis] - center) / scale
+            ridge = Ridge(alpha=0.01).fit(np.column_stack([z, z**2]), points[:, i],
+                                         sample_weight=np.full(len(points), 1 / len(points)))
+            grid = np.unique(np.r_[np.linspace(*domain.bounds[:, axis], 4097), zero_range])
+            z = (grid - center) / scale
+            value = ridge.predict(np.column_stack([z, z**2]))
+            edge = np.column_stack([grid, value])
+            domain.cold[i] = edge[:, ::-1] if axis == 1 else edge
+            domain.extensions[i] = [domain.cold[i][grid <= zero_range[0]].tolist(),
+                                    domain.cold[i][grid >= zero_range[1]].tolist()]
         neighbor_line = np.asarray(neighbor["xy"])
         neighbor_range = [float(neighbor_line[:, axis].min()), float(neighbor_line[:, axis].max())]
         bands.append(NeighborBand(i, neighbor["load_W"],

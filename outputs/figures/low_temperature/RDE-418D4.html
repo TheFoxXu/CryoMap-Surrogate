@@ -142,8 +142,8 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
 .fleet { margin-top: 20px; overflow: hidden; scroll-margin-top: 12px; }
 .fleet-head { padding: 20px 24px 16px; }
 .fleet-heading { justify-content: space-between; flex-wrap: wrap; }
-#fleet-frequency .frequencies { max-width: 172px; margin: auto; }
-#fleet-frequency .frequencies span { font-size: 14px; padding: 8px 1px; white-space: nowrap; }
+.fleet .frequencies { max-width: 172px; margin: auto; }
+.fleet .frequencies span { font-size: 14px; padding: 8px 1px; white-space: nowrap; }
 .fleet-head p { margin-top: 5px; }
 .fleet-scroll { overflow-x: auto; }
 .fleet table { min-width: 850px; table-layout: fixed; font-size: 15px; text-align: center; }
@@ -158,7 +158,13 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
 .fleet output { font-weight: 650; color: var(--stage1); font-size: 17px; }
 #fleet-q2 output { color: var(--stage2); }
 #fleet-status td, .level-status { color: var(--muted); font-size: 13px; }
-.level-totals table { min-width: 570px; }
+.level-totals table { min-width: 730px; }
+.mean-temperature { font-weight: 600; }
+#ratios div::before {
+  content: ""; display: inline-block; width: 88px; height: 6px; border-radius: 6px; margin-right: 10px; vertical-align: middle;
+  background: linear-gradient(to right, currentColor var(--fraction), var(--track) var(--fraction));
+}
+#ratios:not(:empty) { background: var(--field); border-radius: 12px; margin: 0 12px 10px; padding: 8px 12px; font-size: 13px; line-height: 1.8; font-variant-numeric: tabular-nums; }
 .level-totals output { color: var(--ink); }
 @media (min-width: 941px) {
   main { grid-template-columns: 326px minmax(0,1fr); }
@@ -220,6 +226,10 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
     <main>
       <section class="controls card" aria-labelledby="conditions">
         <h2 id="conditions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M12 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg>输入工况</h2>
+        <fieldset data-dual>
+          <legend>计算方法</legend>
+          <div class="frequencies" id="map-method"></div>
+        </fieldset>
         <fieldset id="frequency-field" hidden>
           <legend>运行频率</legend>
           <div class="frequencies" id="map-hz"></div>
@@ -252,6 +262,7 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
       <section class="plot-card card" aria-labelledby="map-title">
         <div class="plot-head"><h2 id="map-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg><span id="title"></span><span id="chart-frequency"></span></h2></div>
         <div id="loadmap" role="group" aria-label="制冷功率图谱"></div>
+        <div id="ratios" aria-live="polite"></div>
         <div class="map-legend" aria-label="图例">
           <span data-dual><i class="line first" aria-hidden="true"></i>一级 Q₁</span>
           <span data-dual><i class="line second" aria-hidden="true"></i>二级 Q₂</span>
@@ -284,7 +295,7 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
         <div class="fleet-heading">
           <h2 id="fleet-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 10h18M9 10v10M15 10v10"/></svg>五台制冷机功率汇总</h2>
         </div>
-        <p>每台机组可独立选择频率。切换时保留温度，点击机组编号查看图谱。</p>
+        <p>每台机组独立选择频率，双级机还可选择计算方法。切换时保留温度，点击机组编号查看图谱。</p>
       </div>
       <div class="fleet-scroll" role="region" aria-label="五台机组汇总表，可横向滚动" tabindex="0">
         <table aria-labelledby="fleet-title">
@@ -292,6 +303,7 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
           <tbody>
             <tr id="fleet-model"><th scope="row">型号</th></tr>
             <tr id="fleet-frequency"><th scope="row">运行频率</th></tr>
+            <tr id="fleet-method"><th scope="row">计算方法</th></tr>
             <tr id="fleet-t1"><th scope="row">一级温度 (K)</th></tr>
             <tr id="fleet-t2"><th scope="row">二级温度 (K)</th></tr>
             <tr id="fleet-q1"><th scope="row">一级冷量 (W)</th></tr>
@@ -305,7 +317,7 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
       <div class="fleet-head"><h2 id="level-totals-title">各温区冷量合计</h2></div>
       <div class="fleet-scroll" role="region" aria-label="各温区冷量合计表，可横向滚动" tabindex="0">
         <table aria-labelledby="level-totals-title">
-          <thead><tr><th scope="col">温区</th><th scope="col">计入冷头</th><th scope="col">合计冷量 (W)</th><th scope="col">状态</th></tr></thead>
+          <thead><tr><th scope="col">理想温区</th><th scope="col">实际平均温度 (K)</th><th scope="col">计入冷头</th><th scope="col">合计冷量 (W)</th><th scope="col">状态</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -3994,6 +4006,33 @@ function marginsAt(point, edges) {
   return edges.map((path, i) => point[i] - boundaryAt(point, path, i));
 }
 
+function interpolate(t, low, high) {
+  const fraction = Math.min(1, (t - low.t) / (high.t - low.t));
+  return {low, high, fraction, load: low.q + fraction * (high.q - low.q)};
+}
+
+// Hold the other stage temperature fixed. Only intersect real PDF segments,
+// including contours whose points run in descending temperature order.
+function interpolateChart(point, panel, i) {
+  const axis = 1 - i;
+  let low, high;
+  const curves = panel.source_curves.filter(c => c.stage === i + 1).sort((a, b) => a.load_W - b.load_W);
+  for (const [index, curve] of curves.entries()) {
+    for (let j = 1; j < curve.xy.length; j++) {
+      const a = curve.xy[j - 1], b = curve.xy[j];
+      if (a[axis] === b[axis]) continue;
+      const r = (point[axis] - a[axis]) / (b[axis] - a[axis]);
+      if (r < 0 || r > 1) continue;
+      const t = a[i] + r * (b[i] - a[i]);
+      const hit = {t, q: curve.load_W, index};
+      if (t < point[i] && (!low || t > low.t)) low = hit;
+      if (t > point[i] && (!high || t < high.t)) high = hit;
+    }
+  }
+  if (low && high && high.index === low.index + 1) return interpolate(point[i], low, high);
+  return null;
+}
+
 function estimateNeighbor(point, band, margin, i) {
   const t = point[1 - i];
   const width = boundaryAt(point, band.line, i) - (point[i] - margin);
@@ -4003,7 +4042,9 @@ function estimateNeighbor(point, band, margin, i) {
   if (!supports(band.source_ranges_K[1])) return [null, "neighbor_unavailable", "neighbor_line_support_exceeded"];
   if (width <= 0) return [null, "neighbor_unavailable", "invalid_neighbor_order"];
   if (margin > width + 1e-9) return [null, "neighbor_unavailable", "above_neighbor_band"];
-  return [band.load_W * Math.min(1, margin / width), "neighbor_estimate", null];
+  const zero = point[i] - margin;
+  const span = interpolate(point[i], {t: zero, q: 0}, {t: zero + width, q: band.load_W});
+  return [span.load, "neighbor_estimate", null, span];
 }
 
 function rawLoads(point, panel) {
@@ -4054,7 +4095,7 @@ function readSingleCurve(panel, t) {
   return [q, hits.length > 1 ? "segment_midpoint" : hits.length ? "manufacturer_curve" : "segment_gap"];
 }
 
-function calculateOperatingLoad(point, panel, machine, frequency) {
+function calculateOperatingLoad(point, panel, machine, frequency, method) {
   const single = Boolean(panel.knot_T_K);
   const result = {
     machine, frequency_Hz: Number(frequency), T1_K: point[0], T2_K: point[1] ?? null,
@@ -4086,6 +4127,16 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
     raw = rawLoads(point, panel);
     ({loads, sources} = readChart(point, panel, raw));
     Object.assign(result, {status: "ok", in_calibration_domain: true});
+    if (method === "interpolate") {
+      result.spans = sources.map((source, i) => {
+        if (source === "manufacturer_curve") return null;
+        const span = interpolateChart(point, panel, i);
+        loads[i] = span?.load ?? null;
+        sources[i] = span ? "chart_interpolation" : "neighbor_unavailable";
+        if (!span) result.warnings.push(`Q${i + 1}_missing_contours`);
+        return span;
+      });
+    }
   } else {
     if (!cold || point.some(t => t <= 0)) return result;
     const margins = marginsAt(point, cold.cold);
@@ -4102,13 +4153,26 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
         result.warnings.push(`Q${i + 1}_boundary_model_conflict`);
       }
     });
-    if (cold.neighbor_bands) {
-      const stages = cold.neighbor_bands.map((band, i) => estimateNeighbor(point, band, margins[i], i));
+    // Explicit viewer choices override the historical Python-compatible default.
+    const bands = cold.neighbor_bands ?? cold.interpolation_bands;
+    if (method === "interpolate" || (!method && cold.neighbor_bands)) {
+      const stages = bands.map((band, i) => estimateNeighbor(point, band, margins[i], i));
       stages.forEach(([, , warning], i) => {
         if (warning) result.warnings.push(`Q${i + 1}_${warning}`);
       });
+      if (method) result.spans = stages.map(stage => stage[3] ?? null);
       return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], Q1_W: stages[0][0], Q2_W: stages[1][0],
         clipped: stages.map(([, source]) => source === "zeroed"), sources: stages.map(([, source]) => source)};
+    }
+    if (method === "fit") {
+      raw.forEach((q, i) => {
+        if (q < 0) result.warnings.push(`Q${i + 1}_negative_fit`);
+        if (margins[i] > 1e-9 && q > panel.load_limits_W[i][1]) result.warnings.push(`Q${i + 1}_outside_chart_load`);
+      });
+      const clipped = raw.map((q, i) => q < 0 || margins[i] <= 1e-9);
+      return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], clipped,
+        Q1_W: clipped[0] ? 0 : raw[0], Q2_W: clipped[1] ? 0 : raw[1],
+        sources: clipped.map(zero => zero ? "zeroed" : "outside_fit")};
     }
     const depth = edge.distance - tolerance;
     const width = cold.transition_K;
@@ -4177,8 +4241,8 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       let frame;
       let pendingPlot = Promise.resolve();
 
-      function evaluate(point, panel, name, hz) {
-        const result = calculateOperatingLoad(point, panel, name, hz);
+      function evaluate(point, panel, name, hz, method) {
+        const result = calculateOperatingLoad(point, panel, name, hz, method);
         const single = point.length === 1;
         if (result.status === "invalid_temperature") {
           return {note: single ? "请输入有效的温度值。" : "请输入两个有效的温度值。"};
@@ -4187,18 +4251,19 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           return {note: "该工况超出计算范围。", warning: true};
         }
         const loads = [result.Q1_W, result.Q2_W].slice(0, point.length);
-        const values = loads.map((q, i) => result.sources[i] === "neighbor_estimate" ? q.toFixed(3) : report(q));
+        const values = loads.map((q, i) => result.spans?.[i] ? q.toFixed(3) : report(q));
         const raw = [result.Q1_raw_W, result.Q2_raw_W].slice(0, point.length);
         const labels = {manufacturer_curve: "原厂曲线", manufacturer_marker: "原厂端点",
           segment_midpoint: "多值区间中值", segment_gap: "断段直线补读", marker_limit: "原厂标记上限",
-          outside_estimate: "域外估算", zeroed: "归零处理", neighbor_estimate: "邻线估算",
+          outside_fit: "域外拟合", chart_interpolation: "域内插值", zeroed: "归零处理", neighbor_estimate: "邻线估算",
           neighbor_unavailable: "超出邻线估算范围"};
         const methods = result.sources.map((source, i) => source === "in_domain_fit"
           ? "域内" + degreeNames[Math.max(...panel.polynomials[i].powers.map(([x, y]) => x + y))] + "拟合"
           : labels[source]);
         const title = result.extrapolated ? `域外估算 · 区域 ${result.region}`
           : result.status === "low_temperature_zero" ? "域外估算 · 低温归零" : "";
-        const warningLabels = {boundary_model_conflict: "模型与零负荷边界符号冲突",
+        const warningLabels = {negative_fit: "域外拟合为负，已归零", missing_contours: "缺少相邻原厂线，无法插值",
+          boundary_model_conflict: "模型与零负荷边界符号冲突",
           negative_legacy_edge: "原域边缘为负，跨界归零", outside_chart_load: "超出原厂标注负荷",
           zero_line_support_exceeded: "超出零负荷线的延长范围",
           neighbor_line_support_exceeded: "超出最低非零负荷线的延长范围",
@@ -4206,14 +4271,14 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         const warnings = result.warnings.map(code => code.slice(0, 2) + " " + warningLabels[code.slice(3)]);
         const coordinates = single ? `T = ${report(point[0])} K`
           : `T₁ = ${report(point[0])} K，T₂ = ${report(point[1])} K`;
-        return {loads, values, raw, methods, title, warningCodes: result.warnings, warning: Boolean(warnings.length),
+        return {loads, values, raw, methods, title, spans: result.spans, warningCodes: result.warnings, warning: Boolean(warnings.length),
           note: [title, title ? "未经实机验证" : "", ...warnings].filter(Boolean).join(" · ") ||
             `图上已标记 ${coordinates}。`};
       }
 
       function refreshUnit(unit) {
         const point = unit.inputs.map(input => input.valueAsNumber);
-        const result = evaluate(point, unit.machine.panels[unit.hz], unit.name, unit.hz);
+        const result = evaluate(point, unit.machine.panels[unit.hz], unit.name, unit.hz, unit.method);
         unit.outputs.forEach((output, i) => {
           output.value = result.values?.[i] ?? "—";
           output.title = readingSource(result, i);
@@ -4229,7 +4294,10 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         const loads = Object.fromEntries([...units].map(([key, unit]) => [key, unit.result?.loads]));
         calculateFleetLevelTotals(loads).forEach(({total_W, missing}, index) => {
           const group = FLEET_LEVELS[index];
-          const {output, status: state} = levelRows[index];
+          const {output, mean, status: state} = levelRows[index];
+          const temps = group.units.map(key => units.get(key).inputs[group.stage].valueAsNumber);
+          mean.textContent = temps.every(Number.isFinite)
+            ? (temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(3) : "—";
           output.value = total_W == null ? "—" : total_W.toFixed(3);
           const waiting = missing.filter(key => units.get(key).inputs.some(input =>
             input.value === "" && !input.validity.badInput));
@@ -4255,31 +4323,31 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         return result.title && raw != null ? `${method} · 回归参考 ${report(raw)} W` : method;
       }
 
-      function frequencyOptions(group, key) {
-        const radios = [];
-        for (const hz of [50, 60]) {
+      function options(group, field, key) {
+        const choices = field === "hz" ? [[50, "50 Hz"], [60, "60 Hz"]]
+          : [["interpolate", "插值法"], ["fit", "拟合法"]];
+        for (const [value, title] of choices) {
           const label = document.createElement("label");
           const radio = document.createElement("input");
           radio.type = "radio";
           radio.name = group.id;
-          radio.value = hz;
-          radio.checked = hz === data.default_frequency_Hz;
+          radio.value = value;
+          radio.checked = value === (field === "hz" ? data.default_frequency_Hz : "interpolate");
           radio.addEventListener("change", () => {
             const id = key ?? selector.value;
+            if (!comparing) return scheduleUpdate();
             const unit = units.get(id);
-            unit.hz = hz;
-            for (const option of unit.radios) option.checked = Number(option.value) === hz;
+            unit[field] = value;
+            element("fleet-" + field + "-" + id).querySelector('input[value="' + value + '"]').checked = true;
             refreshUnit(unit);
             refreshLevelTotals();
             if (id === selector.value) scheduleUpdate();
           });
-          radios.push(radio);
           const text = document.createElement("span");
-          text.textContent = hz + " Hz";
+          text.textContent = title;
           label.append(radio, text);
           group.append(label);
         }
-        return radios;
       }
 
       function buildFleet() {
@@ -4309,13 +4377,19 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           element("fleet-units").append(heading);
           selector.add(new Option(label + " · " + name, key));
           addCell("model", name);
-          const group = document.createElement("div");
-          group.id = "fleet-hz-" + key;
-          group.className = "frequencies";
-          group.setAttribute("role", "radiogroup");
-          group.setAttribute("aria-label", label + " 运行频率");
-          addCell("frequency").append(group);
-          const radios = frequencyOptions(group, key);
+          for (const field of ["hz", "method"]) {
+            if (field === "method" && machine.stages === 1) {
+              addCell("method", "原厂直读");
+              continue;
+            }
+            const group = document.createElement("div");
+            group.id = "fleet-" + field + "-" + key;
+            group.className = "frequencies";
+            group.setAttribute("role", "radiogroup");
+            group.setAttribute("aria-label", label + (field === "hz" ? " 运行频率" : " 计算方法"));
+            addCell(field === "hz" ? "frequency" : field).append(group);
+            options(group, field, key);
+          }
 
           const inputs = [], outputs = [];
           for (const [i, stage] of ["一级", "二级"].entries()) {
@@ -4350,7 +4424,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
             outputs.push(output);
           }
           outputs.forEach(output => output.setAttribute("for", inputs.map(input => input.id).join(" ")));
-          units.set(key, {name, machine, heading, button, inputs, outputs, radios,
+          units.set(key, {name, machine, heading, button, inputs, outputs, method: "interpolate",
                           hz: data.default_frequency_Hz, status: addCell("status", "待输入")});
         }
         const previousDefault = data.fleet.indexOf("RDK-408S");
@@ -4363,6 +4437,8 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           heading.scope = "row";
           heading.textContent = group.level;
           row.append(heading);
+          const mean = row.insertCell();
+          mean.className = "mean-temperature";
           row.insertCell().textContent = group.units.map(key => "#" + key).join("、") +
             (group.stage === 0 ? " 一级" : " 二级");
           const output = document.createElement("output");
@@ -4370,9 +4446,9 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           row.insertCell().append(output);
           const state = row.insertCell();
           state.className = "level-status";
-          levelRows.push({output, status: state});
+          levelRows.push({output, mean, status: state});
         }
-        frequencyOptions(element("map-hz"));
+        options(element("map-hz"), "hz");
         units.forEach(refreshUnit);
         refreshLevelTotals();
         element("frequency-field").hidden = false;
@@ -4385,7 +4461,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         return {type: "scatter", mode: "lines", x: points.map(p => p[0]), y: points.map(p => p[1]), ...settings};
       }
 
-      function chartTraces(panel, single, compact) {
+      function chartTraces(panel, single, compact, name, method) {
         const cold = panel.low_temperature;
         const stageColors = [colorOf("stage1"), colorOf("stage2")];
         if (single) {
@@ -4407,7 +4483,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
                 hoveron: "fills", hovertemplate: "区域 " + region + "<extra></extra>"}));
             }
           }
-          const zeroLines = cold.neighbor_bands ? cold.cold.map(path => [path]) : cold.extensions;
+          const zeroLines = name === "RDE-418D4" ? [] : cold.neighbor_bands ? cold.cold.map(path => [path]) : cold.extensions;
           zeroLines.forEach((paths, i) => {
             for (const path of paths) {
               traces.push(xyTrace(path, {name: `Q${i + 1} = 0 W ${cold.neighbor_bands ? "岭回归线" : "延长线"}`,
@@ -4415,7 +4491,8 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
                 hovertemplate: "%{fullData.name}<extra></extra>"}));
             }
           });
-          cold.neighbor_bands?.forEach((band, i) => {
+          const bands = method === "interpolate" ? cold.neighbor_bands ?? cold.interpolation_bands : null;
+          bands?.forEach((band, i) => {
             for (const path of band.extensions) {
               traces.push(xyTrace(path, {name: `Q${i + 1} = ${band.load_W} W 邻线延长`,
                 line: {color: stageColors[i], width: 2, dash: "dot"},
@@ -4490,7 +4567,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         }
       }
 
-      function switchPanel(machine, name, hz, panel, single) {
+      function switchPanel(machine, name, hz, panel, single, method) {
         document.title = name + " · CryoMap";
         element("title").textContent = name + " 制冷图谱";
         element("chart-frequency").textContent = hz + " Hz";
@@ -4505,15 +4582,17 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         const cold = Boolean(panel.low_temperature);
         const neighbors = panel.low_temperature?.neighbor_bands;
         document.querySelectorAll(".cold-dual").forEach(item => { item.hidden = single || !cold; });
-        element("neighbor-legend").hidden = !neighbors;
+        element("neighbor-legend").hidden = method !== "interpolate" || !(neighbors ?? panel.low_temperature?.interpolation_bands);
+        element("zero-line-label").parentElement.hidden = single || !cold || name === "RDE-418D4";
         element("zero-line-label").textContent = neighbors ? "0 W 取点拟合线" : "零负荷延长线";
         map.toggleAttribute("data-queryable", cold);
         element("query-hint").textContent = cold ? "输入温度或点击图谱。" : "输入温度即可定位工况。";
         element("range-rule").textContent = single
           ? "按原厂线段读数，断段连接最近端点，同温度多值取范围中值。下表为原厂标记。"
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
-            panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。" +
-            (neighbors ? `低温域外按拟合 0 W 线判区，一级在 0–${neighbors[0].load_W} W、二级在 0–${neighbors[1].load_W} W 之间按温差插值。超出邻线支持范围时显示 —。` : "");
+            panel.contour_tolerance_K + " K 时直接读取标注值。其他点按所选方法计算。" +
+            (method === "fit" ? "域内使用拟合公式，低温域外按判区归零，另一级拟合为负时也归零并提示。"
+              : "一级沿水平方向、二级沿竖直方向在相邻原厂线间插值。比例为从低负荷端到工况点的温差占全段的百分比。低温域外仅在 0 W 与最低非零线的支持范围内估算，缺少邻线时显示 —。");
         element("rules").textContent = single ? "取值规则与原厂标记" : "取值规则与拟合公式";
         showParameters(panel, single);
       }
@@ -4525,15 +4604,17 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         const name = unit?.name ?? machine.name;
         const hz = unit?.hz ?? key;
         const panel = machine.panels[hz];
-        const panelKey = key + ":" + hz;
+        const method = unit?.method ?? element("map-method").querySelector("input:checked").value;
+        const panelKey = key + ":" + hz + ":" + method;
         const single = machine.stages === 1;
         if (unit) {
+          element("map-method").querySelector('input[value="' + method + '"]').checked = true;
           for (const radio of element("map-hz").querySelectorAll("input")) {
             radio.checked = Number(radio.value) === hz;
           }
         }
         if (selected !== panelKey) {
-          switchPanel(machine, name, hz, panel, single);
+          switchPanel(machine, name, hz, panel, single, method);
           temperatures.forEach((input, i) => {
             input.value = unit ? (unit.inputs[i]?.value ?? "") : (panel.example_T_K[i] ?? "");
           });
@@ -4545,7 +4626,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         }
         element("fit-legend").hidden = single || !showFit.checked;
         const point = temperatures.slice(0, machine.stages).map(input => input.valueAsNumber);
-        const evaluation = evaluate(point, panel, name, hz);
+        const evaluation = evaluate(point, panel, name, hz, method);
         outputs.forEach((output, i) => {
           output.value = evaluation.values?.[i] ?? "—";
           sources[i].textContent = readingSource(evaluation, i);
@@ -4555,10 +4636,39 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           ? "等待输入" : evaluation.note;
 
         const compact = map.clientWidth < 470;
-        const chart = chartTraces(panel, single, compact);
+        const chart = chartTraces(panel, single, compact, name, method);
         const [baseX, baseY] = panel.axis_limits;
         const [xRange, yRange] = panel.preview_axis_limits ?? panel.axis_limits;
         const [x, y] = [point[0], single ? evaluation.loads?.[0] : point[1]];
+        const ratios = element("ratios");
+        ratios.replaceChildren();
+        evaluation.spans?.forEach((span, i) => {
+          if (!span) return;
+          const {low, high, fraction} = span;
+          const stage = i ? "Q₂" : "Q₁";
+          const color = colorOf("stage" + (i + 1));
+          const percent = (fraction * 100).toFixed(1) + "%";
+          const at = t => i ? [x, t] : [t, y];
+          for (const end of [low, high]) {
+            chart.traces.push(xyTrace([at(end.t), [x, y]], {
+              name: stage + " 插值 " + end.q + " W", mode: "lines+markers",
+              line: {color, width: 3, dash: end === low ? "solid" : "dot"},
+              marker: {color, size: [8, 0]},
+              hovertemplate: stage + " · " + end.q + " W · " + end.t.toFixed(3) + " K<extra></extra>"}));
+          }
+          const left = x > (xRange[0] + xRange[1]) / 2;
+          const above = y < (yRange[0] + yRange[1]) / 2;
+          chart.annotations.push({x, y, text: stage + " " + percent, showarrow: false,
+            xanchor: left ? "right" : "left", xshift: left ? -12 : 12,
+            yshift: (above ? 1 : -1) * (20 + i * 24), bgcolor: colorOf("solid"),
+            borderpad: 3, font: {color, size: compact ? 11 : 13}});
+          const row = document.createElement("div");
+          row.style.color = color;
+          row.style.setProperty("--fraction", percent);
+          row.textContent = stage + " · " + low.t.toFixed(3) + " → " + high.t.toFixed(3) + " K　" +
+            low.q + " + (" + high.q + " − " + low.q + ") × " + (fraction * 100).toFixed(3) + "% ≈ " + evaluation.values[i] + " W";
+          ratios.append(row);
+        });
         if (evaluation.loads) {
           chart.traces.push(xyTrace([[xRange[0], y], [x, y], [x, yRange[0]]],
             {name: "坐标投影", hoverinfo: "skip", line: {color: "#8f70b9", width: 1.2, dash: "dot"}}));
@@ -4598,6 +4708,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       }
 
       element("selector-label").textContent = comparing ? "机组" : "运行频率";
+      options(element("map-method"), "method");
       if (comparing) {
         buildFleet();
       } else {

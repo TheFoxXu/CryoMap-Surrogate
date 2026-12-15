@@ -233,11 +233,11 @@ const section = html.match(/<script id="map-data" type="application\/json">(.*?)
 const data = JSON.parse(section);
 const source = html.match(/<script>\s*(\/\* Loadmap forward calculations\.[\s\S]*?)<\/script>/)[1];
 const emitted = vm.runInNewContext(source + "\ncalculateOperatingLoad");
-const answers = jobs.map(({machine, hz, point, unit}) => {
+const answers = jobs.map(({machine, hz, point, unit, method}) => {
   const panel = unit ? data.machines[data.fleet[unit - 1]].panels[hz] : data.panels[hz];
   if (unit && machine !== data.fleet[unit - 1]) throw Error("incorrect fleet order");
-  const result = emitted(point, panel, machine, hz);
-  if (JSON.stringify(result) !== JSON.stringify(calculateOperatingLoad(point, panel, machine, hz))) {
+  const result = emitted(point, panel, machine, hz, method);
+  if (JSON.stringify(result) !== JSON.stringify(calculateOperatingLoad(point, panel, machine, hz, method))) {
     throw Error("the generated HTML uses a stale JavaScript calculator");
   }
   return result;
@@ -337,6 +337,41 @@ def test_fleet_frequency_matches_individual_maps(hz, check_javascript):
             for i, (name, point) in enumerate(zip(fleet["fleet"], points, strict=True), 1)]
     for job, result in zip(jobs, check_javascript(path, jobs), strict=True):
         assert_equivalent(result, predict_operating_load(job["machine"], hz, *job["point"]))
+
+
+@pytest.mark.parametrize("machine,hz,inside,outside,expected", [
+    ("RDE-418D4", 50, [65, 12], [28.682, 3.2], 0.814984369),
+    ("RDE-418D4", 60, [65, 12], [29, 2.5], 0.185371292),
+    ("RDK-408S", 50, [55, 12], [22, 8], 0.546413952),
+    ("RDK-408S", 60, [55, 12], [22, 8], 1.109125686),
+])
+def test_viewer_methods(machine, hz, inside, outside, expected, check_javascript):
+    jobs = [dict(machine=machine, hz=hz, point=point, method=method)
+            for point in (inside, outside) for method in ("interpolate", "fit")]
+    chart, fit, cold, cold_fit = check_javascript(PREVIEW / f"{machine}.html", jobs)
+    assert chart["sources"] == ["chart_interpolation"] * 2
+    assert fit["sources"] == ["in_domain_fit"] * 2
+    assert cold["Q1_W"] == 0 and cold["Q2_W"] == pytest.approx(expected)
+    for result, point in [(chart, inside), (cold, outside)]:
+        for i, span in enumerate(result["spans"]):
+            if span is None:
+                assert result["sources"][i] == "zeroed"
+                continue
+            low, high = span["low"], span["high"]
+            ratio = (point[i] - low["t"]) / (high["t"] - low["t"])
+            assert 0 < ratio < 1 and span["fraction"] == pytest.approx(ratio)
+            assert result[f"Q{i+1}_W"] == pytest.approx(low["q"] + ratio * (high["q"] - low["q"]))
+    assert cold_fit["Q1_W"] == 0
+    assert cold_fit["Q2_W"] == max(0, cold_fit["Q2_raw_W"])
+    assert ("Q2_negative_fit" in cold_fit["warnings"]) == (cold_fit["Q2_raw_W"] < 0)
+
+
+def test_viewer_interpolation_requires_bracketing_lines(check_javascript):
+    jobs = [dict(machine="RDK-408S", hz=50, point=[25, 8], method="interpolate"),
+            dict(machine="RDK-408S", hz=50, point=[25, 14.3], method="interpolate")]
+    inside, outside = check_javascript(PREVIEW / "RDK-408S.html", jobs)
+    assert inside["Q2_W"] is None and "Q2_missing_contours" in inside["warnings"]
+    assert outside["Q2_W"] is None and "Q2_above_neighbor_band" in outside["warnings"]
 
 
 def test_single_viewer_has_only_pdf_curve_data():

@@ -22,13 +22,15 @@
   </picture>
 </a>
 
-<p align="center"><sub>RDK-408S　·　50 Hz　·　一级 55 K → 52.21 W　·　二级 12 K → 12.57 W</sub></p>
+<p align="center"><sub>RDK-408S　·　50 Hz　·　拟合法　·　一级 55 K → 52.21 W　·　二级 12 K → 12.57 W</sub></p>
 
 ## 查询制冷量
 
 在[在线图谱](https://thefoxxu.github.io/rdk408s-loadmap/)选择机组，输入温度或点击曲线图即可读数。页面跟随系统切换浅色和深色。每台机组独立选择 **50 Hz / 60 Hz**，默认 50 Hz。图谱只切换当前机组，汇总表按各台实际频率和输入温度计算。
 
-[五台机组汇总表](https://thefoxxu.github.io/rdk408s-loadmap/#fleet-summary)按实际输入温度加总。温区名称只表示分组，缺少读数时会标出对应机组。
+双级机每台独立选择**插值法**（默认）或**拟合法**，域内外均生效。插值时图上标出两端和工况点，图下列出温差比例与冷量算式。缺少邻线时显示「—」。低温域外选择拟合时，负值归零并提示。RDK-400B 固定原厂直读。
+
+[五台机组汇总表](https://thefoxxu.github.io/rdk408s-loadmap/#fleet-summary)按实际输入温度加总。实际平均温度为组内对应冷头温度的算术平均值，缺一项就显示「—」。冷量仍按各台读数求和。
 
 | 温区 | 计入冷头 | 机型 |
 | --- | --- | --- |
@@ -37,7 +39,7 @@
 | **3.2 K** | 第 1、3 台二级 | RDE-418D4 |
 
 > [!NOTE]
-> 原厂图外的低温估算尚未经实机验证。请查看每级读数来源和警告，尤其是 RDE-418D4 两种频率和 RDK-408S 60 Hz 的邻线估算。[适用范围](docs/limitations.md) · [区域图与工况对照](docs/low_temperature_validation.md)
+> 原厂图外的低温估算尚未经实机验证。请查看每级读数来源和警告，特别留意邻线支持范围和负值归零提示。[适用范围](docs/limitations.md) · [区域图与工况对照](docs/low_temperature_validation.md)
 
 <details>
 <summary><strong>离线使用与 Python 调用</strong></summary>

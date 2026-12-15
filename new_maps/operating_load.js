@@ -60,6 +60,33 @@ function marginsAt(point, edges) {
   return edges.map((path, i) => point[i] - boundaryAt(point, path, i));
 }
 
+function interpolate(t, low, high) {
+  const fraction = Math.min(1, (t - low.t) / (high.t - low.t));
+  return {low, high, fraction, load: low.q + fraction * (high.q - low.q)};
+}
+
+// Hold the other stage temperature fixed. Only intersect real PDF segments,
+// including contours whose points run in descending temperature order.
+function interpolateChart(point, panel, i) {
+  const axis = 1 - i;
+  let low, high;
+  const curves = panel.source_curves.filter(c => c.stage === i + 1).sort((a, b) => a.load_W - b.load_W);
+  for (const [index, curve] of curves.entries()) {
+    for (let j = 1; j < curve.xy.length; j++) {
+      const a = curve.xy[j - 1], b = curve.xy[j];
+      if (a[axis] === b[axis]) continue;
+      const r = (point[axis] - a[axis]) / (b[axis] - a[axis]);
+      if (r < 0 || r > 1) continue;
+      const t = a[i] + r * (b[i] - a[i]);
+      const hit = {t, q: curve.load_W, index};
+      if (t < point[i] && (!low || t > low.t)) low = hit;
+      if (t > point[i] && (!high || t < high.t)) high = hit;
+    }
+  }
+  if (low && high && high.index === low.index + 1) return interpolate(point[i], low, high);
+  return null;
+}
+
 function estimateNeighbor(point, band, margin, i) {
   const t = point[1 - i];
   const width = boundaryAt(point, band.line, i) - (point[i] - margin);
@@ -69,7 +96,9 @@ function estimateNeighbor(point, band, margin, i) {
   if (!supports(band.source_ranges_K[1])) return [null, "neighbor_unavailable", "neighbor_line_support_exceeded"];
   if (width <= 0) return [null, "neighbor_unavailable", "invalid_neighbor_order"];
   if (margin > width + 1e-9) return [null, "neighbor_unavailable", "above_neighbor_band"];
-  return [band.load_W * Math.min(1, margin / width), "neighbor_estimate", null];
+  const zero = point[i] - margin;
+  const span = interpolate(point[i], {t: zero, q: 0}, {t: zero + width, q: band.load_W});
+  return [span.load, "neighbor_estimate", null, span];
 }
 
 function rawLoads(point, panel) {
@@ -120,7 +149,7 @@ function readSingleCurve(panel, t) {
   return [q, hits.length > 1 ? "segment_midpoint" : hits.length ? "manufacturer_curve" : "segment_gap"];
 }
 
-function calculateOperatingLoad(point, panel, machine, frequency) {
+function calculateOperatingLoad(point, panel, machine, frequency, method) {
   const single = Boolean(panel.knot_T_K);
   const result = {
     machine, frequency_Hz: Number(frequency), T1_K: point[0], T2_K: point[1] ?? null,
@@ -152,6 +181,16 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
     raw = rawLoads(point, panel);
     ({loads, sources} = readChart(point, panel, raw));
     Object.assign(result, {status: "ok", in_calibration_domain: true});
+    if (method === "interpolate") {
+      result.spans = sources.map((source, i) => {
+        if (source === "manufacturer_curve") return null;
+        const span = interpolateChart(point, panel, i);
+        loads[i] = span?.load ?? null;
+        sources[i] = span ? "chart_interpolation" : "neighbor_unavailable";
+        if (!span) result.warnings.push(`Q${i + 1}_missing_contours`);
+        return span;
+      });
+    }
   } else {
     if (!cold || point.some(t => t <= 0)) return result;
     const margins = marginsAt(point, cold.cold);
@@ -168,13 +207,26 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
         result.warnings.push(`Q${i + 1}_boundary_model_conflict`);
       }
     });
-    if (cold.neighbor_bands) {
-      const stages = cold.neighbor_bands.map((band, i) => estimateNeighbor(point, band, margins[i], i));
+    // Explicit viewer choices override the historical Python-compatible default.
+    const bands = cold.neighbor_bands ?? cold.interpolation_bands;
+    if (method === "interpolate" || (!method && cold.neighbor_bands)) {
+      const stages = bands.map((band, i) => estimateNeighbor(point, band, margins[i], i));
       stages.forEach(([, , warning], i) => {
         if (warning) result.warnings.push(`Q${i + 1}_${warning}`);
       });
+      if (method) result.spans = stages.map(stage => stage[3] ?? null);
       return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], Q1_W: stages[0][0], Q2_W: stages[1][0],
         clipped: stages.map(([, source]) => source === "zeroed"), sources: stages.map(([, source]) => source)};
+    }
+    if (method === "fit") {
+      raw.forEach((q, i) => {
+        if (q < 0) result.warnings.push(`Q${i + 1}_negative_fit`);
+        if (margins[i] > 1e-9 && q > panel.load_limits_W[i][1]) result.warnings.push(`Q${i + 1}_outside_chart_load`);
+      });
+      const clipped = raw.map((q, i) => q < 0 || margins[i] <= 1e-9);
+      return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], clipped,
+        Q1_W: clipped[0] ? 0 : raw[0], Q2_W: clipped[1] ? 0 : raw[1],
+        sources: clipped.map(zero => zero ? "zeroed" : "outside_fit")};
     }
     const depth = edge.distance - tolerance;
     const width = cold.transition_K;

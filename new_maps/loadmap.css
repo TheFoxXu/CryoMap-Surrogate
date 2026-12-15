@@ -135,8 +135,8 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
 .fleet { margin-top: 20px; overflow: hidden; scroll-margin-top: 12px; }
 .fleet-head { padding: 20px 24px 16px; }
 .fleet-heading { justify-content: space-between; flex-wrap: wrap; }
-#fleet-frequency .frequencies { max-width: 172px; margin: auto; }
-#fleet-frequency .frequencies span { font-size: 14px; padding: 8px 1px; white-space: nowrap; }
+.fleet .frequencies { max-width: 172px; margin: auto; }
+.fleet .frequencies span { font-size: 14px; padding: 8px 1px; white-space: nowrap; }
 .fleet-head p { margin-top: 5px; }
 .fleet-scroll { overflow-x: auto; }
 .fleet table { min-width: 850px; table-layout: fixed; font-size: 15px; text-align: center; }
@@ -151,7 +151,13 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
 .fleet output { font-weight: 650; color: var(--stage1); font-size: 17px; }
 #fleet-q2 output { color: var(--stage2); }
 #fleet-status td, .level-status { color: var(--muted); font-size: 13px; }
-.level-totals table { min-width: 570px; }
+.level-totals table { min-width: 730px; }
+.mean-temperature { font-weight: 600; }
+#ratios div::before {
+  content: ""; display: inline-block; width: 88px; height: 6px; border-radius: 6px; margin-right: 10px; vertical-align: middle;
+  background: linear-gradient(to right, currentColor var(--fraction), var(--track) var(--fraction));
+}
+#ratios:not(:empty) { background: var(--field); border-radius: 12px; margin: 0 12px 10px; padding: 8px 12px; font-size: 13px; line-height: 1.8; font-variant-numeric: tabular-nums; }
 .level-totals output { color: var(--ink); }
 @media (min-width: 941px) {
   main { grid-template-columns: 326px minmax(0,1fr); }
