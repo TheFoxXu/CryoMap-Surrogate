@@ -4461,7 +4461,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         return {type: "scatter", mode: "lines", x: points.map(p => p[0]), y: points.map(p => p[1]), ...settings};
       }
 
-      function chartTraces(panel, single, compact, name, method) {
+      function chartTraces(panel, single, compact, method) {
         const cold = panel.low_temperature;
         const stageColors = [colorOf("stage1"), colorOf("stage2")];
         if (single) {
@@ -4483,10 +4483,10 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
                 hoveron: "fills", hovertemplate: "区域 " + region + "<extra></extra>"}));
             }
           }
-          const zeroLines = name === "RDE-418D4" ? [] : cold.neighbor_bands ? cold.cold.map(path => [path]) : cold.extensions;
+          const zeroLines = cold.neighbor_bands ? [] : cold.extensions;
           zeroLines.forEach((paths, i) => {
             for (const path of paths) {
-              traces.push(xyTrace(path, {name: `Q${i + 1} = 0 W ${cold.neighbor_bands ? "岭回归线" : "延长线"}`,
+              traces.push(xyTrace(path, {name: `Q${i + 1} = 0 W 延长线`,
                 line: {color: stageColors[i], width: 1.8, dash: "dash"},
                 hovertemplate: "%{fullData.name}<extra></extra>"}));
             }
@@ -4583,8 +4583,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         const neighbors = panel.low_temperature?.neighbor_bands;
         document.querySelectorAll(".cold-dual").forEach(item => { item.hidden = single || !cold; });
         element("neighbor-legend").hidden = method !== "interpolate" || !(neighbors ?? panel.low_temperature?.interpolation_bands);
-        element("zero-line-label").parentElement.hidden = single || !cold || name === "RDE-418D4";
-        element("zero-line-label").textContent = neighbors ? "0 W 取点拟合线" : "零负荷延长线";
+        element("zero-line-label").parentElement.hidden = single || !cold || Boolean(neighbors);
         map.toggleAttribute("data-queryable", cold);
         element("query-hint").textContent = cold ? "输入温度或点击图谱。" : "输入温度即可定位工况。";
         element("range-rule").textContent = single
@@ -4636,7 +4635,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           ? "等待输入" : evaluation.note;
 
         const compact = map.clientWidth < 470;
-        const chart = chartTraces(panel, single, compact, name, method);
+        const chart = chartTraces(panel, single, compact, method);
         const [baseX, baseY] = panel.axis_limits;
         const [xRange, yRange] = panel.preview_axis_limits ?? panel.axis_limits;
         const [x, y] = [point[0], single ? evaluation.loads?.[0] : point[1]];
