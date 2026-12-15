@@ -3,127 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgyPSIuODUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzUzZTRmYyIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMDk4MWZjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDQ0MmRkIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2EpIiBkPSJNMzIgMEM1OCAwIDY0IDYgNjQgMzJTNTggNjQgMzIgNjQgMCA1OCAwIDMyIDYgMCAzMiAwIi8+CiAgPGcgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBvcGFjaXR5PSIuNSIgZD0iTTEyIDI5QzI4IDI5IDI3IDEyIDQzIDEyIi8+CiAgICA8cGF0aCBkPSJNMTIgNDBDMzMgNDAgMzAgMjIgNTIgMjIiLz4KICAgIDxwYXRoIG9wYWNpdHk9Ii43IiBkPSJNMjAgNTFDMzggNTEgMzUgMzQgNTIgMzQiLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMSIgcj0iNSIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg==">
   <title>制冷机交互式 Loadmap</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #17283a;
-      --muted: #536579;
-      --border: #dce4eb;
-      --stage1: #0072b2;
-      --stage2: #a4401b;
-      --marker: #6d39b8;
-      font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-width: 300px; color: var(--ink); background: #eef3f7; }
-    .shell { max-width: 1450px; margin: 0 auto; padding: 2.1rem 2.25rem 2.4rem; }
-    header { margin-bottom: 1.6rem; }
-    h1 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: -.04em; line-height: 1.18; }
-    main { display: grid; grid-template-columns: minmax(290px, 320px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; }
-    .controls { padding: 1.3rem; }
-    h2 { margin: 0; font-size: 1.12rem; font-weight: 700; }
-    fieldset { margin: 1.2rem 0; padding: 0; border: 0; }
-    legend, .field label { margin-bottom: .45rem; font-size: .9rem; font-weight: 650; display: block; }
-    .frequencies { display: flex; gap: .3rem; padding: .25rem; background: #edf3f7; border-radius: 9px; }
-    .frequencies label { flex: 1; position: relative; cursor: pointer; }
-    .frequencies input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-    .frequencies span { display: block; text-align: center; border-radius: 6px; padding: .48rem .5rem; font-weight: 650; color: var(--muted); }
-    .frequencies input:checked + span { background: #fff; color: #145980; box-shadow: 0 1px 4px #22384b24; }
-    .frequencies input:focus-visible + span, summary:focus-visible { outline: 2px solid #0072b2; outline-offset: 2px; }
-    .field { margin-bottom: .85rem; }
-    .measure { display: flex; align-items: center; gap: .5rem; padding: 0 .7rem; border: 1px solid #cad7e2; border-radius: 8px; }
-    .measure:focus-within { outline: 2px solid #0072b2; outline-offset: 1px; }
-    .measure input { width: 100%; min-width: 0; padding: .6rem 0; font: inherit; color: var(--ink); background: transparent; border: 0; outline: 0; }
-    .measure span { color: var(--muted); font-size: .88rem; }
-    .hint { margin: .55rem 0 1.2rem; font-size: .88rem; line-height: 1.55; color: var(--muted); }
-    .results { border-top: 1px solid var(--border); padding-top: 1.1rem; }
-    .readings { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-top: .75rem; }
-    .reading { background: #f4f8fc; padding: .7rem .65rem .75rem; border-radius: 8px; }
-    .reading:nth-child(2) { background: #fcf5ef; }
-    .reading label { display: block; color: var(--muted); font-size: .84rem; margin-bottom: .25rem; }
-    .reading output { font-size: clamp(1.15rem, 2vw, 1.65rem); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--stage1); }
-    .reading:nth-child(2) output { color: var(--stage2); }
-    .reading span { font-size: .85rem; color: var(--muted); }
-    .reading small { display: block; min-height: 1.2em; margin-top: .3rem; color: var(--muted); font-size: .78rem; }
-    #status { margin: .85rem 0 0; min-height: 2.8em; font-size: .88rem; line-height: 1.55; color: var(--muted); }
-    #status[data-state="warning"] { color: #963712; }
-    .plot-card { min-width: 0; overflow: hidden; }
-    .plot-head { padding: 1.15rem 1.35rem .15rem; }
-    .plot-head h2 { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
-    #chart-frequency { color: #155e87; font-size: .95rem; font-variant-numeric: tabular-nums; }
-    #loadmap { width: 100%; height: clamp(390px, 58vh, 640px); }
-    .map-legend { display: flex; flex-wrap: wrap; column-gap: 1rem; row-gap: .5rem; padding: .15rem 1.35rem 1.05rem; color: var(--muted); font-size: .85rem; }
-    .map-legend span { white-space: nowrap; display: inline-flex; align-items: center; gap: .38rem; }
-    .line { width: 1.25rem; border-top: 2px solid currentColor; }
-    .line.first { color: var(--stage1); }
-    .line.second { color: #c04f23; }
-    .line.dashed { border-top-style: dashed; }
-    .dot { height: .65rem; width: .65rem; border-radius: 50%; background: var(--marker); }
-    details { border-top: 1px solid var(--border); padding: .8rem 1.35rem .95rem; font-size: .88rem; color: var(--muted); }
-    summary { cursor: pointer; font-weight: 650; color: var(--ink); }
-    details p { margin: .65rem 0 .5rem; line-height: 1.55; }
-    table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: min(100%, 490px); }
-    th, td { border-bottom: 1px solid var(--border); padding: .29rem .5rem; text-align: right; }
-    th:first-child, td:first-child { text-align: left; }
-    @media (max-width: 880px) {
-      .shell { padding: 1.5rem; }
-      main { grid-template-columns: minmax(240px, 275px) minmax(0, 1fr); gap: 1rem; }
-    }
-    @media (max-width: 700px) {
-      .shell { padding: 1.1rem .8rem 1.4rem; }
-      main { grid-template-columns: minmax(0, 1fr); }
-      #loadmap { height: 410px; }
-      .plot-head, .map-legend, details { padding-left: .9rem; padding-right: .9rem; }
-    }
-  
-    [hidden] { display: none !important; }
-    .source-label { display: block; margin-bottom: .45rem; font-size: .9rem; font-weight: 650; }
-    .measure select { width: 100%; padding: .6rem 0; border: 0; outline: 0; color: inherit; background: #fff; font: inherit; }
-    .machine-rig { margin: .55rem 0 0; }
-    .readings.single { grid-template-columns: 1fr; }
-    .map-legend .fitted { border-top-style: dotted; }
-    .map-legend .source-marker { background: var(--stage1); }
-    .map-legend .region-key { display: inline-block; width: .8em; height: .8em; border-radius: 2px; }
-    #loadmap[data-queryable] .nsewdrag { cursor: crosshair; }
-    .settings { display: flex; align-items: center; gap: .4rem; margin: .65rem 0; }
-    #fleet-jump { white-space: nowrap; color: #145980; }
-    .fleet { margin-top: 1.25rem; overflow: hidden; }
-    .fleet-head { padding: 1.15rem 1.35rem .8rem; }
-    .fleet-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.2rem; }
-    .fleet-heading .frequencies { width: 12rem; }
-    .fleet-head p { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
-    .fleet-scroll { overflow-x: auto; }
-    .fleet table { width: 100%; min-width: 740px; table-layout: fixed; }
-    .fleet th, .fleet td { padding: .6rem .75rem; text-align: left; vertical-align: middle; }
-    .fleet thead th { background: #edf4fa; }
-    .fleet tbody th { background: #f4f8fc; }
-    .fleet tr > :first-child { position: sticky; left: 0; width: 9rem; z-index: 1; }
-    .fleet .selected-unit { background: #dcecf8; }
-    .fleet tbody tr:last-child > * { border-bottom: 0; }
-    .fleet button { padding: .2rem .5rem; border: 1px solid #b7ccdd; border-radius: 6px; background: #fff; color: #145980; font: inherit; font-weight: 650; cursor: pointer; }
-    .fleet button[aria-pressed="true"] { border-color: var(--stage1); }
-    .fleet input { width: 100%; min-width: 0; padding: .42rem .5rem; border: 1px solid #b7ccdd; border-radius: 6px; color: var(--ink); font: inherit; }
-    .fleet :is(input, button):focus-visible { outline: 2px solid var(--stage1); outline-offset: 2px; }
-    .fleet output { font-weight: 700; color: var(--stage1); }
-    #fleet-q2 output { color: var(--stage2); }
-    #fleet-status td, .level-status { color: var(--muted); font-size: .82rem; }
-    #fleet-status td[data-state="warning"], .level-status[data-state="warning"] { color: #963712; }
-    .fleet.level-totals table { min-width: 470px; }
-    .level-totals td, .level-totals th { overflow-wrap: anywhere; }
-    @media (max-width: 700px) { .fleet tr > :first-child { width: 6.6rem; } }
-  </style>
+  <style>:root {
+  color-scheme: light dark;
+  --ink: #161922;
+  --muted: #5c6576;
+  --blue: #0067dc;
+  --stage1: #076be0;
+  --stage2: #c64c0e;
+  --marker: #8651ed;
+  --grid: #95acc82e;
+  --axis: #9eaec4;
+  --border: #7088ab30;
+  --card: #ffffffde;
+  --solid: #fff;
+  --field: #eef2f8;
+  --track: #dde4eeaa;
+  --selected: #fff;
+  --first: #e6f2ff;
+  --second: #fff0e5;
+  --warning: #a04006;
+  --canvas: #f3f6fb;
+  --sky: #a0dcff88;
+  --lilac: #cfc2ff80;
+  --ice: #95efea50;
+  --shadow: 0 8px 32px #254c8210, 0 2px 6px #254c8205;
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f2f5fa;
+    --muted: #aab6c9;
+    --blue: #73b8ff;
+    --stage1: #65b5ff;
+    --stage2: #ffa064;
+    --marker: #c697ff;
+    --axis: #55647d;
+    --grid: #a6b6d629;
+    --border: #c2d8ff21;
+    --card: #171d2bea;
+    --solid: #191f2c;
+    --field: #262f40;
+    --track: #080e1a88;
+    --selected: #394456;
+    --first: #113256;
+    --second: #412c26;
+    --warning: #ffb77e;
+    --canvas: #090e18;
+    --sky: #1657a475;
+    --lilac: #53328f66;
+    --ice: #0d766e42;
+    --shadow: 0 12px 32px #0002;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 10% 0%, var(--sky), transparent 48%),
+              radial-gradient(ellipse at 90% 5%, var(--lilac), transparent 48%),
+              radial-gradient(ellipse at 60% 55%, var(--ice), transparent 55%), var(--canvas);
+  background-attachment: fixed;
+}
+.shell { max-width: 1400px; margin: auto; padding: 30px clamp(16px, 4vw, 60px) 50px; }
+header, nav, h1, h2, .measure, .fleet-heading, .settings, .map-legend, .map-legend span {
+  display: flex; align-items: center; gap: 10px;
+}
+header { margin-bottom: 24px; justify-content: space-between; }
+h1, h2, p, fieldset { margin: 0; }
+h1 { font-size: 28px; letter-spacing: -.055em; }
+h1 img { width: 44px; height: 44px; filter: drop-shadow(0 5px 8px #006bed2b); }
+h2 { font-size: 19px; letter-spacing: -.025em; line-height: 1.32; }
+h2 svg { width: 21px; height: 21px; color: var(--blue); }
+nav { border-radius: 32px; padding: 5px; gap: 2px; background: var(--card); box-shadow: var(--shadow); }
+nav a { padding: 9px 15px; font-size: 14px; font-weight: 550; color: var(--ink); border-radius: 22px; text-decoration: none; }
+nav a:hover, nav a:focus-visible { color: var(--blue); background: var(--first); }
+main { display: grid; grid-template-columns: minmax(292px, 316px) minmax(0,1fr); gap: 20px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 26px; box-shadow: var(--shadow); }
+.controls { padding: 24px; }
+fieldset { min-width: 0; border: 0; padding: 0; margin-top: 18px; }
+legend, .field label, .source-label { display: block; padding: 0; margin-bottom: 7px; font-size: 14px; font-weight: 550; }
+.frequencies { display: flex; background: var(--track); border-radius: 13px; padding: 4px; }
+.frequencies label { flex: 1; position: relative; cursor: pointer; }
+.frequencies input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.frequencies span { display: block; color: var(--muted); text-align: center; padding: 7px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+.frequencies input:checked + span { color: var(--ink); background: var(--selected); box-shadow: 0 2px 5px #17284a1a, 0 0 1px #17284a33; }
+input, select, button { font: inherit; color: inherit; }
+.measure, .fleet input[type=number] { border: 1px solid transparent; border-radius: 13px; background: var(--field); padding: 0 12px; }
+.measure span { color: var(--muted); font-size: 14px; }
+.measure input, .measure select { width: 100%; min-width: 0; height: 44px; outline: none; border: 0; padding: 0; background: transparent; font-weight: 550; }
+.measure input, .fleet input[type=number] { appearance: textfield; }
+input::-webkit-inner-spin-button { appearance: none; }
+input::placeholder { color: var(--muted); font-weight: 400; }
+.measure:focus-within, .frequencies input:focus-visible + span, .fleet :is(button,input[type=number]):focus-visible,
+summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, transparent); outline-offset: 1px; }
+.temps, .readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px,1fr)); gap: 10px; margin-top: 18px; }
+.field { min-width: 0; }
+.hint, #status, .fleet-head p, details, .map-legend { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.hint, #status { margin-top: 8px; }
+.results { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 18px; }
+.readings { margin-top: 12px; }
+.reading { padding: 12px; background: var(--first); color: var(--stage1); border-radius: 16px; }
+#second-reading { color: var(--stage2); background: var(--second); }
+.reading label, .reading small { display: block; font-size: 13px; font-weight: 550; }
+.reading output { font-size: clamp(22px, 1.9vw, 26px); font-weight: 650; letter-spacing: -.04em; }
+.reading span { font-size: 13px; }
+.reading small { font-size: 12px; margin-top: 3px; color: var(--muted); }
+.reading small:empty { display: none; }
+[data-state="warning"] { color: var(--warning) !important; }
+.plot-card { overflow: hidden; align-self: stretch; display: flex; flex-direction: column; }
+.plot-head { padding: 22px 25px 0; }
+#chart-frequency { margin-left: auto; color: var(--blue); background: var(--first); border-radius: 20px; font-size: 14px; padding: 6px 13px; }
+#loadmap { width: 100%; height: clamp(370px, 46vh, 550px); flex: auto; }
+#loadmap[data-queryable] .nsewdrag { cursor: crosshair; }
+.map-legend { flex-wrap: wrap; gap: 6px 12px; padding: 0 24px 16px; }
+.map-legend span { white-space: nowrap; gap: 5px; }
+.line { width: 19px; border-top: 2px solid currentColor; }
+.first { color: var(--stage1); }
+.second { color: var(--stage2); }
+.dashed { border-top-style: dashed; }
+.fitted { border-top-style: dotted; }
+.dot, .region-key { width: 10px; height: 10px; border-radius: 3px; }
+.dot { background: var(--marker); border-radius: 50%; }
+.source-marker { background: var(--stage1); }
+details { padding: 0 24px; border-top: 1px solid var(--border); overflow-x: auto; }
+summary { display: flex; align-items: center; justify-content: space-between; font-size: 14px; padding: 14px 0; font-weight: 550; color: var(--blue); cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+details[open] summary::after { transform: rotate(225deg); }
+details p, .settings { margin-bottom: 12px; }
+.settings { margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+th, td { padding: 8px; border-bottom: 1px solid var(--border); }
+.fleet { margin-top: 20px; overflow: hidden; scroll-margin-top: 12px; }
+.fleet-head { padding: 20px 24px 16px; }
+.fleet-heading { justify-content: space-between; flex-wrap: wrap; }
+.fleet-heading .frequencies { width: 192px; }
+.fleet-head p { margin-top: 5px; }
+.fleet-scroll { overflow-x: auto; }
+.fleet table { min-width: 790px; table-layout: fixed; font-size: 15px; text-align: center; }
+.fleet th, .fleet td { padding: 11px 12px; }
+.fleet tr > :first-child { position: sticky; left: 0; z-index: 1; width: 145px; text-align: left; padding-left: 24px; background: var(--solid); }
+.fleet thead th, .fleet thead th:first-child { background: var(--field); }
+.fleet th { font-size: 14px; font-weight: 550; }
+.fleet tbody tr:last-child > * { border: 0; }
+.fleet button { border: 0; border-radius: 20px; padding: 6px 20px; background: var(--selected); color: var(--blue); cursor: pointer; font-weight: 650; }
+.fleet button[aria-pressed=true], .fleet button:hover { color: white; background: #076dee; }
+.fleet input[type=number] { width: 100%; text-align: center; padding: 9px; font-size: 16px; }
+.fleet output { font-weight: 650; color: var(--stage1); font-size: 17px; }
+#fleet-q2 output { color: var(--stage2); }
+#fleet-status td, .level-status { color: var(--muted); font-size: 13px; }
+.level-totals table { min-width: 570px; }
+.level-totals output { color: var(--ink); }
+@media (min-width: 941px) {
+  main { grid-template-columns: 326px minmax(0,1fr); }
+}
+@media (max-width: 800px) {
+  .shell { padding: 18px 12px 30px; }
+  header { margin: 0 4px 16px; }
+  h1 { font-size: 22px; gap: 7px; }
+  h1 img { width: 36px; height: 36px; }
+  nav { gap: 0; padding: 3px; }
+  nav a { font-size: 13px; padding: 8px 9px; }
+  main { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .card { border-radius: 22px; }
+  .controls, .fleet-head { padding: 17px; }
+  .plot-head { padding: 16px 16px 0; }
+  .map-legend, details { padding-inline: 16px; }
+  .fleet { margin-top: 14px; }
+  .fleet tr > :first-child { width: 106px; padding: 10px; }
+  .fleet-heading .frequencies { width: 100%; }
+  #loadmap { height: 350px; }
+  .readings, .temps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .readings.single, .temps:has([hidden]) { grid-template-columns: 1fr; }
+  .controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .controls > * { grid-column: 1/-1; margin: 0; min-width: 0; }
+  .controls legend, .controls .source-label { float: left; width: 78px; margin: 12px 0 0; }
+  .controls fieldset .measure, .controls .frequencies { margin-left: 78px; }
+  .controls .machine-rig { clear: both; text-align: right; margin-top: 4px; }
+  #query-hint { font-size: 12px; }
+  .results { padding-top: 12px; }
+  .results h2 { display: none; }
+  .readings { margin-top: 0; }
+  .reading { padding: 9px 13px; }
+  .measure { padding: 0 8px; gap: 4px; }
+  .frequencies span { font-size: 14px; padding: 8px 1px; }
+  .measure select { font-size: 16px; }
+  #map-title { font-size: 16px; gap: 6px; }
+  #chart-frequency { font-size: 13px; padding: 5px 9px; white-space: nowrap; }
+}
+@media (max-width: 395px) {
+  nav a { padding-inline: 6px; }
+}
+@media (max-width: 350px) {
+  header { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .frequencies span, nav a, .fleet button { transition: background .18s, color .18s; }
+}
+</style>
 </head>
 <body>
   <div class="shell">
-    <header><h1 id="title">制冷机交互式 Loadmap</h1></header>
+    <header>
+      <h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgyPSIuODUiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzUzZTRmYyIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMDk4MWZjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNDQ0MmRkIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2EpIiBkPSJNMzIgMEM1OCAwIDY0IDYgNjQgMzJTNTggNjQgMzIgNjQgMCA1OCAwIDMyIDYgMCAzMiAwIi8+CiAgPGcgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+CiAgICA8cGF0aCBvcGFjaXR5PSIuNSIgZD0iTTEyIDI5QzI4IDI5IDI3IDEyIDQzIDEyIi8+CiAgICA8cGF0aCBkPSJNMTIgNDBDMzMgNDAgMzAgMjIgNTIgMjIiLz4KICAgIDxwYXRoIG9wYWNpdHk9Ii43IiBkPSJNMjAgNTFDMzggNTEgMzUgMzQgNTIgMzQiLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMSIgcj0iNSIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg==" alt="">CryoMap</h1>
+      <nav id="fleet-jump" aria-label="页内导航" hidden>
+        <a href="#fleet-summary">机组汇总</a>
+        <a href="#fleet-level-totals">温区合计</a>
+      </nav>
+    </header>
     <main>
       <section class="controls card" aria-labelledby="conditions">
-        <h2 id="conditions">输入工况</h2>
+        <h2 id="conditions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M12 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg>输入工况</h2>
         <fieldset id="frequency-field" hidden>
-          <legend>运行频率（全部机组）</legend>
+          <legend>运行频率</legend>
           <div class="frequencies" id="map-hz"></div>
         </fieldset>
         <fieldset>
@@ -131,17 +229,19 @@
           <div class="measure"><select id="selector"></select></div>
           <p class="hint machine-rig" id="rig"></p>
         </fieldset>
-        <div class="field">
-          <label id="first-label" for="t1">一级温度 T₁（K）</label>
-          <div class="measure"><input id="t1" type="number" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
+        <div class="temps">
+          <div class="field">
+            <label id="first-label" for="t1">一级温度 T₁</label>
+            <div class="measure"><input id="t1" aria-describedby="unit-k" type="number" placeholder="—" inputmode="decimal" step="any"><span id="unit-k">K</span></div>
+          </div>
+          <div class="field" id="second-field">
+            <label for="t2">二级温度 T₂</label>
+            <div class="measure"><input id="t2" aria-describedby="unit-k" type="number" placeholder="—" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
+          </div>
         </div>
-        <div class="field" id="second-field">
-          <label for="t2">二级温度 T₂（K）</label>
-          <div class="measure"><input id="t2" type="number" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
-        </div>
-        <p class="hint"><span id="query-hint">输入温度即可定位工况。</span> <a id="fleet-jump" href="#fleet-summary" hidden>查看汇总表</a></p>
+        <p class="hint" id="query-hint"></p>
         <section class="results" aria-labelledby="results-title">
-          <h2 id="results-title">热负荷</h2>
+          <h2 id="results-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>热负荷</h2>
           <div class="readings" id="readings">
             <div class="reading"><label id="first-reading" for="q1">一级 Q₁</label><output id="q1" for="t1 t2" aria-describedby="q1-source">—</output> <span>W</span><small id="q1-source"></small></div>
             <div class="reading" id="second-reading"><label for="q2">二级 Q₂</label><output id="q2" for="t1 t2" aria-describedby="q2-source">—</output> <span>W</span><small id="q2-source"></small></div>
@@ -150,7 +250,7 @@
         </section>
       </section>
       <section class="plot-card card" aria-labelledby="map-title">
-        <div class="plot-head"><h2 id="map-title">制冷功率图谱 <span id="chart-frequency"></span></h2></div>
+        <div class="plot-head"><h2 id="map-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg><span id="title"></span><span id="chart-frequency"></span></h2></div>
         <div id="loadmap" role="group" aria-label="制冷功率图谱"></div>
         <div class="map-legend" aria-label="图例">
           <span data-dual><i class="line first" aria-hidden="true"></i>一级 Q₁</span>
@@ -168,7 +268,7 @@
           <span><i class="dot" aria-hidden="true"></i>输入工况</span>
         </div>
         <details>
-          <summary>取值规则与拟合公式</summary>
+          <summary id="rules">取值规则与拟合公式</summary>
           <p id="range-rule"></p>
           <p id="formula-rule" data-dual>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。表中系数显示 9 位有效数字，计算使用完整精度。</p>
           <table id="coefficients" aria-label="模型参数">
@@ -182,7 +282,7 @@
     <section id="fleet-summary" class="fleet card" aria-labelledby="fleet-title" hidden>
       <div class="fleet-head">
         <div class="fleet-heading">
-          <h2 id="fleet-title">五台制冷机功率汇总</h2>
+          <h2 id="fleet-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 10h18M9 10v10M15 10v10"/></svg>五台制冷机功率汇总</h2>
           <div class="frequencies" id="fleet-hz" role="radiogroup" aria-label="汇总表运行频率"></div>
         </div>
         <p>切换频率会保留温度并重算全部机组。点击机组编号查看图谱。</p>
@@ -4063,11 +4163,13 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       const comparing = Boolean(data.machines);
       const units = new Map();
       const levelRows = [];
-      const markerColor = "#6d39b8";
+      const theme = window.matchMedia("(prefers-color-scheme: dark)");
+      const styles = getComputedStyle(document.documentElement);
+      const colorOf = name => styles.getPropertyValue("--" + name).trim();
       const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
       const report = value => value == null ? "—" : (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
       const degreeNames = ["", "一次", "二次", "三次"];
-      const regionColors = {A: "#b6cbb6", B: "#c7b8d7", C: "#dfc39e"};
+      const regionColors = {A: "#78d7bd", B: "#b3a0f5", C: "#ffb069"};
       for (const [region, color] of Object.entries(regionColors)) {
         element("region-" + region.toLowerCase()).style.backgroundColor = color;
       }
@@ -4195,6 +4297,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
             input.id = "fleet-input-" + key + "-" + (i + 1);
             input.type = "number";
             input.step = "any";
+            input.placeholder = "—";
             input.inputMode = "decimal";
             input.setAttribute("aria-label", label + " " + stage + "温度 (K)");
             input.addEventListener("input", () => {
@@ -4272,8 +4375,9 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
 
       function chartTraces(panel, single, compact) {
         const cold = panel.low_temperature;
+        const stageColors = [colorOf("stage1"), colorOf("stage2")];
         if (single) {
-          const color = data.stage_colors[0];
+          const color = stageColors[0];
           const raw = panel.raw_segments.flatMap(([a, b]) => [a, b, [null, null]]);
           const hover = "%{x:.3f} K · %{y:.3f} W<extra>%{fullData.name}</extra>";
           return {annotations: [], traces: [
@@ -4287,7 +4391,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           for (const [region, polygons] of Object.entries(cold.regions)) {
             for (const path of polygons) {
               traces.push(xyTrace(path, {name: "区域 " + region, fill: "toself",
-                fillcolor: regionColors[region], opacity: 0.55, line: {width: 0},
+                fillcolor: regionColors[region], opacity: theme.matches ? 0.28 : 0.42, line: {width: 0},
                 hoveron: "fills", hovertemplate: "区域 " + region + "<extra></extra>"}));
             }
           }
@@ -4295,24 +4399,24 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           zeroLines.forEach((paths, i) => {
             for (const path of paths) {
               traces.push(xyTrace(path, {name: `Q${i + 1} = 0 W ${cold.neighbor_bands ? "岭回归线" : "延长线"}`,
-                line: {color: data.stage_colors[i], width: 1.8, dash: "dash"},
+                line: {color: stageColors[i], width: 1.8, dash: "dash"},
                 hovertemplate: "%{fullData.name}<extra></extra>"}));
             }
           });
           cold.neighbor_bands?.forEach((band, i) => {
             for (const path of band.extensions) {
               traces.push(xyTrace(path, {name: `Q${i + 1} = ${band.load_W} W 邻线延长`,
-                line: {color: data.stage_colors[i], width: 2, dash: "dot"},
+                line: {color: stageColors[i], width: 2, dash: "dot"},
                 hovertemplate: "%{fullData.name}<extra></extra>"}));
             }
           });
         }
-        const outline = xyTrace(panel.outline_K, {fill: "toself", fillcolor: "#edf4fa",
+        const outline = xyTrace(panel.outline_K, {fill: "toself", fillcolor: theme.matches ? "#1e3350" : "#e6f1ff",
           line: {width: 0}, hoverinfo: "skip", name: "图谱适用域"});
         traces.unshift(outline);
         const annotations = [];
         for (const curve of panel.source_curves) {
-          const color = data.stage_colors[curve.stage - 1];
+          const color = stageColors[curve.stage - 1];
           const stage = curve.stage === 1 ? "一级" : "二级";
           const boundary = panel.load_limits_W[curve.stage - 1].includes(curve.load_W);
           const name = `${stage} ${curve.load_W} W`;
@@ -4325,6 +4429,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
             : lowest ? {xshift: 7, xanchor: "left"} : {xshift: -7, xanchor: "right"});
           annotations.push({x: curve.label_K[0], y: curve.label_K[1], yanchor: "middle",
             ...label, text: curve.load_W + " W", showarrow: false,
+            ...(compact && curve.stage === 1 && lowest ? {yshift: 15} : {}),
             font: {size: compact ? 10 : 12, color}});
         }
         if (showFit.checked) {
@@ -4332,7 +4437,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
             for (const path of curve.paths) {
               const stage = curve.stage === 1 ? "一级" : "二级";
               traces.push(xyTrace(path, {name: `${stage}模型 ${curve.load_W} W`, opacity: 0.67,
-                line: {color: data.stage_colors[curve.stage - 1], width: 1.4, dash: "dot"},
+                line: {color: stageColors[curve.stage - 1], width: 1.4, dash: "dot"},
                 hovertemplate: "T₁ %{x:.3f} K<br>T₂ %{y:.3f} K<extra>%{fullData.name}</extra>"}));
             }
           }
@@ -4374,12 +4479,13 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       }
 
       function switchPanel(machine, name, hz, panel, single) {
-        document.title = element("title").textContent = name + " 交互式 Loadmap";
+        document.title = name + " · CryoMap";
+        element("title").textContent = name + " 制冷图谱";
         element("chart-frequency").textContent = hz + " Hz";
         element("rig").textContent = machine.compressor + " 压缩机 · " + machine.helium_lines_m + " m 氦气管路";
         element("second-field").hidden = element("second-reading").hidden = single;
         element("readings").classList.toggle("single", single);
-        element("first-label").textContent = single ? "温度 T（K）" : "一级温度 T₁（K）";
+        element("first-label").textContent = single ? "温度 T" : "一级温度 T₁";
         element("first-reading").textContent = single ? "制冷功率 Q" : "一级 Q₁";
         outputs[0].setAttribute("for", single ? "t1" : "t1 t2");
         document.querySelectorAll("[data-dual]").forEach(item => { item.hidden = single; });
@@ -4396,6 +4502,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。" +
             (neighbors ? "低温侧按岭回归 0 W 线判区，并在一级 0–20 W、二级 0–1.8 W 邻线间估算。" : "");
+        element("rules").textContent = single ? "取值规则与原厂标记" : "取值规则与拟合公式";
         showParameters(panel, single);
       }
 
@@ -4427,7 +4534,8 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           sources[i].textContent = readingSource(evaluation, i);
         });
         status.dataset.state = evaluation.warning ? "warning" : "ready";
-        status.textContent = evaluation.note;
+        status.textContent = point.every(Number.isNaN) && !temperatures.some(input => input.validity.badInput)
+          ? "等待输入" : evaluation.note;
 
         const compact = map.clientWidth < 470;
         const chart = chartTraces(panel, single, compact);
@@ -4440,15 +4548,16 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           const readings = evaluation.loads.map((q, i) =>
             (q == null ? "—" : evaluation.values[i] + " W") + "（" + readingSource(evaluation, i) + "）");
           chart.traces.push(xyTrace([[x, y]], {name: "输入工况", mode: "markers",
-            marker: {size: 13, color: markerColor, line: {color: "#fff", width: 2.5}},
+            marker: {size: 13, color: colorOf("marker"), line: {color: colorOf("solid"), width: 2.5}},
             hovertemplate: "输入工况<br>" + (single ? "T %{x:.2f} K" : "T₁ %{x:.2f} K · T₂ %{y:.2f} K") +
               "<br>" + readings.join("<br>") + "<extra></extra>"}));
         }
-        const axes = {gridcolor: "#e8eef3", showline: true, linecolor: "#677e94"};
+        const axes = {gridcolor: colorOf("grid"), showline: true, linecolor: colorOf("axis")};
         return Plotly.react(map, chart.traces, {
           autosize: true, uirevision: `${panelKey}:${x}:${y}`,
-          showlegend: false, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
-          font: {family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', color: "#17283a", size: 13},
+          modebar: {bgcolor: "transparent", color: colorOf("muted"), activecolor: colorOf("blue")},
+          showlegend: false, paper_bgcolor: "transparent", plot_bgcolor: "transparent",
+          font: {family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', color: colorOf("muted"), size: compact ? 11 : 13},
           margin: {l: compact ? 53 : 68, r: compact ? 18 : 30, t: 34, b: 62},
           hovermode: "closest", annotations: chart.annotations,
           xaxis: {...axes, range: xRange, tick0: baseX[0], dtick: compact ? 20 : 10,
@@ -4514,6 +4623,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         scheduleUpdate();
       }));
       showFit.addEventListener("change", scheduleUpdate);
+      theme.addEventListener("change", scheduleUpdate);
       window.addEventListener("resize", scheduleUpdate);
       scheduleUpdate();
     }

@@ -1,20 +1,74 @@
-# CryoMap-Surrogate
+<p align="center">
+  <img src="docs/images/cryomap.svg" width="78" height="78" alt="">
+</p>
 
-从 SHI 原厂矢量 PDF 提取制冷机性能曲线，根据冷头温度估算稳态制冷量。项目覆盖三种机型的 50 Hz 和 60 Hz 工况，保留从原厂标注、取点到模型系数和验证误差的完整记录。
+<h1 align="center">CryoMap</h1>
 
-**[打开五台机组汇总页 ↗](https://thefoxxu.github.io/rdk408s-loadmap/#fleet-summary)** · [下载离线图谱](outputs/figures/low_temperature/loadmaps.zip?raw=true) · [逐步复核 Notebook](notebooks/00_loadmap_walkthrough.ipynb) · [阅读论文 PDF](outputs/pdf/RDK-408S制冷功率拟合.pdf)
+<p align="center">
+  输入冷头温度，查询稳态制冷量。<br>
+  基于 SHI 原厂性能图，支持三款制冷机、两种频率和五台机组汇总。
+</p>
 
-[![点击打开 50 Hz 在线 Loadmap](docs/images/loadmap-preview.png)](https://thefoxxu.github.io/rdk408s-loadmap/)
+<p align="center">
+  <strong><a href="https://thefoxxu.github.io/rdk408s-loadmap/">打开在线图谱 ↗</a></strong>
+  &nbsp; · &nbsp; <a href="outputs/figures/low_temperature/loadmaps.zip?raw=true">下载离线版</a>
+  &nbsp; · &nbsp; <a href="notebooks/00_loadmap_walkthrough.ipynb">运行 Notebook</a>
+  &nbsp; · &nbsp; <a href="outputs/pdf/RDK-408S制冷功率拟合.pdf">阅读论文</a>
+</p>
+
+<a href="https://thefoxxu.github.io/rdk408s-loadmap/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/loadmap-preview-dark.png">
+    <img src="docs/images/loadmap-preview.png" width="100%" alt="CryoMap 在线图谱，RDK-408S 在 50 Hz、55 K 和 12 K 下的查询示例">
+  </picture>
+</a>
+
+<p align="center"><sub>RDK-408S　·　50 Hz　·　一级 55 K → 52.21 W　·　二级 12 K → 12.57 W</sub></p>
+
+## 查询制冷量
+
+在[在线图谱](https://thefoxxu.github.io/rdk408s-loadmap/)选择机组，输入温度或点击曲线图即可读数。页面跟随系统切换浅色和深色。切换 **50 Hz / 60 Hz** 时，五台机组保留各自的温度并一起重算。
+
+[五台机组汇总表](https://thefoxxu.github.io/rdk408s-loadmap/#fleet-summary)按实际输入温度加总。温区名称只表示分组，缺少读数时会标出对应机组。
+
+| 温区 | 计入冷头 | 机型 |
+| --- | --- | --- |
+| **30 K** | 第 1–5 台一级 | 全部机型 |
+| **10 K** | 第 4、5 台二级 | RDK-408S |
+| **3.2 K** | 第 1、3 台二级 | RDE-418D4 |
+
+> [!NOTE]
+> 原厂图外的低温估算尚未经实机验证。请查看每级读数来源和警告，尤其是 RDE-418D4 在 50 Hz 下的邻线估算。[适用范围](docs/limitations.md) · [区域图与工况对照](docs/low_temperature_validation.md)
+
+<details>
+<summary><strong>离线使用与 Python 调用</strong></summary>
+
+解压[离线包](outputs/figures/low_temperature/loadmaps.zip?raw=true)后，用浏览器打开 <code>combined_loadmap_50hz.html</code>。文件名保留了最初的频率，实际可切换 50 Hz 和 60 Hz。
+
+[汇总页 HTML](outputs/figures/low_temperature/combined_loadmap_50hz.html) · [RDK-408S](outputs/figures/low_temperature/RDK-408S.html) · [RDE-418D4](outputs/figures/low_temperature/RDE-418D4.html) · [RDK-400B](outputs/figures/low_temperature/RDK-400B.html)
+
+[安装环境](docs/reproduction.md)后，用 `predict_operating_load` 复算上图。
+
+```python
+from cryocooler import predict_operating_load
+
+result = predict_operating_load("RDK-408S", 50, 55, 12)
+print(result["Q1_W"], result["Q2_W"], result["sources"])
+```
+
+双级机在原厂图内优先按级查线，其余域内位置使用发布模型。研究用 `predict_load` 默认对 RDK-408S 两级都做二次回归，因此结果可能不同。
+
+</details>
 
 ## 按机型查数据
 
-点击机型查看原厂取点表、拟合图、模型系数和误差。双级机分别拟合两个频率，单级机按频率直接读取 PDF 线段。
+点击型号查看原厂取点表、曲线图和计算参数。双级机按频率分别拟合，单级机直接读取 PDF 线段。
 
-| 机型 | 原厂图与拟合数据 | 每个频率的数据 | 计算方法 | 留出误差 |
+| 机型 | 原厂数据 | 取点 | 计算方法 | 留出误差 |
 | --- | --- | ---: | --- | --- |
 | [RDK-408S](cryocoolers/RDK-408S/) | [PDF](cryocoolers/RDK-408S/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-408S/data/processed/fit_samples.csv) | 8 条线 × 50 点 | 一级三次、二级二次 | [整线留出](cryocoolers/RDK-408S/outputs/metrics/holdout_summary.csv) |
 | [RDE-418D4](cryocoolers/RDE-418D4/) | [PDF](cryocoolers/RDE-418D4/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDE-418D4/data/processed/fit_samples.csv) | 11 条线 × 50 点 | 两级二次 | [整线留出](cryocoolers/RDE-418D4/outputs/metrics/holdout_summary.csv) |
-| [RDK-400B](cryocoolers/RDK-400B/) | [PDF](cryocoolers/RDK-400B/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-400B/data/interim/source_curves.csv) | 50 Hz 115 段、60 Hz 116 段 | [单级原厂线段直读](new_maps/README.md#rdk-400b-单级图) | [标记点模型对照](cryocoolers/RDK-400B/outputs/metrics/holdout_summary.csv) |
+| [RDK-400B](cryocoolers/RDK-400B/) | [PDF](cryocoolers/RDK-400B/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-400B/data/interim/source_curves.csv) | 50 Hz 115 段<br>60 Hz 116 段 | [单级原厂线段直读](new_maps/README.md#rdk-400b-单级图) | [标记点对照](cryocoolers/RDK-400B/outputs/metrics/holdout_summary.csv) |
 
 [三机型归档说明](cryocoolers/README.md) · [数据字段与单位](docs/data_dictionary.md) · [原厂来源与许可](docs/references.md)
 
@@ -28,20 +82,6 @@
 4. **检验误差**　[整线留出](src/cryocooler/validation.py)每次删除一条完整曲线，重新拟合并预测被删曲线。内部线和边界线分开报告。
 
 这些误差衡量模型复现原厂图的能力。沿线增加采样点不会增加独立实验次数，实机精度仍需稳态测量验证。[验证方法](docs/methodology.md) · [论文各章代码与图表](outputs/README.md)
-
-## 查询制冷量
-
-[在线汇总页](https://thefoxxu.github.io/rdk408s-loadmap/#fleet-summary)默认 50 Hz，可在图谱或汇总表切换至 60 Hz。五台机组共用所选频率，切换时保留输入温度并重新计算各台冷量和温区合计。第 1、3 台使用 RDE-418D4，第 2 台使用 RDK-400B，第 4、5 台使用 RDK-408S。温区名称表示分组，计算采用实际输入温度。缺少所需冷头的结果时，该组合计留空或显示破折号。
-
-| 30 K 组 | 10 K 组 | 3.2 K 组 |
-| --- | --- | --- |
-| 第 1–5 台一级之和 | 第 4、5 台二级之和 | 第 1、3 台二级之和 |
-
-[汇总页 HTML](outputs/figures/low_temperature/combined_loadmap_50hz.html) · [离线包](outputs/figures/low_temperature/loadmaps.zip?raw=true)包含汇总页和三种机型各自的 50/60 Hz 页面。解压后在浏览器打开 HTML。也可单独下载 [RDK-408S](outputs/figures/low_temperature/RDK-408S.html)、[RDE-418D4](outputs/figures/low_temperature/RDE-418D4.html)、[RDK-400B](outputs/figures/low_temperature/RDK-400B.html)。
-
-**用 Python 对照网页时，请使用 `predict_operating_load`。** 双级机在原厂图内优先按级查线，其余位置使用发布模型。研究用 `predict_load` 默认对 RDK-408S 两级都做二次回归，因此结果可能不同。[安装与调用示例](docs/reproduction.md)
-
-低温域外仅在限定范围内估算。RDE-418D4 的 50 Hz 图使用拟合的 0 W 边界和邻近负荷线。请查看结果来源与警告，域外估算尚未经实机验证。[适用范围](docs/limitations.md) · [区域图与工况对照](docs/low_temperature_validation.md)
 
 ## 代码与复算
 

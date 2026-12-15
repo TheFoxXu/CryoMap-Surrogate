@@ -1,5 +1,6 @@
 """Build the two map workups using the repository's fitting and solver routines."""
 import argparse
+from base64 import b64encode
 import gzip
 from hashlib import sha256
 import json
@@ -438,11 +439,9 @@ def main():
                         help="Build the offline preview from the existing published map artifacts.")
     args = parser.parse_args()
     template = (ROOT / "loadmap_template.html").read_text(encoding="utf-8")
-    reference = ROOT.parent / "scripts" / "loadmap_viewer.html"
-    style = re.search(r"<style>(.*?)</style>", reference.read_text(encoding="utf-8"), re.DOTALL)
-    if style is None:
-        raise ValueError(f"Missing viewer stylesheet in {reference}")
-    template = template.replace("/*__VIEWER_STYLE__*/", style[1])
+    template = template.replace("/*__VIEWER_STYLE__*/", (ROOT / "loadmap.css").read_text(encoding="utf-8"))
+    icon = (ROOT.parent / "docs/images/cryomap.svg").read_bytes()
+    template = template.replace("__ICON__", "data:image/svg+xml;base64," + b64encode(icon).decode())
     template = template.replace("/*__OPERATING_LOAD_SOURCE__*/",
                                 (ROOT / "operating_load.js").read_text(encoding="utf-8"))
     stage_colors = [COLORS[1], COLORS[2]]
@@ -495,7 +494,7 @@ def main():
                 ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "workflow_file_sha256": {name: sha256((ROOT / name).read_bytes()).hexdigest()
                                      for name in ("build_maps.py", "digitize_maps.py", "simulate.py",
-                                                  "loadmap_template.html", "../scripts/loadmap_viewer.html")},
+                                                  "loadmap_template.html", "loadmap.css", "../docs/images/cryomap.svg")},
             "calibration_config": "configs/calibration.yaml",
             "source_path": f"data/raw/{config['source']}",
             "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py",

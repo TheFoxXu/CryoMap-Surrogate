@@ -3,54 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="__ICON__">
   <title>制冷机交互式 Loadmap</title>
-  <style>/*__VIEWER_STYLE__*/
-    [hidden] { display: none !important; }
-    .source-label { display: block; margin-bottom: .45rem; font-size: .9rem; font-weight: 650; }
-    .measure select { width: 100%; padding: .6rem 0; border: 0; outline: 0; color: inherit; background: #fff; font: inherit; }
-    .machine-rig { margin: .55rem 0 0; }
-    .readings.single { grid-template-columns: 1fr; }
-    .map-legend .fitted { border-top-style: dotted; }
-    .map-legend .source-marker { background: var(--stage1); }
-    .map-legend .region-key { display: inline-block; width: .8em; height: .8em; border-radius: 2px; }
-    #loadmap[data-queryable] .nsewdrag { cursor: crosshair; }
-    .settings { display: flex; align-items: center; gap: .4rem; margin: .65rem 0; }
-    #fleet-jump { white-space: nowrap; color: #145980; }
-    .fleet { margin-top: 1.25rem; overflow: hidden; }
-    .fleet-head { padding: 1.15rem 1.35rem .8rem; }
-    .fleet-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.2rem; }
-    .fleet-heading .frequencies { width: 12rem; }
-    .fleet-head p { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
-    .fleet-scroll { overflow-x: auto; }
-    .fleet table { width: 100%; min-width: 740px; table-layout: fixed; }
-    .fleet th, .fleet td { padding: .6rem .75rem; text-align: left; vertical-align: middle; }
-    .fleet thead th { background: #edf4fa; }
-    .fleet tbody th { background: #f4f8fc; }
-    .fleet tr > :first-child { position: sticky; left: 0; width: 9rem; z-index: 1; }
-    .fleet .selected-unit { background: #dcecf8; }
-    .fleet tbody tr:last-child > * { border-bottom: 0; }
-    .fleet button { padding: .2rem .5rem; border: 1px solid #b7ccdd; border-radius: 6px; background: #fff; color: #145980; font: inherit; font-weight: 650; cursor: pointer; }
-    .fleet button[aria-pressed="true"] { border-color: var(--stage1); }
-    .fleet input { width: 100%; min-width: 0; padding: .42rem .5rem; border: 1px solid #b7ccdd; border-radius: 6px; color: var(--ink); font: inherit; }
-    .fleet :is(input, button):focus-visible { outline: 2px solid var(--stage1); outline-offset: 2px; }
-    .fleet output { font-weight: 700; color: var(--stage1); }
-    #fleet-q2 output { color: var(--stage2); }
-    #fleet-status td, .level-status { color: var(--muted); font-size: .82rem; }
-    #fleet-status td[data-state="warning"], .level-status[data-state="warning"] { color: #963712; }
-    .fleet.level-totals table { min-width: 470px; }
-    .level-totals td, .level-totals th { overflow-wrap: anywhere; }
-    @media (max-width: 700px) { .fleet tr > :first-child { width: 6.6rem; } }
-  </style>
+  <style>/*__VIEWER_STYLE__*/</style>
 </head>
 <body>
   <div class="shell">
-    <header><h1 id="title">制冷机交互式 Loadmap</h1></header>
+    <header>
+      <h1><img src="__ICON__" alt="">CryoMap</h1>
+      <nav id="fleet-jump" aria-label="页内导航" hidden>
+        <a href="#fleet-summary">机组汇总</a>
+        <a href="#fleet-level-totals">温区合计</a>
+      </nav>
+    </header>
     <main>
       <section class="controls card" aria-labelledby="conditions">
-        <h2 id="conditions">输入工况</h2>
+        <h2 id="conditions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M12 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg>输入工况</h2>
         <fieldset id="frequency-field" hidden>
-          <legend>运行频率（全部机组）</legend>
+          <legend>运行频率</legend>
           <div class="frequencies" id="map-hz"></div>
         </fieldset>
         <fieldset>
@@ -58,17 +28,19 @@
           <div class="measure"><select id="selector"></select></div>
           <p class="hint machine-rig" id="rig"></p>
         </fieldset>
-        <div class="field">
-          <label id="first-label" for="t1">一级温度 T₁（K）</label>
-          <div class="measure"><input id="t1" type="number" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
+        <div class="temps">
+          <div class="field">
+            <label id="first-label" for="t1">一级温度 T₁</label>
+            <div class="measure"><input id="t1" aria-describedby="unit-k" type="number" placeholder="—" inputmode="decimal" step="any"><span id="unit-k">K</span></div>
+          </div>
+          <div class="field" id="second-field">
+            <label for="t2">二级温度 T₂</label>
+            <div class="measure"><input id="t2" aria-describedby="unit-k" type="number" placeholder="—" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
+          </div>
         </div>
-        <div class="field" id="second-field">
-          <label for="t2">二级温度 T₂（K）</label>
-          <div class="measure"><input id="t2" type="number" inputmode="decimal" step="any"><span aria-hidden="true">K</span></div>
-        </div>
-        <p class="hint"><span id="query-hint">输入温度即可定位工况。</span> <a id="fleet-jump" href="#fleet-summary" hidden>查看汇总表</a></p>
+        <p class="hint" id="query-hint"></p>
         <section class="results" aria-labelledby="results-title">
-          <h2 id="results-title">热负荷</h2>
+          <h2 id="results-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>热负荷</h2>
           <div class="readings" id="readings">
             <div class="reading"><label id="first-reading" for="q1">一级 Q₁</label><output id="q1" for="t1 t2" aria-describedby="q1-source">—</output> <span>W</span><small id="q1-source"></small></div>
             <div class="reading" id="second-reading"><label for="q2">二级 Q₂</label><output id="q2" for="t1 t2" aria-describedby="q2-source">—</output> <span>W</span><small id="q2-source"></small></div>
@@ -77,7 +49,7 @@
         </section>
       </section>
       <section class="plot-card card" aria-labelledby="map-title">
-        <div class="plot-head"><h2 id="map-title">制冷功率图谱 <span id="chart-frequency"></span></h2></div>
+        <div class="plot-head"><h2 id="map-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></svg><span id="title"></span><span id="chart-frequency"></span></h2></div>
         <div id="loadmap" role="group" aria-label="制冷功率图谱"></div>
         <div class="map-legend" aria-label="图例">
           <span data-dual><i class="line first" aria-hidden="true"></i>一级 Q₁</span>
@@ -95,7 +67,7 @@
           <span><i class="dot" aria-hidden="true"></i>输入工况</span>
         </div>
         <details>
-          <summary>取值规则与拟合公式</summary>
+          <summary id="rules">取值规则与拟合公式</summary>
           <p id="range-rule"></p>
           <p id="formula-rule" data-dual>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。表中系数显示 9 位有效数字，计算使用完整精度。</p>
           <table id="coefficients" aria-label="模型参数">
@@ -109,7 +81,7 @@
     <section id="fleet-summary" class="fleet card" aria-labelledby="fleet-title" hidden>
       <div class="fleet-head">
         <div class="fleet-heading">
-          <h2 id="fleet-title">五台制冷机功率汇总</h2>
+          <h2 id="fleet-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 10h18M9 10v10M15 10v10"/></svg>五台制冷机功率汇总</h2>
           <div class="frequencies" id="fleet-hz" role="radiogroup" aria-label="汇总表运行频率"></div>
         </div>
         <p>切换频率会保留温度并重算全部机组。点击机组编号查看图谱。</p>
@@ -163,11 +135,13 @@
       const comparing = Boolean(data.machines);
       const units = new Map();
       const levelRows = [];
-      const markerColor = "#6d39b8";
+      const theme = window.matchMedia("(prefers-color-scheme: dark)");
+      const styles = getComputedStyle(document.documentElement);
+      const colorOf = name => styles.getPropertyValue("--" + name).trim();
       const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
       const report = value => value == null ? "—" : (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
       const degreeNames = ["", "一次", "二次", "三次"];
-      const regionColors = {A: "#b6cbb6", B: "#c7b8d7", C: "#dfc39e"};
+      const regionColors = {A: "#78d7bd", B: "#b3a0f5", C: "#ffb069"};
       for (const [region, color] of Object.entries(regionColors)) {
         element("region-" + region.toLowerCase()).style.backgroundColor = color;
       }
@@ -295,6 +269,7 @@
             input.id = "fleet-input-" + key + "-" + (i + 1);
             input.type = "number";
             input.step = "any";
+            input.placeholder = "—";
             input.inputMode = "decimal";
             input.setAttribute("aria-label", label + " " + stage + "温度 (K)");
             input.addEventListener("input", () => {
@@ -372,8 +347,9 @@
 
       function chartTraces(panel, single, compact) {
         const cold = panel.low_temperature;
+        const stageColors = [colorOf("stage1"), colorOf("stage2")];
         if (single) {
-          const color = data.stage_colors[0];
+          const color = stageColors[0];
           const raw = panel.raw_segments.flatMap(([a, b]) => [a, b, [null, null]]);
           const hover = "%{x:.3f} K · %{y:.3f} W<extra>%{fullData.name}</extra>";
           return {annotations: [], traces: [
@@ -387,7 +363,7 @@
           for (const [region, polygons] of Object.entries(cold.regions)) {
             for (const path of polygons) {
               traces.push(xyTrace(path, {name: "区域 " + region, fill: "toself",
-                fillcolor: regionColors[region], opacity: 0.55, line: {width: 0},
+                fillcolor: regionColors[region], opacity: theme.matches ? 0.28 : 0.42, line: {width: 0},
                 hoveron: "fills", hovertemplate: "区域 " + region + "<extra></extra>"}));
             }
           }
@@ -395,24 +371,24 @@
           zeroLines.forEach((paths, i) => {
             for (const path of paths) {
               traces.push(xyTrace(path, {name: `Q${i + 1} = 0 W ${cold.neighbor_bands ? "岭回归线" : "延长线"}`,
-                line: {color: data.stage_colors[i], width: 1.8, dash: "dash"},
+                line: {color: stageColors[i], width: 1.8, dash: "dash"},
                 hovertemplate: "%{fullData.name}<extra></extra>"}));
             }
           });
           cold.neighbor_bands?.forEach((band, i) => {
             for (const path of band.extensions) {
               traces.push(xyTrace(path, {name: `Q${i + 1} = ${band.load_W} W 邻线延长`,
-                line: {color: data.stage_colors[i], width: 2, dash: "dot"},
+                line: {color: stageColors[i], width: 2, dash: "dot"},
                 hovertemplate: "%{fullData.name}<extra></extra>"}));
             }
           });
         }
-        const outline = xyTrace(panel.outline_K, {fill: "toself", fillcolor: "#edf4fa",
+        const outline = xyTrace(panel.outline_K, {fill: "toself", fillcolor: theme.matches ? "#1e3350" : "#e6f1ff",
           line: {width: 0}, hoverinfo: "skip", name: "图谱适用域"});
         traces.unshift(outline);
         const annotations = [];
         for (const curve of panel.source_curves) {
-          const color = data.stage_colors[curve.stage - 1];
+          const color = stageColors[curve.stage - 1];
           const stage = curve.stage === 1 ? "一级" : "二级";
           const boundary = panel.load_limits_W[curve.stage - 1].includes(curve.load_W);
           const name = `${stage} ${curve.load_W} W`;
@@ -425,6 +401,7 @@
             : lowest ? {xshift: 7, xanchor: "left"} : {xshift: -7, xanchor: "right"});
           annotations.push({x: curve.label_K[0], y: curve.label_K[1], yanchor: "middle",
             ...label, text: curve.load_W + " W", showarrow: false,
+            ...(compact && curve.stage === 1 && lowest ? {yshift: 15} : {}),
             font: {size: compact ? 10 : 12, color}});
         }
         if (showFit.checked) {
@@ -432,7 +409,7 @@
             for (const path of curve.paths) {
               const stage = curve.stage === 1 ? "一级" : "二级";
               traces.push(xyTrace(path, {name: `${stage}模型 ${curve.load_W} W`, opacity: 0.67,
-                line: {color: data.stage_colors[curve.stage - 1], width: 1.4, dash: "dot"},
+                line: {color: stageColors[curve.stage - 1], width: 1.4, dash: "dot"},
                 hovertemplate: "T₁ %{x:.3f} K<br>T₂ %{y:.3f} K<extra>%{fullData.name}</extra>"}));
             }
           }
@@ -474,12 +451,13 @@
       }
 
       function switchPanel(machine, name, hz, panel, single) {
-        document.title = element("title").textContent = name + " 交互式 Loadmap";
+        document.title = name + " · CryoMap";
+        element("title").textContent = name + " 制冷图谱";
         element("chart-frequency").textContent = hz + " Hz";
         element("rig").textContent = machine.compressor + " 压缩机 · " + machine.helium_lines_m + " m 氦气管路";
         element("second-field").hidden = element("second-reading").hidden = single;
         element("readings").classList.toggle("single", single);
-        element("first-label").textContent = single ? "温度 T（K）" : "一级温度 T₁（K）";
+        element("first-label").textContent = single ? "温度 T" : "一级温度 T₁";
         element("first-reading").textContent = single ? "制冷功率 Q" : "一级 Q₁";
         outputs[0].setAttribute("for", single ? "t1" : "t1 t2");
         document.querySelectorAll("[data-dual]").forEach(item => { item.hidden = single; });
@@ -496,6 +474,7 @@
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。" +
             (neighbors ? "低温侧按岭回归 0 W 线判区，并在一级 0–20 W、二级 0–1.8 W 邻线间估算。" : "");
+        element("rules").textContent = single ? "取值规则与原厂标记" : "取值规则与拟合公式";
         showParameters(panel, single);
       }
 
@@ -527,7 +506,8 @@
           sources[i].textContent = readingSource(evaluation, i);
         });
         status.dataset.state = evaluation.warning ? "warning" : "ready";
-        status.textContent = evaluation.note;
+        status.textContent = point.every(Number.isNaN) && !temperatures.some(input => input.validity.badInput)
+          ? "等待输入" : evaluation.note;
 
         const compact = map.clientWidth < 470;
         const chart = chartTraces(panel, single, compact);
@@ -540,15 +520,16 @@
           const readings = evaluation.loads.map((q, i) =>
             (q == null ? "—" : evaluation.values[i] + " W") + "（" + readingSource(evaluation, i) + "）");
           chart.traces.push(xyTrace([[x, y]], {name: "输入工况", mode: "markers",
-            marker: {size: 13, color: markerColor, line: {color: "#fff", width: 2.5}},
+            marker: {size: 13, color: colorOf("marker"), line: {color: colorOf("solid"), width: 2.5}},
             hovertemplate: "输入工况<br>" + (single ? "T %{x:.2f} K" : "T₁ %{x:.2f} K · T₂ %{y:.2f} K") +
               "<br>" + readings.join("<br>") + "<extra></extra>"}));
         }
-        const axes = {gridcolor: "#e8eef3", showline: true, linecolor: "#677e94"};
+        const axes = {gridcolor: colorOf("grid"), showline: true, linecolor: colorOf("axis")};
         return Plotly.react(map, chart.traces, {
           autosize: true, uirevision: `${panelKey}:${x}:${y}`,
-          showlegend: false, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
-          font: {family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', color: "#17283a", size: 13},
+          modebar: {bgcolor: "transparent", color: colorOf("muted"), activecolor: colorOf("blue")},
+          showlegend: false, paper_bgcolor: "transparent", plot_bgcolor: "transparent",
+          font: {family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', color: colorOf("muted"), size: compact ? 11 : 13},
           margin: {l: compact ? 53 : 68, r: compact ? 18 : 30, t: 34, b: 62},
           hovermode: "closest", annotations: chart.annotations,
           xaxis: {...axes, range: xRange, tick0: baseX[0], dtick: compact ? 20 : 10,
@@ -614,6 +595,7 @@
         scheduleUpdate();
       }));
       showFit.addEventListener("change", scheduleUpdate);
+      theme.addEventListener("change", scheduleUpdate);
       window.addEventListener("resize", scheduleUpdate);
       scheduleUpdate();
     }
