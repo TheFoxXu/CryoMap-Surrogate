@@ -1,6 +1,12 @@
 """Repository-relative source and table layout shared with the module exports."""
 from pathlib import Path
 
+# Lowest complete interior whole-contour RMSE among unweighted degrees 1–5.
+PUBLISHED_DEGREES = {
+    "RDK-408S": {50: (3, 2), 60: (2, 2)},
+    "RDE-418D4": {50: (4, 3), 60: (4, 3)},
+}
+
 RDK408S_DATA = Path("cryocoolers/RDK-408S/data")
 RDK408S_PDF = RDK408S_DATA / "raw/capacity_map.pdf"
 RDK408S_DIGITIZATION_QA = Path("outputs/qa/rdk408s_digitization")

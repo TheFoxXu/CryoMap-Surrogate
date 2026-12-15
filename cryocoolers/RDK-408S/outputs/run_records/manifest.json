@@ -17,7 +17,7 @@
     "helium_lines_m": 6
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "b34896fe7767ac278186bb100818c132ffd9ac683e9d663e53d1bd12258e2e6c",
+  "module_builder_sha256": "798f0ce9bcb05335818ee3cbec26a308882b8dde9cef64077993dc3cb2f22bc1",
   "archived_run_manifest": {
     "source_sha256": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
     "config": {
@@ -52,7 +52,7 @@
     }
   },
   "file_sha256": {
-    "README.md": "0fbd4bab814ced7a5f1214456295954c3fb3d43782bff93150702e8b8737fffb",
+    "README.md": "506d516e5599216d2a502159003ea47782ae490d567b4bbe27e9f466d175f9bf",
     "configs/calibration.yaml": "1f6aa9f2852f315831d68f44977837945cbae9eea4b46e1b127c93e1a931901e",
     "data/interim/source_curves.csv": "92e4b2b42c4333b0bc255fcd0e14e382e482d3928f1651d1e308f6df6cd5a17d",
     "data/processed/fit_samples.csv": "3572560c1fd792a7e358cf86c4cef815c4cb30a5ae2ae17170b705b42efbf5f0",
@@ -60,15 +60,15 @@
     "data/processed/pdf_points_50hz.csv": "f49eefc19f02fc63e1240dfe49a4bdbf667b2f99390ce54d241f5b724d50aa02",
     "data/processed/pdf_points_60hz.csv": "1f7636edfedd39bfb8652291040174f7f00e37676a779e4b43bf1a97efa9e929",
     "data/raw/capacity_map.pdf": "aa029891810e3cdc3144216e995be555282f375d0e8500fc26c325dc1f8ee814",
-    "outputs/figures/holdout_errors.png": "9b130542ac746c97b4ca23e9a19c71017fad8b52028b604c55c4d1bb71d436ec",
-    "outputs/figures/loadmap.html": "66deee7b29a956611e4b737adae5ef44ab4f15da313c4df3cc17c6eca8d35edf",
-    "outputs/figures/loadmap.png": "c6704e72032de446aa2abbd919e364855cbe4da27515f1f255188be99feca8c8",
-    "outputs/metrics/heldout_predictions.csv.gz": "afe90f6d0b7396395b97030dd2ba8ed3e3e36b494e07bd7571d00158d41c4788",
-    "outputs/metrics/holdout_summary.csv": "cbc03af4da03c09822b7ad10f08a2c6fe898524ae55acf989bd62217009ae389",
-    "outputs/metrics/reconstruction.csv": "96b844d5c41ce4da554cd105873e43821e7173445deaab5f2a3800ddc68d9ddd",
-    "outputs/metrics/solver_examples.json": "2a5982e6e6bca10fc9ee4f74e09fe26c90c96214d6641bb02c10948fca12aafa",
+    "outputs/figures/holdout_errors.png": "a93fde5130eec8ea0e7cc068df3abbe51762b89746084ae83eb7563d3f677c41",
+    "outputs/figures/loadmap.html": "5e304ebc8e8facfb1639c37dbeba21766bacde626f4ff062b0b88d8987ed2319",
+    "outputs/figures/loadmap.png": "ba848f25e0809605244bf4125381742ef03be20c5f9a3b3a5acc33e2c49bf501",
+    "outputs/metrics/heldout_predictions.csv.gz": "357cd911adb6d06c0e041a4fe12c87f7aaaa2e3a43f23d64a47c26a0e16c0f5d",
+    "outputs/metrics/holdout_summary.csv": "0bc6b81eda88e5087e09fe112b2aa01c5f6ff1f31e672c311ef07ac6202a3365",
+    "outputs/metrics/reconstruction.csv": "13d2278262375fc55c944df94907eabdcf51388bc3e80bcb513b27d2c2ad701d",
+    "outputs/metrics/solver_examples.json": "50b9f74dfd0e942246237dece55402e928b851a66d1e6e4fdbad62e8dfaa7f3f",
     "outputs/models/capacity_map_50hz.json": "2c0317b14e3a864a6fd30da809fee879c570f08dd5988bd8e76b2bc96b2bf2f7",
-    "outputs/models/capacity_map_60hz.json": "c8066eae4545ef2567b38c2f20219829024c9bc0b83c3419103c4361f9c48c1c",
-    "outputs/qa/checks.json": "018467ba22fb5ad727d92124d92464e8930447cb70dd1391177ed2d9165662e6"
+    "outputs/models/capacity_map_60hz.json": "0a887d3dd9fe9cdc9d9e3a4316a6e7c44c6326b1e38258d2fd84d72662ef0b83",
+    "outputs/qa/checks.json": "0f143bce87a275479d72c074852f5fcd450578fc5a7f3be16bb46cd10938e57e"
   }
 }

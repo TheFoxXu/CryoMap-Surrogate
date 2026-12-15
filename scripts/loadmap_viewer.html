@@ -126,7 +126,7 @@
         <details>
           <summary>取值规则与拟合公式</summary>
           <p>按级别分别取值。输入点距该级原厂曲线不超过 <span id="line-tolerance"></span> K 时，读取该线标注值。其他图谱内的点使用拟合公式。</p>
-          <p>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。一级使用三次多项式，二级使用二次多项式。表中系数显示 9 位有效数字，计算使用完整精度。</p>
+          <p>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。50 Hz 一级使用三次式，其余均为二次式。表中系数显示 9 位有效数字，计算使用完整精度。</p>
           <table aria-label="物理温度单位下的多项式系数">
             <thead><tr><th scope="col">多项式项</th><th scope="col">一级 Q₁ 系数</th><th scope="col">二级 Q₂ 系数</th></tr></thead>
             <tbody id="coefficients"></tbody>

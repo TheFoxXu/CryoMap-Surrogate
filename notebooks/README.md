@@ -37,7 +37,7 @@ for index, item in enumerate(paths[78]["items"][0:3]):
 | --- | --- |
 | [01 · PDF 结构](01_pdf_analysis.ipynb) | 文件、页数、图元数量和坐标范围是否符合预期？ |
 | [02 · 数据提取](02_data_extraction.ipynb) | 两级曲线交点和沿线拟合样本分别怎样生成？ |
-| [03 · 二次回归](03_polynomial_regression.ipynb) | 如何展开两级二次方程、正算与反解？查看发布版一级三次拟合请回到 00。 |
+| [03 · 二次回归](03_polynomial_regression.ipynb) | 如何展开两级二次方程、正算与反解？查看发布版分频率拟合请回到 00。 |
 | [04 · 模型验证](04_model_validation.ipynb) | 如何阅读二次回归留出指标和采样密度对比？ |
 
 [原厂中心线](../cryocoolers/RDK-408S/data/interim/source_curves.csv)按顶点记录曲线。[拟合样本](../cryocoolers/RDK-408S/data/processed/fit_samples.csv)每行只有一个已知负荷。[交点表](../cryocoolers/RDK-408S/data/processed/intersections.csv)每行同时给出两级负荷。

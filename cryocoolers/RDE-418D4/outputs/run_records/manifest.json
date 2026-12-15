@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "whole_contour",
-  "module_builder_sha256": "b34896fe7767ac278186bb100818c132ffd9ac683e9d663e53d1bd12258e2e6c",
+  "module_builder_sha256": "798f0ce9bcb05335818ee3cbec26a308882b8dde9cef64077993dc3cb2f22bc1",
   "archived_run_manifest": {
     "model": "RDE-418D4",
     "manufacturer_model": "SRDE-418D4",
@@ -46,20 +46,21 @@
       "plotly": "7.2.0",
       "PyYAML": "6.0.4"
     },
-    "repository_base_commit": "bf75bd5d708da25c7a7c5b31d1e98434b500ac61",
+    "repository_base_commit": "1fec0599bec864c24e67e202ee0c8d3aa66cee97",
     "workflow_file_sha256": {
-      "build_maps.py": "3bcf22dac0740c741fd4d9d06933b1465975b0f3fd554e3d2aaf0e5fc285c86d",
+      "build_maps.py": "ef5a4c1c3b008f436642318c20d237ca0b35b9efcb37f9c1432db4f9564c7608",
       "digitize_maps.py": "ed9ef6bae30846e66374eddbdea7c0a8610236d72ec515d59d27abd3bca73bc1",
-      "simulate.py": "6de80768584db0b872e072d92e485bd7a9c75a13d2849dc431d7b432b4f7afeb",
-      "loadmap_template.html": "9be571ba97f184210849b42dcb832511e132fbcb9418583259d838a5abd43ebd",
-      "../scripts/loadmap_viewer.html": "16ae339facf9c49b403ac7dca5befc79cb059525e820e9564583d05bde384378"
+      "simulate.py": "5c0097643ce600a572eef2dd0aa2c1cf37598712e4b4aaaa142ec14b8a3bb2ce",
+      "loadmap_template.html": "53544e6e740b6827f0897bba6ec3c1ac13e83ac79a41cc4c0bbdea2b9fee6596",
+      "loadmap.css": "12a6ca69eaae490533ee443eba83a14273fcbfbbb8a2619e52a04a9813d89e3a",
+      "../docs/images/cryomap.svg": "3bd3ffa4da63e9c9a5f059b6f54e5cac9577718a402e1a0caff2899a537079fb"
     },
     "calibration_config": "configs/calibration.yaml",
     "source_path": "data/raw/RDE-418D4_Capacity_Map-2.pdf",
     "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py"
   },
   "file_sha256": {
-    "README.md": "580053c317150f567b270347969ada45157056b84e2630ac21d128cfc7bc95cc",
+    "README.md": "b54f74c323781527b7862f2b879a4e79c3f46f9bcf2359095194aabc7c94770c",
     "configs/calibration.yaml": "3de766c2bb5d057d672aef9be6c2cf0ad9f257a6ee49907565e5936354a8cb8b",
     "data/interim/source_curves.csv": "5a98c117d8c9fc0e72bd2c846473f02ffb6ac1c16e7b4e69b6a7716f7bfaa1d5",
     "data/processed/fit_samples.csv": "62c0ad563755b0b0db6d8b2b0b3764899526a04d300ab79e8cd8f63376f80afb",
@@ -67,15 +68,15 @@
     "data/processed/pdf_points_50hz.csv": "b61dc8372c76d54c164b65905c0d7d24c3ce0c244f77880a7585d8b61b42a3d9",
     "data/processed/pdf_points_60hz.csv": "4aaf720b0adb02e6d6b1c245ea7c09191920f382d1b5b6c694fa59c63fb3d2a1",
     "data/raw/capacity_map.pdf": "4c6cc53bbf676f1dad50837778968725f503dca7eae07ef25f0dd0f42a8355fd",
-    "outputs/figures/holdout_errors.png": "bf36c9d3529b483a860ea47d1fec27f45483ffff279fc33b97bc2a5d1a362f57",
-    "outputs/figures/loadmap.html": "9ec2791df5f34c8fd28bc2fe6503fdb1b934568170a99491364988f38adb869f",
-    "outputs/figures/loadmap.png": "27d733537768e9b5edd5cee5c5bf63c652759aa0cf27034259d3ee128518a0a2",
-    "outputs/metrics/heldout_predictions.csv.gz": "3b7bf62ea5b40dda5ae5660b2ee22e48eb3d2175afa4227c53fc7828e07dcdb6",
-    "outputs/metrics/holdout_summary.csv": "d8cb9af8a9d1750d54d6153d1fa23b1536dd4bff0d6ab8198d0581c38796b402",
-    "outputs/metrics/reconstruction.csv": "f75f0c0ca35f26521d32b8a4778ec597f3b4e846bc4a3215ac4503c3e19bf91c",
-    "outputs/metrics/solver_examples.json": "0031ab61d171bf5b00ee63a8c31169865a750178a9ebfc530a8d12ade7ec5680",
-    "outputs/models/capacity_map_50hz.json": "55bd7517d4a13f5d4f5e3930a57ae7491768aa3a45eb833f2723994bce8ac996",
-    "outputs/models/capacity_map_60hz.json": "6b48e3b5682845b66e2df720ae370ea0a6bd2fd4f288ed48984429ed8515169e",
-    "outputs/qa/checks.json": "97b7f5cf18ef5169865fa205680a0ff0dfd75f1ee4aafe0d01a705a97fbeec82"
+    "outputs/figures/holdout_errors.png": "87c86b9b7c9a807999d8e1b7d7c032d4bb107e66b49f8f6f0349420bc2174b9b",
+    "outputs/figures/loadmap.html": "bcfa5ed80c120ce779ef23d36fc9679e8eb7cafde52530f2fe5483151e26581e",
+    "outputs/figures/loadmap.png": "27ddea9e9aa599970452b08de13d34caffb40bae74549ee0cb89c605370cb0f9",
+    "outputs/metrics/heldout_predictions.csv.gz": "3895aa43d3eab3035ffdebd4d18b7252aa6c7cb6c085448e22e0195d769d4f21",
+    "outputs/metrics/holdout_summary.csv": "f81b0c894901f24b139ed9aabb2bd3451e085377ab66a9c7fc705921cce9b76d",
+    "outputs/metrics/reconstruction.csv": "a3e9fb4ac79660c465f10ed4c93d4e2a3c66d270b8c2459065a22cd6776ad5d7",
+    "outputs/metrics/solver_examples.json": "f75fc644832c0644da537a17f0641d6946920a3c82344677d86f0802b8952852",
+    "outputs/models/capacity_map_50hz.json": "776d65d1eab4aeb0706b0db0db12823ee2d46057365d50d2f10104243a01ddab",
+    "outputs/models/capacity_map_60hz.json": "71fc506c5baa0a46c71b57eced1809343ed5c063a1bbc5011254a74423eae20b",
+    "outputs/qa/checks.json": "d0d49fed948d70828f30358ff6a3994744d9c3b402784e82ec7e55b8027d0594"
   }
 }

@@ -26,13 +26,14 @@
     "plotly": "7.2.0",
     "PyYAML": "6.0.4"
   },
-  "repository_base_commit": "bf75bd5d708da25c7a7c5b31d1e98434b500ac61",
+  "repository_base_commit": "1fec0599bec864c24e67e202ee0c8d3aa66cee97",
   "workflow_file_sha256": {
-    "build_maps.py": "3bcf22dac0740c741fd4d9d06933b1465975b0f3fd554e3d2aaf0e5fc285c86d",
+    "build_maps.py": "ef5a4c1c3b008f436642318c20d237ca0b35b9efcb37f9c1432db4f9564c7608",
     "digitize_maps.py": "ed9ef6bae30846e66374eddbdea7c0a8610236d72ec515d59d27abd3bca73bc1",
-    "simulate.py": "6de80768584db0b872e072d92e485bd7a9c75a13d2849dc431d7b432b4f7afeb",
-    "loadmap_template.html": "9be571ba97f184210849b42dcb832511e132fbcb9418583259d838a5abd43ebd",
-    "../scripts/loadmap_viewer.html": "16ae339facf9c49b403ac7dca5befc79cb059525e820e9564583d05bde384378"
+    "simulate.py": "5c0097643ce600a572eef2dd0aa2c1cf37598712e4b4aaaa142ec14b8a3bb2ce",
+    "loadmap_template.html": "53544e6e740b6827f0897bba6ec3c1ac13e83ac79a41cc4c0bbdea2b9fee6596",
+    "loadmap.css": "12a6ca69eaae490533ee443eba83a14273fcbfbbb8a2619e52a04a9813d89e3a",
+    "../docs/images/cryomap.svg": "3bd3ffa4da63e9c9a5f059b6f54e5cac9577718a402e1a0caff2899a537079fb"
   },
   "calibration_config": "configs/calibration.yaml",
   "source_path": "data/raw/RDE-418D4_Capacity_Map-2.pdf",

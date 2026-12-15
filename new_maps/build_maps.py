@@ -27,6 +27,7 @@ from shapely.geometry import LineString, Point, Polygon
 from cryocooler.digitize import XY, intersections, sampled
 from cryocooler.figures import COLORS, INK, SETTINGS, linear_fit_errorbar_figure, save_figure
 from cryocooler.models import Domain, Polynomial, PolynomialPair
+from cryocooler.module_data import PUBLISHED_DEGREES
 from cryocooler.neighbor_band import add_neighbor_bands
 from cryocooler.operating import OperatingMap
 from cryocooler.validation import (
@@ -275,14 +276,20 @@ def run_dual(config, pdf, folder):
             with gzip.GzipFile(fileobj=target, mode="wb", mtime=0) as compressed:
                 compressed.write(points.to_csv(index=False).encode("utf-8"))
 
-        pair = PolynomialPair(polynomials[1][2], polynomials[2][2])
+        degrees = PUBLISHED_DEGREES["RDE-418D4"][frequency]
+        pair = PolynomialPair(polynomials[1][degrees[0]], polynomials[2][degrees[1]])
+        selected = [f"poly{degree}" for degree in degrees]
+        method = "_".join(selected)
+        interior = cv.query("strategy == 'contours' and split == 'interior'").set_index(["stage", "model"])
         rmse = cv.query("model == 'poly2' and strategy == 'contours' and split == 'interior'")
         domain = Domain(chart.outline, DOMAIN_TOLERANCE_K)
         model = {
             "manufacturer_model": config["manufacturer_model"], "frequency_Hz": frequency,
             "compressor": config["compressor"], "helium_lines_m": config["helium_lines_m"],
             "source_sha256": config["sha256"], "source_page": config["source_page"],
-            "selected_model": "poly2",
+            "selected_model": method,
+            "selected_interior_cv_rmse_W": [interior.loc[(i, name), "RMSE_W"]
+                                             for i, name in enumerate(selected, 1)],
             "outline_K": list(chart.outline.exterior.coords),
             "geometry_tolerance_K": domain.tolerance_K,
             "polynomials": {f"poly{degree}": [polynomials[stage][degree].serialize() for stage in (1, 2)]
@@ -292,12 +299,13 @@ def run_dual(config, pdf, folder):
             "poly2_interior_cv_rmse_W": rmse.sort_values("stage").RMSE_W.tolist(),
             "poly2_mc_coefficients": [],
         }
+        model["polynomials"][method] = [model["polynomials"][name][i] for i, name in enumerate(selected)]
         write_json(folder / "outputs/models" / f"capacity_map_{frequency}hz.json", model)
         write_json(qa_dir / "physics_audit.json", regional_physics(pair, domain, 151))
         fitted = model_contours(pair, domain, (range(10, 80, 20), (3, 7.5, 12.5, 17.5)))
         panels[frequency] = {
-            "model": "poly2", "outline_K": model["outline_K"], "source_curves": curves,
-            "fit_curves": fitted, "polynomials": model["polynomials"]["poly2"],
+            "model": method, "outline_K": model["outline_K"], "source_curves": curves,
+            "fit_curves": fitted, "polynomials": model["polynomials"][method],
             "geometry_tolerance_K": domain.tolerance_K,
             "contour_tolerance_K": CONTOUR_TOLERANCE_K,
             "load_limits_W": [[0, 80], [0, 20]], "axis_limits": chart.axes.limits.tolist(),
@@ -482,7 +490,7 @@ def main():
             }
             example = examples[frequency]
             if config["stages"] == 2:
-                example["no_in_domain_root"] = reverse(machine, frequency, [0.0, 0.0])
+                example["no_in_domain_root"] = reverse(machine, frequency, [0.0, 20.0])
                 assert example["no_in_domain_root"]["status"] == "no_in_domain_root_found"
             assert example["forward"]["status"] == example["reverse"]["status"] == "ok"
             assert example["outside_temperature"]["status"] == "outside_calibration_domain"

@@ -63,12 +63,12 @@ print(result["Q1_W"], result["Q2_W"], result["sources"])
 
 ## 按机型查数据
 
-点击型号查看原厂取点表、曲线图和计算参数。双级机按频率分别拟合，单级机直接读取 PDF 线段。
+点击型号查看原厂取点表、曲线图和计算参数。双级机按频率和级别，在一至五次等权多项式中选取内部整线留出 RMSE 最低的模型。418D4 一级在部分区域随温度升高预测冷量反而下降，网页会提示用户对照插值结果。[适用范围](docs/limitations.md)
 
 | 机型 | 原厂数据 | 取点 | 计算方法 | 留出误差 |
 | --- | --- | ---: | --- | --- |
-| [RDK-408S](cryocoolers/RDK-408S/) | [PDF](cryocoolers/RDK-408S/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-408S/data/processed/fit_samples.csv) | 8 条线 × 50 点 | 一级三次、二级二次 | [整线留出](cryocoolers/RDK-408S/outputs/metrics/holdout_summary.csv) |
-| [RDE-418D4](cryocoolers/RDE-418D4/) | [PDF](cryocoolers/RDE-418D4/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDE-418D4/data/processed/fit_samples.csv) | 11 条线 × 50 点 | 两级二次 | [整线留出](cryocoolers/RDE-418D4/outputs/metrics/holdout_summary.csv) |
+| [RDK-408S](cryocoolers/RDK-408S/) | [PDF](cryocoolers/RDK-408S/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-408S/data/processed/fit_samples.csv) | 8 条线 × 50 点 | 50 Hz 一级三次、二级二次，60 Hz 两级二次 | [整线留出](cryocoolers/RDK-408S/outputs/metrics/holdout_summary.csv) |
+| [RDE-418D4](cryocoolers/RDE-418D4/) | [PDF](cryocoolers/RDE-418D4/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDE-418D4/data/processed/fit_samples.csv) | 11 条线 × 50 点 | 一级四次、二级三次 | [整线留出](cryocoolers/RDE-418D4/outputs/metrics/holdout_summary.csv) |
 | [RDK-400B](cryocoolers/RDK-400B/) | [PDF](cryocoolers/RDK-400B/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-400B/data/interim/source_curves.csv) | 50 Hz 115 段<br>60 Hz 116 段 | [单级原厂线段直读](new_maps/README.md#rdk-400b-单级图) | [标记点对照](cryocoolers/RDK-400B/outputs/metrics/holdout_summary.csv) |
 
 [三机型归档说明](cryocoolers/README.md) · [数据字段与单位](docs/data_dictionary.md) · [原厂来源与许可](docs/references.md)

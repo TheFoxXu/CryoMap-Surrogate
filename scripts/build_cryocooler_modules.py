@@ -12,7 +12,7 @@ from cryocooler.figures import COLORS, INK, SETTINGS, plt
 from cryocooler.models import Polynomial, PolynomialPair
 from cryocooler.module_data import (
     CURVE_COLUMNS, FIT_COLUMNS, FIT_SAMPLES, INTERSECTIONS, NODE_COLUMNS, RDK408S_DIGITIZATION_QA,
-    RDK408S_PDF, SOURCE_CURVES,
+    PUBLISHED_DEGREES, RDK408S_PDF, SOURCE_CURVES,
 )
 from cryocooler.validation import contour_error_bars, regional_physics
 
@@ -22,7 +22,13 @@ FREQUENCIES = (50, 60)
 ORIGINAL = "RDK-408S"
 SINGLE = "RDK-400B"
 MODELS = (ORIGINAL, SINGLE, "RDE-418D4")
-SELECTED_METHODS = {ORIGINAL: ("poly3", "poly2"), SINGLE: ("pdf_segments",), "RDE-418D4": ("poly2", "poly2")}
+
+
+def selected_methods(machine, hz):
+    if machine == SINGLE:
+        return ("pdf_segments",)
+    return tuple(f"poly{degree}" for degree in PUBLISHED_DEGREES[machine][hz])
+
 
 XY = ["T1_K", "T2_K"]
 TEMPERATURE_LABELS = {"T1_K": "一级温度 (K)", "T2_K": "二级温度 (K)"}
@@ -102,7 +108,7 @@ def metric_tables(study, model):
 
 def model_record(study, machine, hz):
     archived = read_json(study / "outputs/models" / f"capacity_map_{hz}hz.json")
-    methods = SELECTED_METHODS[machine]
+    methods = selected_methods(machine, hz)
     method = "_".join(dict.fromkeys(methods))
     if machine == SINGLE:
         domain = {"type": "interval", "temperature_K": archived["domain_K"], "tolerance_K": 0}
@@ -177,7 +183,7 @@ def mixed_408s_cases(study, hz, model, cases, interior_rmse):
     return solved, regional_physics(pair, capacity.domain, grid)
 
 
-def mixed_408s_error_figure(predictions, destination):
+def selected_error_figure(machine, predictions, destination):
     bars = contour_error_bars(predictions[predictions.selected_for_module])
     with plt.rc_context(SETTINGS):
         fig, axes = plt.subplots(2, 2, figsize=(7.1, 5.1), sharey="col", layout="constrained")
@@ -190,11 +196,11 @@ def mixed_408s_error_figure(predictions, destination):
             ax.axhline(0, color=INK, lw=.65, ls="--")
             ax.errorbar(positions, points.bias_W, yerr=points.residual_sd_W, fmt="o",
                         color=COLORS[stage], ms=3.6, capsize=3, lw=1)
-            degree = "cubic" if stage == 1 else "quadratic"
+            degree = {2: "quadratic", 3: "cubic", 4: "quartic"}[PUBLISHED_DEGREES[machine][hz][stage - 1]]
             ax.set(xticks=positions, xticklabels=[f"{q:g}" for q in points.held_load_W],
                    xlim=(-.48, len(points) - .52))
             ax.set_title(f"{hz} Hz  |  Stage {stage} ({degree})", loc="left")
-        fig.suptitle("RDK-408S  |  Held-out contour mean error ± 1 SD")
+        fig.suptitle(f"{machine}  |  Held-out contour mean error ± 1 SD")
         fig.supylabel("Predicted minus reference load (W)")
         fig.supxlabel("Held contour load (W)")
         fig.savefig(destination, dpi=300)
@@ -206,9 +212,10 @@ def figure_sources(study, machine):
     if machine == ORIGINAL:
         return {"loadmap.png": figures / "18_cubic_stage1_loadmap.png",
                 "loadmap.html": figures / "18_cubic_stage1_loadmap_interactive.html"}
-    errors = "holdout_errors.png" if machine == SINGLE else "contour_holdout_errors.png"
-    return {"loadmap.png": figures / "loadmap.png", "holdout_errors.png": figures / errors,
-            "loadmap.html": study / "loadmap.html"}
+    sources = {"loadmap.png": figures / "loadmap.png", "loadmap.html": study / "loadmap.html"}
+    if machine == SINGLE:
+        sources["holdout_errors.png"] = figures / "holdout_errors.png"
+    return sources
 
 
 def write_pdf_points(data, single):
@@ -245,9 +252,7 @@ def fit_point_details(samples, hz):
 
 
 def write_readme(folder, machine, study, stages):
-    labels = {"pdf_segments": "原厂线段直读", "poly2": "二次回归", "poly3": "三次回归"}
-    methods = "，".join(f"{stage}级{labels[method]}"
-                      for stage, method in zip("一二", SELECTED_METHODS[machine]))
+    labels = {"pdf_segments": "原厂线段直读", "poly2": "二次", "poly3": "三次", "poly4": "四次"}
     point_labels = {"Q1_W": "一级负荷 (W)", "Q2_W": "二级负荷 (W)", **TEMPERATURE_LABELS}
     load_columns = ["Q1_W", "Q2_W"][:stages]
     temperature_columns = XY[:stages]
@@ -266,7 +271,9 @@ def write_readme(folder, machine, study, stages):
     if fit_samples is not None:
         links = " · ".join(f"[{hz} Hz](#fit-points-{hz}-hz)" for hz in FREQUENCIES)
         fit_point_entry = f"| 沿线拟合取点 | {links} |\n"
-    description = f"默认模型使用{methods}。"
+    description = "按内部整线留出 RMSE 选择拟合阶数。" + "。".join(
+        f"{hz} Hz " + "、".join(f"{stage}级{labels[method]}" for stage, method in
+                               zip("一二", selected_methods(machine, hz))) for hz in FREQUENCIES) + "。"
     if machine == SINGLE:
         description = ("按原厂 PDF 线段直接读取制冷量，50 Hz 共 115 段，60 Hz 共 116 段。"
                        "图谱只显示原厂线段和标记。PCHIP 仅保留在研究对照中。"
@@ -338,11 +345,12 @@ def build_module(machine):
             frame.reindex(columns=columns).to_csv(folder / "data" / filename, index=False)
     write_pdf_points(folder / "data", single)
     tables = dict(zip(METRIC_COLUMNS, metric_tables(study, machine), strict=True))
-    methods = dict(enumerate(SELECTED_METHODS[machine], start=1))
+    methods = {(hz, stage): method for hz in FREQUENCIES
+               for stage, method in enumerate(selected_methods(machine, hz), 1)}
     strategy = "markers" if single else "contours"
     for name, table in tables.items():
-        table["selected_for_module"] = ((table.strategy == strategy) &
-                                        table.model.eq(table.stage.map(methods)))
+        keys = pd.MultiIndex.from_frame(table[["frequency_Hz", "stage"]])
+        table["selected_for_module"] = (table.strategy == strategy) & table.model.eq(keys.map(methods))
         compression = {"method": "gzip", "mtime": 0} if name.endswith(".gz") else None
         table.reindex(columns=METRIC_COLUMNS[name]).to_csv(folder / "outputs/metrics" / name,
                                                           index=False, compression=compression)
@@ -363,9 +371,9 @@ def build_module(machine):
                {"intersections_applicable": not single, "by_frequency_Hz": checks})
     for after, before in figure_sources(study, machine).items():
         shutil.copyfile(before, folder / "outputs/figures" / after)
-    if original:
-        mixed_408s_error_figure(tables["heldout_predictions.csv.gz"],
-                                folder / "outputs/figures/holdout_errors.png")
+    if not single:
+        selected_error_figure(machine, tables["heldout_predictions.csv.gz"],
+                              folder / "outputs/figures/holdout_errors.png")
     write_readme(folder, machine, "../../" if original else f"../../new_maps/{machine}/",
                  source_record["stages"])
     manifest = "outputs/run_records/manifest.json"

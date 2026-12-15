@@ -146,7 +146,7 @@
       const colorOf = name => styles.getPropertyValue("--" + name).trim();
       const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
       const report = value => value == null ? "—" : (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
-      const degreeNames = ["", "一次", "二次", "三次"];
+      const degreeNames = ["", "一次", "二次", "三次", "四次"];
       const regionColors = {A: "#78d7bd", B: "#b3a0f5", C: "#ffb069"};
       for (const [region, color] of Object.entries(regionColors)) {
         element("region-" + region.toLowerCase()).style.backgroundColor = color;
@@ -176,7 +176,8 @@
           : labels[source]);
         const title = result.extrapolated ? `域外估算 · 区域 ${result.region}`
           : result.status === "low_temperature_zero" ? "域外估算 · 低温归零" : "";
-        const warningLabels = {negative_fit: "域外拟合为负，已归零", missing_contours: "缺少相邻原厂线，无法插值",
+        const warningLabels = {negative_slope: "此处拟合冷量随本级升温而下降，请对照插值结果",
+          negative_fit: "域外拟合为负，已归零", missing_contours: "缺少相邻原厂线，无法插值",
           boundary_model_conflict: "模型与零负荷边界符号冲突",
           negative_legacy_edge: "原域边缘为负，跨界归零", outside_chart_load: "超出原厂标注负荷",
           above_neighbor_band: "高于邻线估算上限", invalid_neighbor_order: "邻线顺序无效"};
@@ -463,7 +464,7 @@
           rows = panel.knot_T_K.map((t, i) => [number(t), number(panel.knot_Q_W[i])]);
         } else {
           headers = ["多项式项", "一级 Q₁ 系数", "二级 Q₂ 系数"];
-          const variable = (name, n) => n === 0 ? "" : name + (n === 1 ? "" : "²³"[n - 2]);
+          const variable = (name, n) => n === 0 ? "" : name + (n === 1 ? "" : "²³⁴"[n - 2]);
           const coefficients = panel.polynomials.map(model =>
             new Map(model.powers.map((power, i) => [power.join(","), model.physical_coefficients[i]])));
           const terms = new Set(coefficients.flatMap(model => [...model.keys()]));

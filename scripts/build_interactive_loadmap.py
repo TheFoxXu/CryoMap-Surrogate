@@ -17,7 +17,7 @@ def main() -> None:
             "tolerance_K": config["geometry_tolerance_K"]}
     for frequency, chart in charts.items():
         samples = sampled(chart, config["samples_per_contour"])
-        models = fit_loadmap_models(samples, stage1_cubic=True)
+        models = fit_loadmap_models(samples, published_hz=frequency)
         limits = {stage: (points.load_W.min(), points.load_W.max()) for stage, points in samples.items()}
         curves = []
         for source, path in sorted(chart.temperature_curves(), key=lambda entry: (entry[0].stage, entry[0].load)):

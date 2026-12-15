@@ -33,6 +33,8 @@ class CapacityMap:
         self.node_temperatures = np.asarray(record["intersection_temperatures_K"])
         self.node_loads = np.asarray(record["intersection_loads_W"])
         self.load_limits = np.column_stack((self.node_loads.min(0), self.node_loads.max(0)))
+        self.selected_model = record.get("selected_model", "poly2")
+        self.selected_rmse = record.get("selected_interior_cv_rmse_W")
         self.chart_cv_rmse = record["poly2_interior_cv_rmse_W"]
         self.coefficient_draws = np.asarray(record["poly2_mc_coefficients"])
         self.interpolators = {}
@@ -44,7 +46,8 @@ class CapacityMap:
             self.interpolators[name] = fit_interpolator(name, self.node_temperatures, self.node_loads)
         return self.interpolators[name]
 
-    def predict_load(self, T1: float, T2: float, model: str = "poly2") -> dict:
+    def predict_load(self, T1: float, T2: float, model: str | None = None) -> dict:
+        model = model or self.selected_model
         xy = np.array([T1, T2], dtype=float)
         if not np.isfinite(xy).all():
             raise ValueError("Temperatures must be finite.")
@@ -54,7 +57,8 @@ class CapacityMap:
             "T1_K": float(xy[0]), "T2_K": float(xy[1]), "frequency_Hz": self.frequency,
             "model": model, "in_calibration_domain": inside, "in_model_domain": False,
             "Q1_W": None, "Q2_W": None, "digitization_p05_p95_W": None, "warnings": [],
-            "interior_contour_cv_rmse_W": self.chart_cv_rmse if model == "poly2" else None,
+            "interior_contour_cv_rmse_W": (self.chart_cv_rmse if model == "poly2" else
+                                           self.selected_rmse if model == self.selected_model else None),
         }
         if not inside:
             return result | {"status": "outside_calibration_domain"}
@@ -70,8 +74,9 @@ class CapacityMap:
         return result | {"status": "ok", "in_model_domain": True,
                          "Q1_W": float(q[0]), "Q2_W": float(q[1])}
 
-    def predict_temperature(self, Q1: float, Q2: float, model: str = "poly2") -> dict:
+    def predict_temperature(self, Q1: float, Q2: float, model: str | None = None) -> dict:
         """Search multiple bounded starts, retaining only roots within the chart polygon."""
+        model = model or self.selected_model
         target = np.array([Q1, Q2], dtype=float)
         if not np.isfinite(target).all():
             raise ValueError("Loads must be finite.")

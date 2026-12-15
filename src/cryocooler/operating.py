@@ -154,6 +154,9 @@ class OperatingMap:
             raw = self._raw_load(xy)
             loads, sources = self._read_chart(point, raw)
             result.update(status="ok", in_calibration_domain=True)
+            for i, source in enumerate(sources):
+                if source == "in_domain_fit" and self.models[i].jacobian(xy)[0, i] < -1e-8:
+                    result["warnings"].append(f"Q{i+1}_negative_slope")
         else:
             margins = self.cold_side.margins(xy, self.cold_side.cold)
             region = self.cold_side.classify(xy, margins)

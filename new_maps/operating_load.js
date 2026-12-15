@@ -105,6 +105,16 @@ function rawLoads(point, panel) {
   });
 }
 
+// Differentiate the standardized fit only where it supplies the reported load.
+function ownSlope(point, model, axis) {
+  const z = point.map((t, i) => (t - model.center[i]) / model.scale[i]);
+  return model.powers.reduce((sum, powers, k) => {
+    const n = powers[axis];
+    if (!n) return sum;
+    return sum + model.coefficients[k] * n * z[axis] ** (n - 1) * z[1 - axis] ** powers[1 - axis];
+  }, 0) / model.scale[axis];
+}
+
 function readChart(point, panel, raw) {
   const sources = [];
   const loads = raw.map((q, i) => {
@@ -220,6 +230,9 @@ function calculateOperatingLoad(point, panel, machine, frequency, method) {
         if (margins[i] > 1e-9 && q > panel.load_limits_W[i][1]) result.warnings.push(`Q${i + 1}_outside_chart_load`);
       });
       const clipped = raw.map((q, i) => q < 0 || margins[i] <= 1e-9);
+      clipped.forEach((zero, i) => {
+        if (!zero && ownSlope(point, panel.polynomials[i], i) < -1e-8) result.warnings.push(`Q${i + 1}_negative_slope`);
+      });
       return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], clipped,
         Q1_W: clipped[0] ? 0 : raw[0], Q2_W: clipped[1] ? 0 : raw[1],
         sources: clipped.map(zero => zero ? "zeroed" : "outside_fit")};
@@ -247,6 +260,9 @@ function calculateOperatingLoad(point, panel, machine, frequency, method) {
     result.clipped = clipped;
   }
   loads.forEach((q, i) => {
+    if (sources[i] === "in_domain_fit" && ownSlope(point, panel.polynomials[i], i) < -1e-8) {
+      result.warnings.push(`Q${i + 1}_negative_slope`);
+    }
     const [lo, hi] = panel.load_limits_W[i];
     if (q < lo - 1e-8 || q > hi + 1e-8) result.warnings.push(`Q${i + 1}_outside_chart_load`);
   });

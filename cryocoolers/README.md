@@ -2,9 +2,9 @@
 
 | 模块 | 级数 | 原厂 PDF 取点结果 | 默认归档模型 |
 | --- | ---: | --- | --- |
-| [RDK-408S](RDK-408S/) | 2 | [50 Hz](RDK-408S/README.md#50-hz) · [60 Hz](RDK-408S/README.md#60-hz) | 一级三次、二级二次回归 |
+| [RDK-408S](RDK-408S/) | 2 | [50 Hz](RDK-408S/README.md#50-hz) · [60 Hz](RDK-408S/README.md#60-hz) | 50 Hz 一级三次、二级二次，60 Hz 两级二次 |
 | [RDK-400B](RDK-400B/) | 1 | [50 Hz](RDK-400B/README.md#50-hz) · [60 Hz](RDK-400B/README.md#60-hz) | [原厂线段直读](../new_maps/README.md#rdk-400b-单级图)，PCHIP 仅作对照 |
-| [RDE-418D4](RDE-418D4/) | 2 | [50 Hz](RDE-418D4/README.md#50-hz) · [60 Hz](RDE-418D4/README.md#60-hz) | 两级二次回归 |
+| [RDE-418D4](RDE-418D4/) | 2 | [50 Hz](RDE-418D4/README.md#50-hz) · [60 Hz](RDE-418D4/README.md#60-hz) | 一级四次、二级三次 |
 
 双级机取点表列出原厂等负荷线交点的两级温度和负荷。单级 RDK-400B 取点表列出原厂标记点的一级温度和负荷。
 
@@ -24,7 +24,7 @@
 - 温度以 K 为单位，制冷功率以 W 为单位。拟合样本中的 `load_W` 是 `stage` 对应的标注功率。
 - 双级机的原厂曲线表以 `load_W` 标记等负荷线。单级机的 `Q_W` 是原厂温度–功率曲线的纵坐标，`T2_K` 留空，交点表保留列名。
 - `observed_W` 和 `predicted_W` 分别是留出标签和预测功率，残差为预测减标签。RDK-400B 的对照模型按原厂标记留点，直读方法不参与留点训练，双级机按等负荷线留出。样本数量、覆盖率和图谱边缘误差可在汇总表中查看。
-- `selected_method_by_stage` 和 `parameters_by_stage` 按级次给出所用方法和参数，`solver_examples.json` 使用同一组参数。RDK-408S 的模块与离线交互图均使用一级三次式和二级二次式。验证表的 `selected_for_module` 标出各级所用模型对应的误差，其他行保留候选方法的验证结果。
+- `selected_method_by_stage` 和 `parameters_by_stage` 按级次给出所用方法和参数，`solver_examples.json` 使用同一组参数。RDK-408S 的模块与离线交互图均按频率选阶。验证表的 `selected_for_module` 标出各级所用模型对应的误差，其他行保留候选方法的验证结果。
 - RDK-408S 的误差图显示各留出线的平均残差和沿线标准差。灰色带标出留出最低或最高负荷线的外推测试。
 
 ## 重新生成

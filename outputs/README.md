@@ -24,7 +24,7 @@
 | [50 Hz 图集](figures/50hz/) · [60 Hz 图集](figures/60hz/) | 先看 02 原图叠加、03 取样，再看 06 重建与 10 整线留出。 |
 | [图 16](figures/16_linear_fit_errorbars.pdf) · [一阶与二阶比较](reports/linear_fit_comparison.md) | 误差棒表示沿线残差的均值和标准差，不能当作设备测量不确定度。 |
 | [图 17](figures/17_weighted_loadmap.pdf) | 两级二次，一级边界加权，二级等权。 |
-| 图 18 · [PDF](figures/18_cubic_stage1_loadmap.pdf) · [SVG](figures/18_cubic_stage1_loadmap.svg) · [CSV](figures/18_cubic_stage1_loadmap.csv) | 原厂边界用实线，内部虚线由一级三次和二级二次模型生成。 |
+| 图 18 · [PDF](figures/18_cubic_stage1_loadmap.pdf) · [SVG](figures/18_cubic_stage1_loadmap.svg) · [CSV](figures/18_cubic_stage1_loadmap.csv) | 原厂边界用实线，内部虚线按频率生成，50 Hz 一级三次、二级二次，60 Hz 两级二次。 |
 | [低温区域图](figures/low_temperature/regions.png) · [工况对照](../docs/low_temperature_validation.md) | 三机型的有限域外估算，按机型和频率查看。 |
 
 [全部指标](metrics/) · [数字化检查](qa/rdk408s_digitization/) · [运行记录](run_records/) · [复算指南](../docs/reproduction.md)

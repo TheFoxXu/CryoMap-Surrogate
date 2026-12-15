@@ -4,16 +4,16 @@
       "T1_K": 65.0,
       "T2_K": 12.0,
       "frequency_Hz": 50,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "in_calibration_domain": true,
       "in_model_domain": true,
-      "Q1_W": 47.174929012220964,
-      "Q2_W": 10.506478685026478,
+      "Q1_W": 44.60403750906437,
+      "Q2_W": 10.785089566011994,
       "digitization_p05_p95_W": null,
       "warnings": [],
       "interior_contour_cv_rmse_W": [
-        3.261623218740463,
-        1.2026873985467448
+        1.3884176053597996,
+        0.9497370746671353
       ],
       "status": "ok"
     },
@@ -21,70 +21,70 @@
       "Q1_W": 50.0,
       "Q2_W": 8.0,
       "frequency_Hz": 50,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": true,
       "in_calibration_domain": true,
       "multiple_solutions_found": false,
       "solutions": [
         {
-          "T1_K": 64.6783402720527,
-          "T2_K": 9.264778682990444,
+          "T1_K": 65.59285337399892,
+          "T2_K": 8.947957099732156,
           "residual_W": [
-            7.105427357601002e-15,
-            -1.7763568394002505e-15
+            0.0,
+            -8.881784197001252e-16
           ],
           "optimizer_success": true,
           "in_calibration_domain": true,
-          "jacobian_condition": 3.3178829105798835,
-          "jacobian_scaled_condition": 1.5488126003392886,
+          "jacobian_condition": 5.6600005740378165,
+          "jacobian_scaled_condition": 2.0725570413901693,
           "ill_conditioned": false
         }
       ],
       "best_attempt": {
-        "T1_K": 64.6783402720527,
-        "T2_K": 9.264778682990446,
+        "T1_K": 65.59285337399892,
+        "T2_K": 8.947957099732156,
         "residual_W": [
           0.0,
-          0.0
+          -8.881784197001252e-16
         ],
         "optimizer_success": true,
         "in_calibration_domain": true,
-        "jacobian_condition": 3.317882910579882,
-        "jacobian_scaled_condition": 1.5488126003392886,
+        "jacobian_condition": 5.6600005740378165,
+        "jacobian_scaled_condition": 2.0725570413901693,
         "ill_conditioned": false
       },
       "starts_tried": 50,
-      "T1_K": 64.6783402720527,
-      "T2_K": 9.264778682990444,
+      "T1_K": 65.59285337399892,
+      "T2_K": 8.947957099732156,
       "residual_W": [
-        7.105427357601002e-15,
-        -1.7763568394002505e-15
+        0.0,
+        -8.881784197001252e-16
       ],
-      "jacobian_condition": 3.3178829105798835,
-      "jacobian_scaled_condition": 1.5488126003392886,
+      "jacobian_condition": 5.6600005740378165,
+      "jacobian_scaled_condition": 2.0725570413901693,
       "warnings": [],
       "status": "ok"
     },
     "model_roundtrip": {
-      "Q1_W": 47.174929012220964,
-      "Q2_W": 10.506478685026478,
+      "Q1_W": 44.60403750906437,
+      "Q2_W": 10.785089566011994,
       "frequency_Hz": 50,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": true,
       "in_calibration_domain": true,
       "multiple_solutions_found": false,
       "solutions": [
         {
           "T1_K": 65.0,
-          "T2_K": 12.0,
+          "T2_K": 12.000000000000002,
           "residual_W": [
             0.0,
-            0.0
+            3.552713678800501e-15
           ],
           "optimizer_success": true,
           "in_calibration_domain": true,
-          "jacobian_condition": 2.7439905160748514,
-          "jacobian_scaled_condition": 1.4141698280745534,
+          "jacobian_condition": 3.443598998088944,
+          "jacobian_scaled_condition": 1.6134951425214727,
           "ill_conditioned": false
         }
       ],
@@ -97,19 +97,19 @@
         ],
         "optimizer_success": true,
         "in_calibration_domain": true,
-        "jacobian_condition": 2.7439905160748514,
-        "jacobian_scaled_condition": 1.4141698280745534,
+        "jacobian_condition": 3.443598998088945,
+        "jacobian_scaled_condition": 1.6134951425214739,
         "ill_conditioned": false
       },
       "starts_tried": 50,
       "T1_K": 65.0,
-      "T2_K": 12.0,
+      "T2_K": 12.000000000000002,
       "residual_W": [
         0.0,
-        0.0
+        3.552713678800501e-15
       ],
-      "jacobian_condition": 2.7439905160748514,
-      "jacobian_scaled_condition": 1.4141698280745534,
+      "jacobian_condition": 3.443598998088944,
+      "jacobian_scaled_condition": 1.6134951425214727,
       "warnings": [],
       "status": "ok"
     },
@@ -117,7 +117,7 @@
       "T1_K": 0.0,
       "T2_K": 0.0,
       "frequency_Hz": 50,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "in_calibration_domain": false,
       "in_model_domain": false,
       "Q1_W": null,
@@ -125,8 +125,8 @@
       "digitization_p05_p95_W": null,
       "warnings": [],
       "interior_contour_cv_rmse_W": [
-        3.261623218740463,
-        1.2026873985467448
+        1.3884176053597996,
+        0.9497370746671353
       ],
       "status": "outside_calibration_domain"
     },
@@ -134,7 +134,7 @@
       "Q1_W": -1.0,
       "Q2_W": -1.0,
       "frequency_Hz": 50,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": false,
       "in_calibration_domain": false,
       "multiple_solutions_found": false,
@@ -151,24 +151,24 @@
     },
     "no_in_domain_root": {
       "Q1_W": 0.0,
-      "Q2_W": 0.0,
+      "Q2_W": 20.0,
       "frequency_Hz": 50,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": false,
       "in_calibration_domain": false,
       "multiple_solutions_found": false,
       "solutions": [],
       "best_attempt": {
-        "T1_K": 32.57390360518767,
-        "T2_K": 3.6557671581796307,
+        "T1_K": 35.58390743711505,
+        "T2_K": 31.389891164309237,
         "residual_W": [
-          6.257668641505489,
-          0.685560703162722
+          1.7763568394002505e-15,
+          0.0
         ],
         "optimizer_success": true,
         "in_calibration_domain": false,
-        "jacobian_condition": 3.405470757625135,
-        "jacobian_scaled_condition": 1.2619499508550032,
+        "jacobian_condition": 5.496879309475871,
+        "jacobian_scaled_condition": 3.8577722365760767,
         "ill_conditioned": false
       },
       "starts_tried": 50,
@@ -188,16 +188,16 @@
       "T1_K": 65.0,
       "T2_K": 12.0,
       "frequency_Hz": 60,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "in_calibration_domain": true,
       "in_model_domain": true,
-      "Q1_W": 57.62059315627398,
-      "Q2_W": 11.729606462016598,
+      "Q1_W": 53.34393767628195,
+      "Q2_W": 11.645527394558933,
       "digitization_p05_p95_W": null,
       "warnings": [],
       "interior_contour_cv_rmse_W": [
-        3.7756241377868154,
-        0.640436128141223
+        3.5765074303076396,
+        0.5572877052974915
       ],
       "status": "ok"
     },
@@ -205,70 +205,70 @@
       "Q1_W": 50.0,
       "Q2_W": 8.0,
       "frequency_Hz": 60,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": true,
       "in_calibration_domain": true,
       "multiple_solutions_found": false,
       "solutions": [
         {
-          "T1_K": 56.86495448354595,
-          "T2_K": 8.378386827953571,
+          "T1_K": 57.93737855456053,
+          "T2_K": 8.423149121935474,
           "residual_W": [
-            7.105427357601002e-15,
+            0.0,
             -1.7763568394002505e-15
           ],
           "optimizer_success": true,
           "in_calibration_domain": true,
-          "jacobian_condition": 3.2900944469543654,
-          "jacobian_scaled_condition": 1.4866364734049196,
+          "jacobian_condition": 5.049784627646605,
+          "jacobian_scaled_condition": 2.007703407932021,
           "ill_conditioned": false
         }
       ],
       "best_attempt": {
-        "T1_K": 56.86495448354595,
-        "T2_K": 8.378386827953573,
+        "T1_K": 57.93737855456053,
+        "T2_K": 8.423149121935475,
         "residual_W": [
           0.0,
           0.0
         ],
         "optimizer_success": true,
         "in_calibration_domain": true,
-        "jacobian_condition": 3.2900944469543654,
-        "jacobian_scaled_condition": 1.4866364734049191,
+        "jacobian_condition": 5.049784627646605,
+        "jacobian_scaled_condition": 2.0077034079320217,
         "ill_conditioned": false
       },
       "starts_tried": 57,
-      "T1_K": 56.86495448354595,
-      "T2_K": 8.378386827953571,
+      "T1_K": 57.93737855456053,
+      "T2_K": 8.423149121935474,
       "residual_W": [
-        7.105427357601002e-15,
+        0.0,
         -1.7763568394002505e-15
       ],
-      "jacobian_condition": 3.2900944469543654,
-      "jacobian_scaled_condition": 1.4866364734049196,
+      "jacobian_condition": 5.049784627646605,
+      "jacobian_scaled_condition": 2.007703407932021,
       "warnings": [],
       "status": "ok"
     },
     "model_roundtrip": {
-      "Q1_W": 57.62059315627398,
-      "Q2_W": 11.729606462016598,
+      "Q1_W": 53.34393767628195,
+      "Q2_W": 11.645527394558933,
       "frequency_Hz": 60,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": true,
       "in_calibration_domain": true,
       "multiple_solutions_found": false,
       "solutions": [
         {
           "T1_K": 65.0,
-          "T2_K": 12.0,
+          "T2_K": 11.999999999999998,
           "residual_W": [
             0.0,
-            0.0
+            -1.7763568394002505e-15
           ],
           "optimizer_success": true,
           "in_calibration_domain": true,
-          "jacobian_condition": 2.5618663391027563,
-          "jacobian_scaled_condition": 1.5171391688872902,
+          "jacobian_condition": 1.9090663093719962,
+          "jacobian_scaled_condition": 1.4888106262922742,
           "ill_conditioned": false
         }
       ],
@@ -281,19 +281,19 @@
         ],
         "optimizer_success": true,
         "in_calibration_domain": true,
-        "jacobian_condition": 2.5618663391027563,
-        "jacobian_scaled_condition": 1.5171391688872902,
+        "jacobian_condition": 1.9090663093719948,
+        "jacobian_scaled_condition": 1.4888106262922738,
         "ill_conditioned": false
       },
       "starts_tried": 57,
       "T1_K": 65.0,
-      "T2_K": 12.0,
+      "T2_K": 11.999999999999998,
       "residual_W": [
         0.0,
-        0.0
+        -1.7763568394002505e-15
       ],
-      "jacobian_condition": 2.5618663391027563,
-      "jacobian_scaled_condition": 1.5171391688872902,
+      "jacobian_condition": 1.9090663093719962,
+      "jacobian_scaled_condition": 1.4888106262922742,
       "warnings": [],
       "status": "ok"
     },
@@ -301,7 +301,7 @@
       "T1_K": 0.0,
       "T2_K": 0.0,
       "frequency_Hz": 60,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "in_calibration_domain": false,
       "in_model_domain": false,
       "Q1_W": null,
@@ -309,8 +309,8 @@
       "digitization_p05_p95_W": null,
       "warnings": [],
       "interior_contour_cv_rmse_W": [
-        3.7756241377868154,
-        0.640436128141223
+        3.5765074303076396,
+        0.5572877052974915
       ],
       "status": "outside_calibration_domain"
     },
@@ -318,7 +318,7 @@
       "Q1_W": -1.0,
       "Q2_W": -1.0,
       "frequency_Hz": 60,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": false,
       "in_calibration_domain": false,
       "multiple_solutions_found": false,
@@ -335,24 +335,24 @@
     },
     "no_in_domain_root": {
       "Q1_W": 0.0,
-      "Q2_W": 0.0,
+      "Q2_W": 20.0,
       "frequency_Hz": 60,
-      "model": "poly2",
+      "model": "poly4_poly3",
       "converged": false,
       "in_calibration_domain": false,
       "multiple_solutions_found": false,
       "solutions": [],
       "best_attempt": {
-        "T1_K": 32.328400272890306,
-        "T2_K": 3.4045286925188902,
+        "T1_K": 35.324406783546856,
+        "T2_K": 27.408159769442562,
         "residual_W": [
-          5.817861122845542,
-          0.6896916714793884
+          0.2406649479782743,
+          -0.228691972423249
         ],
         "optimizer_success": true,
         "in_calibration_domain": false,
-        "jacobian_condition": 3.762440325904015,
-        "jacobian_scaled_condition": 1.4400067367271594,
+        "jacobian_condition": 15.593337270923792,
+        "jacobian_scaled_condition": 10.77944879299025,
         "ill_conditioned": false
       },
       "starts_tried": 57,

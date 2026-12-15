@@ -16,7 +16,7 @@ import yaml
 from cryocooler.digitize import Array, Chart, XY, read_charts, sampled
 from cryocooler.figures import COLORS, INK, MUTED, SETTINGS, plt
 from cryocooler.models import Polynomial, fit_polynomial
-from cryocooler.module_data import RDK408S_PDF
+from cryocooler.module_data import PUBLISHED_DEGREES, RDK408S_PDF
 from download_data import ROOT, download
 
 
@@ -47,16 +47,15 @@ def internal_paths(generator, load, outline):
 
 
 def fit_loadmap_models(samples: dict[int, pd.DataFrame], *,
-                       stage1_cubic: bool = False) -> dict[int, Polynomial]:
+                       published_hz: int | None = None) -> dict[int, Polynomial]:
     models = {}
     for stage, data in samples.items():
         degree, weights = 2, None
-        if stage == 1:
-            if stage1_cubic:
-                degree = 3
-            else:
-                loads = data.load_W
-                weights = np.where(loads.isin((loads.min(), loads.max())), 3., 1.)
+        if published_hz is not None:
+            degree = PUBLISHED_DEGREES["RDK-408S"][published_hz][stage - 1]
+        elif stage == 1:
+            loads = data.load_W
+            weights = np.where(loads.isin((loads.min(), loads.max())), 3., 1.)
         models[stage] = fit_polynomial(data[XY].to_numpy(), data.load_W.to_numpy(), degree,
                                        sample_weight=weights)
     return models
@@ -72,7 +71,7 @@ def loadmap_curves(chart: Chart, samples_per_contour: int, *,
     samples = sampled(chart, samples_per_contour)
     source_paths = {(contour.stage, contour.load): path
                     for contour, path in chart.temperature_curves()}
-    models = fit_loadmap_models(samples, stage1_cubic=stage1_cubic)
+    models = fit_loadmap_models(samples, published_hz=chart.frequency if stage1_cubic else None)
     curves = []
     for stage, data in samples.items():
         loads = sorted(data.load_W.unique())
@@ -135,7 +134,7 @@ def plot_panel(ax, chart: Chart, samples_per_contour: int, *, stage1_cubic: bool
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage1-cubic", action="store_true",
-                        help="Use an equally weighted cubic fit for the first-stage interior contours.")
+                        help="Use the published fits (cubic stage 1 at 50 Hz, otherwise quadratic).")
     parser.add_argument("--alignment-auditor", type=Path, help="Optional figure QA scripts directory.")
     args = parser.parse_args()
 
@@ -172,7 +171,7 @@ def main() -> None:
             handlelength=1.9, columnspacing=1.15, fontsize=7)
         caption = "Based on the SHI Cryogenics Group RDK-408S capacity map (2021)."
         if args.stage1_cubic:
-            caption = "Interior fits use cubic Q₁ and quadratic Q₂. Source data from SHI Cryogenics Group (2021)."
+            caption = "50 Hz: cubic Q₁, quadratic Q₂. 60 Hz: both quadratic. Source: SHI Cryogenics Group (2021)."
         fig.text(.112, .038, caption, fontsize=6.8, color=MUTED)
 
         if args.alignment_auditor:

@@ -4052,6 +4052,16 @@ function rawLoads(point, panel) {
   });
 }
 
+// Differentiate the standardized fit only where it supplies the reported load.
+function ownSlope(point, model, axis) {
+  const z = point.map((t, i) => (t - model.center[i]) / model.scale[i]);
+  return model.powers.reduce((sum, powers, k) => {
+    const n = powers[axis];
+    if (!n) return sum;
+    return sum + model.coefficients[k] * n * z[axis] ** (n - 1) * z[1 - axis] ** powers[1 - axis];
+  }, 0) / model.scale[axis];
+}
+
 function readChart(point, panel, raw) {
   const sources = [];
   const loads = raw.map((q, i) => {
@@ -4167,6 +4177,9 @@ function calculateOperatingLoad(point, panel, machine, frequency, method) {
         if (margins[i] > 1e-9 && q > panel.load_limits_W[i][1]) result.warnings.push(`Q${i + 1}_outside_chart_load`);
       });
       const clipped = raw.map((q, i) => q < 0 || margins[i] <= 1e-9);
+      clipped.forEach((zero, i) => {
+        if (!zero && ownSlope(point, panel.polynomials[i], i) < -1e-8) result.warnings.push(`Q${i + 1}_negative_slope`);
+      });
       return {...result, Q1_raw_W: raw[0], Q2_raw_W: raw[1], clipped,
         Q1_W: clipped[0] ? 0 : raw[0], Q2_W: clipped[1] ? 0 : raw[1],
         sources: clipped.map(zero => zero ? "zeroed" : "outside_fit")};
@@ -4194,6 +4207,9 @@ function calculateOperatingLoad(point, panel, machine, frequency, method) {
     result.clipped = clipped;
   }
   loads.forEach((q, i) => {
+    if (sources[i] === "in_domain_fit" && ownSlope(point, panel.polynomials[i], i) < -1e-8) {
+      result.warnings.push(`Q${i + 1}_negative_slope`);
+    }
     const [lo, hi] = panel.load_limits_W[i];
     if (q < lo - 1e-8 || q > hi + 1e-8) result.warnings.push(`Q${i + 1}_outside_chart_load`);
   });
@@ -4229,7 +4245,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       const colorOf = name => styles.getPropertyValue("--" + name).trim();
       const number = value => value === undefined ? "—" : Number(value.toPrecision(9)).toString();
       const report = value => value == null ? "—" : (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
-      const degreeNames = ["", "一次", "二次", "三次"];
+      const degreeNames = ["", "一次", "二次", "三次", "四次"];
       const regionColors = {A: "#78d7bd", B: "#b3a0f5", C: "#ffb069"};
       for (const [region, color] of Object.entries(regionColors)) {
         element("region-" + region.toLowerCase()).style.backgroundColor = color;
@@ -4259,7 +4275,8 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           : labels[source]);
         const title = result.extrapolated ? `域外估算 · 区域 ${result.region}`
           : result.status === "low_temperature_zero" ? "域外估算 · 低温归零" : "";
-        const warningLabels = {negative_fit: "域外拟合为负，已归零", missing_contours: "缺少相邻原厂线，无法插值",
+        const warningLabels = {negative_slope: "此处拟合冷量随本级升温而下降，请对照插值结果",
+          negative_fit: "域外拟合为负，已归零", missing_contours: "缺少相邻原厂线，无法插值",
           boundary_model_conflict: "模型与零负荷边界符号冲突",
           negative_legacy_edge: "原域边缘为负，跨界归零", outside_chart_load: "超出原厂标注负荷",
           above_neighbor_band: "高于邻线估算上限", invalid_neighbor_order: "邻线顺序无效"};
@@ -4546,7 +4563,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           rows = panel.knot_T_K.map((t, i) => [number(t), number(panel.knot_Q_W[i])]);
         } else {
           headers = ["多项式项", "一级 Q₁ 系数", "二级 Q₂ 系数"];
-          const variable = (name, n) => n === 0 ? "" : name + (n === 1 ? "" : "²³"[n - 2]);
+          const variable = (name, n) => n === 0 ? "" : name + (n === 1 ? "" : "²³⁴"[n - 2]);
           const coefficients = panel.polynomials.map(model =>
             new Map(model.powers.map((power, i) => [power.join(","), model.physical_coefficients[i]])));
           const terms = new Set(coefficients.flatMap(model => [...model.keys()]));

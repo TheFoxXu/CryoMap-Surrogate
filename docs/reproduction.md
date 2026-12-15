@@ -70,7 +70,7 @@ python -m pytest
 
 完整测试使用 Node.js 执行生成 HTML 内嵌的 JavaScript，并对照原版数值。
 
-示例中的 RDE-418D4 工况会返回 `Q2_boundary_model_conflict`，表明拟合边界与原始回归值的判断存在冲突。请保留该警告，结合原始值和邻线估算来源解读 0.815 W。查看 [低温估算边界](limitations.md#低温侧域外估算预览) 和 [工况对照](low_temperature_validation.md)。返回值中的 `Q1_raw_W`、`Q2_raw_W` 保留原始计算值，`Q1_W`、`Q2_W` 为按区域规则处理后的结果。
+示例中的 RDE-418D4 工况二级三次式原值约 0.523 W，按邻线估算得到 0.815 W。查看 [低温估算边界](limitations.md#低温侧域外估算预览) 和 [工况对照](low_temperature_validation.md)。返回值中的 `Q1_raw_W`、`Q2_raw_W` 保留原始计算值，`Q1_W`、`Q2_W` 为按区域规则处理后的结果。
 
 ## RDK-408S 研究用命令行与 API
 

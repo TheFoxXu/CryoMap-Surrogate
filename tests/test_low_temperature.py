@@ -51,8 +51,8 @@ def test_regions_and_rejection(machine, hz):
                 q = result[f"Q{i}_W"]
                 assert q == 0 if clipped else q == pytest.approx(max(0, result[f"Q{i}_raw_W"]))
     if machine == "RDE-418D4":
-        assert result["Q1_raw_W"] > 0
-        assert result["warnings"] == ["Q1_boundary_model_conflict"]
+        assert result["Q1_raw_W"] < 0 and result["Q2_raw_W"] < 0
+        assert result["warnings"] == []
     (xlo, ylo), (xhi, yhi) = np.asarray(m.domain.boundary.bounds).reshape(2, 2)
     warm_corner = max((p for q, line in m.curves[0] if q == 0 for p in line.coords), key=lambda p: p[1])
     high_load_corner = max((p for q, line in m.curves[1] if q == 0 for p in line.coords), key=lambda p: p[0])
@@ -148,9 +148,9 @@ def test_neighbor_band_limits_and_continuity():
     for t in (lower - 1e-5, lower + 1e-5):
         assert m.predict_load(point[0], t)["Q2_W"] == pytest.approx(0, abs=1e-5)
     query = m.predict_load(*point)
-    assert query["Q2_raw_W"] == pytest.approx(-0.27995480)
+    assert query["Q2_raw_W"] == pytest.approx(0.52344769)
     assert query["sources"] == ["zeroed", "neighbor_estimate"]
-    assert query["warnings"] == ["Q2_boundary_model_conflict"]
+    assert query["warnings"] == []
 
     above = m.predict_load(point[0], upper + 0.01)
     assert above["Q1_W"] == 0 and above["Q2_W"] is None
@@ -381,6 +381,19 @@ def test_neighbor_extension_uses_joint_envelope(machine, hz, point, expected, ch
     assert outside["status"] == "outside_calibration_domain"
     if (machine, hz) in NEIGHBOR_POWERS:
         assert_equivalent(result, predict_operating_load(machine, hz, *point))
+
+
+@pytest.mark.parametrize("hz,x", [(50, 110), (60, 94)])
+def test_418d4_warns_only_for_fitted_reversed_slope(hz, x, check_javascript):
+    point = [x, 20]
+    jobs = [dict(machine="RDE-418D4", hz=hz, point=point, method=method)
+            for method in ("fit", "interpolate")]
+    fitted, interpolated = check_javascript(PREVIEW / "RDE-418D4.html", jobs)
+    m = OperatingMap("RDE-418D4", hz)
+    assert_equivalent(fitted, m.predict_load(*point))
+    assert m.models[0].predict([x + 0.01, 20])[0] < fitted["Q1_W"]
+    assert "Q1_negative_slope" in fitted["warnings"]
+    assert "Q1_negative_slope" not in interpolated["warnings"]
 
 
 def test_viewer_interpolation_requires_bracketing_lines(check_javascript):
