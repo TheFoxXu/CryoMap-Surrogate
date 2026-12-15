@@ -133,7 +133,7 @@ def test_60hz_neighbor_interpolation(machine, limits, above):
         assert result["Q2_raw_W"] < 0 < result["Q2_W"]
         assert result["sources"] == ["zeroed", "neighbor_estimate"]
         assert "Q2_boundary_model_conflict" in result["warnings"]
-        assert m.predict_load(27, 3.1)["Q2_W"] is None
+        assert m.predict_load(27, 3.1)["Q2_W"] == pytest.approx(0.7950737813)
 
 
 def test_neighbor_band_limits_and_continuity():
@@ -155,9 +155,7 @@ def test_neighbor_band_limits_and_continuity():
     above = m.predict_load(point[0], upper + 0.01)
     assert above["Q1_W"] == 0 and above["Q2_W"] is None
     assert "Q2_above_neighbor_band" in above["warnings"]
-    unsupported = m.predict_load(27, 3.1)
-    assert unsupported["Q2_W"] is None
-    assert "Q2_neighbor_line_support_exceeded" in unsupported["warnings"]
+    assert m.predict_load(27, 3.1)["Q2_W"] == pytest.approx(0.7296851639)
     assert m.predict_load(32.57490360518766, 2.212742720094127)["sources"] == ["manufacturer_curve"] * 2
 
 
@@ -364,6 +362,25 @@ def test_viewer_methods(machine, hz, inside, outside, expected, check_javascript
     assert cold_fit["Q1_W"] == 0
     assert cold_fit["Q2_W"] == max(0, cold_fit["Q2_raw_W"])
     assert ("Q2_negative_fit" in cold_fit["warnings"]) == (cold_fit["Q2_raw_W"] < 0)
+
+
+@pytest.mark.parametrize("machine,hz,point,expected", [
+    ("RDE-418D4", 60, [27.801, 3.136], 0.8316559306),
+    ("RDE-418D4", 50, [27, 3.1], 0.7296851639),
+    ("RDK-408S", 60, [18.6, 8], 0.9338882951),
+    ("RDK-408S", 50, [19.3, 8], 0.6238209109),
+])
+def test_neighbor_extension_uses_joint_envelope(machine, hz, point, expected, check_javascript):
+    # Inside A, but more than 6 K from the first positive Q2 contour.
+    jobs = [dict(machine=machine, hz=hz, point=xy, method="interpolate")
+            for xy in (point, [point[0] - 2, point[1]])]
+    result, outside = check_javascript(PREVIEW / f"{machine}.html", jobs)
+    assert result["region"] == "A" and result["Q1_W"] == 0
+    assert result["Q2_W"] == pytest.approx(expected)
+    assert result["sources"] == ["zeroed", "neighbor_estimate"]
+    assert outside["status"] == "outside_calibration_domain"
+    if (machine, hz) in NEIGHBOR_POWERS:
+        assert_equivalent(result, predict_operating_load(machine, hz, *point))
 
 
 def test_viewer_interpolation_requires_bracketing_lines(check_javascript):

@@ -371,13 +371,14 @@ def build_low_temperature_preview(figures, template, plotly):
                 panel["low_temperature"] = {"offsets_K": [operating.limits.max_T1_offset_K]}
                 continue
             panel["low_temperature"] = operating.cold_side.serialize()
-            if operating.neighbor_bands:
-                panel["low_temperature"]["neighbor_bands"] = [band.serialize() for band in operating.neighbor_bands]
-            else:
+            bands = operating.neighbor_bands
+            if not bands:
                 # 408S 50 Hz keeps its original zero edges for both calculation methods.
                 bands = add_neighbor_bands(operating.cold_side, panel["source_curves"], None,
                                            operating.domain.tolerance_K)
-                panel["low_temperature"]["interpolation_bands"] = [band.serialize() for band in bands]
+            key = "neighbor_bands" if operating.neighbor_bands else "interpolation_bands"
+            cold = panel["low_temperature"]
+            cold[key] = [band.serialize(cold["regions"]) for band in bands]
             points = np.array([p for paths in panel["low_temperature"]["regions"].values()
                                for path in paths for p in path])
             ranges = np.asarray(panel["axis_limits"])

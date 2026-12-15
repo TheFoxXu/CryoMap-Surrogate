@@ -88,12 +88,8 @@ function interpolateChart(point, panel, i) {
 }
 
 function estimateNeighbor(point, band, margin, i) {
-  const t = point[1 - i];
   const width = boundaryAt(point, band.line, i) - (point[i] - margin);
-  const supports = ([lo, hi]) => t >= lo - band.max_offset_K && t <= hi + band.max_offset_K;
-  if (!supports(band.source_ranges_K[0])) return [null, "neighbor_unavailable", "zero_line_support_exceeded"];
   if (margin <= 1e-9) return [0, "zeroed", null];
-  if (!supports(band.source_ranges_K[1])) return [null, "neighbor_unavailable", "neighbor_line_support_exceeded"];
   if (width <= 0) return [null, "neighbor_unavailable", "invalid_neighbor_order"];
   if (margin > width + 1e-9) return [null, "neighbor_unavailable", "above_neighbor_band"];
   const zero = point[i] - margin;

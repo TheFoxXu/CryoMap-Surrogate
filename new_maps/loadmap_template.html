@@ -179,8 +179,6 @@
         const warningLabels = {negative_fit: "域外拟合为负，已归零", missing_contours: "缺少相邻原厂线，无法插值",
           boundary_model_conflict: "模型与零负荷边界符号冲突",
           negative_legacy_edge: "原域边缘为负，跨界归零", outside_chart_load: "超出原厂标注负荷",
-          zero_line_support_exceeded: "超出零负荷线的延长范围",
-          neighbor_line_support_exceeded: "超出最低非零负荷线的延长范围",
           above_neighbor_band: "高于邻线估算上限", invalid_neighbor_order: "邻线顺序无效"};
         const warnings = result.warnings.map(code => code.slice(0, 2) + " " + warningLabels[code.slice(3)]);
         const coordinates = single ? `T = ${report(point[0])} K`
@@ -516,7 +514,7 @@
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时直接读取标注值。其他点按所选方法计算。" +
             (method === "fit" ? "域内使用拟合公式，低温域外按判区归零，另一级拟合为负时也归零并提示。"
-              : "一级沿水平方向、二级沿竖直方向在相邻原厂线间插值。比例为从低负荷端到工况点的温差占全段的百分比。低温域外仅在 0 W 与最低非零线的支持范围内估算，缺少邻线时显示 —。");
+              : "一级沿水平方向、二级沿竖直方向在相邻原厂线间插值。比例为从低负荷端到工况点的温差占全段的百分比。低温域外将邻线延长至对应估算区边界。仅在 0 W 与最低非零负荷线之间插值，超过邻线上限时显示 —。");
         element("rules").textContent = single ? "取值规则与原厂标记" : "取值规则与拟合公式";
         showParameters(panel, single);
       }
