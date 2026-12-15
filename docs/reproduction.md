@@ -1,6 +1,6 @@
 # 安装、计算与复算
 
-[返回首页](../README.md) · [Notebook 学习顺序](../notebooks/README.md) · [论文结果索引](../outputs/README.md)
+[返回首页](../README.md) · [Notebook 学习顺序](../notebooks/README.md) · [研究结果索引](../outputs/README.md)
 
 ## 安装环境
 

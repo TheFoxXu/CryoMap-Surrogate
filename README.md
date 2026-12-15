@@ -13,7 +13,6 @@
   <strong><a href="https://thefoxxu.github.io/rdk408s-loadmap/">打开在线图谱 ↗</a></strong>
   &nbsp; · &nbsp; <a href="outputs/figures/low_temperature/loadmaps.zip?raw=true">下载离线版</a>
   &nbsp; · &nbsp; <a href="notebooks/00_loadmap_walkthrough.ipynb">运行 Notebook</a>
-  &nbsp; · &nbsp; <a href="outputs/pdf/RDK-408S制冷功率拟合.pdf">阅读论文</a>
 </p>
 
 <a href="https://thefoxxu.github.io/rdk408s-loadmap/">
@@ -81,7 +80,7 @@ print(result["Q1_W"], result["Q2_W"], result["sources"])
 3. **拟合制冷量**　沿归一化弧长取 50 点，与同级其他负荷线一起[拟合多项式](src/cryocooler/models.py)。每行只标注所在级的负荷。
 4. **检验误差**　[整线留出](src/cryocooler/validation.py)每次删除一条完整曲线，重新拟合并预测被删曲线。内部线和边界线分开报告。
 
-这些误差衡量模型复现原厂图的能力。沿线增加采样点不会增加独立实验次数，实机精度仍需稳态测量验证。[验证方法](docs/methodology.md) · [论文各章代码与图表](outputs/README.md)
+这些误差衡量模型复现原厂图的能力。沿线增加采样点不会增加独立实验次数，实机精度仍需稳态测量验证。[验证方法](docs/methodology.md) · [研究代码与图表](outputs/README.md)
 
 ## 代码与复算
 
@@ -89,7 +88,7 @@ print(result["Q1_W"], result["Q2_W"], result["sources"])
 | --- | --- |
 | 运行 Notebook 或从 PDF 重新生成结果 | [学习顺序](notebooks/) · [环境与复算命令](docs/reproduction.md) · [批处理脚本](scripts/) |
 | 查看模型实现、配置和测试 | [Python 源码](src/cryocooler/) · [配置](configs/) · [测试](tests/) |
-| 查 RDK-408S 论文、图 16–18 与候选方法 | [研究结果索引](outputs/) · [第五节方法比较](outputs/reports/section5_method_comparison.md) |
+| 查 RDK-408S 图 16–18 与候选方法 | [研究结果索引](outputs/) · [方法比较](outputs/reports/section5_method_comparison.md) |
 | 查看另两款机型的提取过程或增加新机型 | [RDE-418D4 与 RDK-400B 工作目录](new_maps/) · [新机型建模流程](docs/cryocooler_workflow.md) |
 
 [更新记录](CHANGELOG.md)
