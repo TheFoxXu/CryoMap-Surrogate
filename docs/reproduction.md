@@ -52,7 +52,8 @@ result = predict_operating_load("RDK-408S", 50, 25, 14.3)
 neighbor = predict_operating_load("RDE-418D4", 50, 28.682, 3.2)
 # 区域 A，Q1_W = 0，Q2_W ≈ 0.815，二级来源为 neighbor_estimate
 print(neighbor["status"], neighbor["sources"], neighbor["warnings"])
-single = predict_operating_load("RDK-400B", 60, 18)
+single = predict_operating_load("RDK-400B", 50, 30)  # 原厂线段 49.658 W
+print(single["Q1_W"], single["sources"])
 restricted = predict_operating_load(
     "RDE-418D4", 50, 30, 1.5,
     limits=LowTemperatureLimits(max_T1_offset_K=4, max_T2_offset_K=1),

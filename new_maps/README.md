@@ -15,18 +15,31 @@
 
 ## RDK-400B 单级图
 
+默认方法为 `pdf_segments`。50 Hz 使用 115 条原厂线段，60 Hz 使用 116 条。查询 50 Hz、30 K 时，竖直查询线与 PDF 路径 124 相交，读出 **49.658 W**。同温度下，八点 PCHIP 对照值为 46.986 W。
+
+| 情况 | 取值和来源 |
+| --- | --- |
+| 落在普通线段 | 按两端坐标在该段内线性读数，来源为 `manufacturer_curve`。 |
+| 同温度多值 | 优先取该温度全部竖线的功率范围中值。若只有斜线重叠，取交点功率范围中值。来源为 `segment_midpoint`。 |
+| 线段之间有空隙 | 在空隙两侧最近的端点间直线补读，标为 `segment_gap`。例如 50 Hz 的 73.5 K。 |
+| 图谱两端 | 采用最冷、最热标记的温度和标注负荷，标为 `manufacturer_marker`。端点与线段之间也按空隙处理。60 Hz 末段略超 220 W，输出以 220 W 为上限，标为 `marker_limit`，原始值保留。 |
+
+反查温度时用水平线与同一批线段求交。竖线上的多个功率会对应同一温度，正算回读可能产生非零 `residual_W`。研究命令行限于标记范围，运行图谱和 Python 正算另保留[低温归零规则](../docs/limitations.md)。
+
+### 标记点模型对照
+
 每个频率从 PDF 矢量路径提取 8 个原厂标记中心。取中心横坐标作为温度，将中心纵坐标与最近的 20 W 网格值对照，取该网格值作为建模标签。中心读数另列为 `marker_Q_W`，与所用标签的最大差值约为 0.56 W（50 Hz）和 2.06 W（60 Hz）。图上原始曲线的矢量线段另存，保留标记覆盖处的断段和近低温端的折线形状。复画误差按这些源线段上的等参数点计算。
 
-分别比较线性回归、二次回归、线性插值和 PCHIP。每次留出一个原厂标记并重拟合，原厂细线段仅用于完整模型的重建对照。PCHIP 使用相邻标记之间的单调分段三次式，在两个频率都有最低的内部留出 RMSE，且在全图标记范围内保持单调，可以由功率反算温度。
+分别比较线性回归、二次回归、线性插值和 PCHIP。每次留出一个原厂标记并重拟合，用原厂细线段评估候选模型的重建误差。PCHIP 使用相邻标记之间的单调分段三次式，在两个频率都有最低的内部留出 RMSE，且在全图标记范围内保持单调，可以由功率反算温度。
 
 | 工况 | 模型温度范围（K） | 功率范围（W） | 重建 RMSE（W） | 内部留点 RMSE / 最大误差（W） | 内部覆盖 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 50 Hz | 20.638–105.907 | 0–180 | 2.06 | 2.07 / 3.52 | 6/6 |
 | 60 Hz | 19.738–107.321 | 0–220 | 4.27 | 3.83 / 5.21 | 6/6 |
 
-每个频率的两次端点留出都超出训练温区，实际插值规则的覆盖率为 0%。另行允许外推做压力测试时，PCHIP 端点 RMSE 分别为 38.21 W 和 27.60 W。交互页和命令行都在表中温度范围内计算。
+每个频率的两次端点留出都超出训练温区，实际插值规则的覆盖率为 0%。另行允许外推做压力测试时，PCHIP 端点 RMSE 分别为 38.21 W 和 27.60 W。这些误差只评价标记点模型，不能作为直读误差。
 
-[实际拟合输入 50 Hz](RDK-400B/data/processed/fit_points_50hz.csv) · [实际拟合输入 60 Hz](RDK-400B/data/processed/fit_points_60hz.csv) · [PCHIP 内部留点误差图](RDK-400B/outputs/figures/holdout_errors.png)
+[对照拟合输入 50 Hz](RDK-400B/data/processed/fit_points_50hz.csv) · [对照拟合输入 60 Hz](RDK-400B/data/processed/fit_points_60hz.csv) · [PCHIP 内部留点误差图](RDK-400B/outputs/figures/holdout_errors.png)
 
 [标记 50 Hz](RDK-400B/data/interim/markers_50hz.csv) · [标记 60 Hz](RDK-400B/data/interim/markers_60hz.csv) · [原图线段 50 Hz](RDK-400B/data/interim/segments_50hz.csv) · [原图线段 60 Hz](RDK-400B/data/interim/segments_60hz.csv) · [数字化核验](RDK-400B/outputs/qa/digitization_qa.json) · [逐点留出](RDK-400B/outputs/metrics/marker_holdout.csv) · [验证汇总](RDK-400B/outputs/metrics/cv_summary.csv) · [重建指标](RDK-400B/outputs/metrics/reconstruction.csv)
 

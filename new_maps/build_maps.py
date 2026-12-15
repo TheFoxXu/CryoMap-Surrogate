@@ -126,16 +126,19 @@ def run_single(config, pdf, folder):
         pchip = SINGLE_METHODS["pchip"](t, q)
         slopes = pchip.derivative()(np.linspace(t[0], t[-1], 401))
         if slopes.min() <= 0:
-            raise ValueError(f"Non-monotone selected model at {frequency} Hz")
-        panel = {"model": "pchip", "domain_K": [t[0], t[-1]], "load_limits_W": [q[0], q[-1]],
+            raise ValueError(f"Non-monotone PCHIP comparison at {frequency} Hz")
+        raw_segments = segments[["T0_K", "Q0_W", "T1_K", "Q1_W"]].to_numpy().reshape(-1, 2, 2)
+        if (raw_segments[:, 1] < raw_segments[:, 0]).any():
+            raise ValueError("Expected increasing PDF segments")
+        panel = {"model": "pdf_segments", "raw_segments": raw_segments.tolist(),
+                 "domain_K": [t[0], t[-1]], "load_limits_W": [q[0], q[-1]],
                  "knot_T_K": t.tolist(), "knot_Q_W": q.tolist(),
                  "local_cubic_coefficients": pchip.c.tolist()}
         write_json(folder / "outputs/models" / f"capacity_map_{frequency}hz.json", panel)
         dense = np.linspace(*panel["domain_K"], 401)
         fit = PPoly(np.array(panel["local_cubic_coefficients"]), t, extrapolate=False)
-        raw_segments = segments[["T0_K", "Q0_W", "T1_K", "Q1_W"]].to_numpy().reshape(-1, 2, 2)
         output[frequency] = panel | {
-            "example_T_K": [50.0], "axis_limits": axes.limits.tolist(), "raw_segments": raw_segments.tolist(),
+            "example_T_K": [50.0], "axis_limits": axes.limits.tolist(),
             "digitized_markers": markers[["T_K", "marker_Q_W"]].to_numpy().tolist(),
             "fit_curve": np.column_stack([dense, fit(dense)]).tolist(),
         }
@@ -145,7 +148,7 @@ def run_single(config, pdf, folder):
         qa["panels"][frequency] = {
             "marker_count": len(markers), "vector_segment_count": len(segments),
             "max_marker_to_nominal_grid_W": float(np.max(np.abs(markers.marker_Q_W - q))),
-            "minimum_dQ_dT_W_per_K_on_grid": float(slopes.min()),
+            "pchip_minimum_dQ_dT_W_per_K_on_grid": float(slopes.min()),
         }
     overlay(pdf, config["source_page"], frame, overlays, figures / "digitization_overlay.png",
             markers=[(t[1][["x_pt", "y_pt"]].to_numpy(), FREQUENCY_COLORS[hz], f"{hz} Hz markers")
@@ -403,7 +406,7 @@ def static_map(config, panels, destination):
             ax.scatter(*np.array(panel["digitized_markers"]).T, color=color, s=14,
                        label=f"{frequency} Hz · source")
             ax.plot(*np.array(panel["fit_curve"]).T, linestyle="--", color=color, lw=1.5,
-                    label=f"{frequency} Hz · PCHIP")
+                    label=f"{frequency} Hz · PCHIP comparison")
             ax.set(xlabel="Temperature (K)", ylabel="Cooling power (W)")
         else:
             ax.fill(*np.array(panel["outline_K"]).T, color="#eff3f5", zorder=0)

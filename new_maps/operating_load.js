@@ -99,6 +99,27 @@ function readChart(point, panel, raw) {
   return {loads, sources};
 }
 
+// Match read_single_curve: use PDF strokes first, joining only uncovered intervals.
+function readSingleCurve(panel, t) {
+  const [lo, hi] = panel.domain_K;
+  const [qMin, qMax] = panel.load_limits_W;
+  if (t === lo || t === hi) return [t === lo ? qMin : qMax, "manufacturer_marker"];
+  let lower = [lo, qMin], upper = [hi, qMax];
+  const hits = [], vertical = [];
+  for (const [a, b] of panel.raw_segments) {
+    if (a[0] <= t && t <= b[0]) {
+      if (a[0] === b[0]) vertical.push(a[1], b[1]);
+      else hits.push(a[1] + (t - a[0]) / (b[0] - a[0]) * (b[1] - a[1]));
+    } else if (lower[0] <= b[0] && b[0] < t && b[1] > lower[1]) lower = b;
+    else if (t < a[0] && a[0] <= upper[0] && a[1] < upper[1]) upper = a;
+  }
+  if (vertical.length) return [(Math.min(...vertical) + Math.max(...vertical)) / 2, "segment_midpoint"];
+  const q = hits.length ? (Math.min(...hits) + Math.max(...hits)) / 2
+    : lower[1] + (t - lower[0]) / (upper[0] - lower[0]) * (upper[1] - lower[1]);
+  if (q > qMax) return [q, "marker_limit"];
+  return [q, hits.length > 1 ? "segment_midpoint" : hits.length ? "manufacturer_curve" : "segment_gap"];
+}
+
 function calculateOperatingLoad(point, panel, machine, frequency) {
   const single = Boolean(panel.knot_T_K);
   const result = {
@@ -113,13 +134,9 @@ function calculateOperatingLoad(point, panel, machine, frequency) {
     const [t] = point;
     const [lo, hi] = panel.domain_K;
     if (lo <= t && t <= hi) {
-      const knots = panel.knot_T_K;
-      const next = knots.findIndex(x => x > t);
-      const i = next < 0 ? knots.length - 2 : next - 1;
-      const h = t - knots[i];
-      const q = panel.local_cubic_coefficients.reduce((value, row) => value * h + row[i], 0);
-      return {...result, Q1_raw_W: q, Q1_W: q, status: "ok", in_calibration_domain: true,
-        sources: ["pchip"]};
+      const [q, source] = readSingleCurve(panel, t);
+      return {...result, Q1_raw_W: q, Q1_W: Math.min(q, panel.load_limits_W[1]), status: "ok", in_calibration_domain: true,
+        sources: [source], clipped: [source === "marker_limit"]};
     }
     if (cold && 0 < t && t < lo && lo - t <= cold.offsets_K[0]) {
       return {...result, Q1_W: 0, status: "low_temperature_zero", clipped: [true], sources: ["zeroed"]};

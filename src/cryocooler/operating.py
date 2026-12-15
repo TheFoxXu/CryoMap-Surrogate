@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.interpolate import PPoly
 from shapely.geometry import LineString, Point, Polygon
 import yaml
 
@@ -33,6 +32,45 @@ def _source_curves(path, frequency):
     return [{"stage": stage, "load_W": load, "xy": path} for (stage, load), path in curves.items()]
 
 
+def read_single_curve(panel, value, *, inverse=False):
+    """Read a vertical (or inverse horizontal) slice of the original PDF strokes."""
+    axis = int(inverse)
+    other = 1 - axis
+    lower, upper = zip(panel["domain_K"], panel["load_limits_W"])
+    if value == lower[axis] or value == upper[axis]:
+        return (lower if value == lower[axis] else upper)[other], "manufacturer_marker"
+    if not lower[axis] < value < upper[axis]:
+        raise ValueError("Query outside the single-stage chart")
+
+    # The PDF strokes increase along both axes. In a gap use only its two edges.
+    hits, coincident = [], []
+    for a, b in panel["raw_segments"]:
+        if a[axis] <= value <= b[axis]:
+            if a[axis] == b[axis]:
+                coincident.extend((a[other], b[other]))
+            else:
+                fraction = (value - a[axis]) / (b[axis] - a[axis])
+                hits.append(a[other] + fraction * (b[other] - a[other]))
+        elif lower[axis] <= b[axis] < value and b[other] > lower[other]:
+            lower = b
+        elif value < a[axis] <= upper[axis] and a[other] < upper[other]:
+            upper = a
+
+    # Prefer the vertical stroke itself to tiny overlaps from adjacent strokes.
+    hits = coincident or hits
+    if hits:
+        result = (min(hits) + max(hits)) / 2
+        source = "segment_midpoint" if len(hits) > 1 else "manufacturer_curve"
+    else:
+        fraction = (value - lower[axis]) / (upper[axis] - lower[axis])
+        result = lower[other] + fraction * (upper[other] - lower[other])
+        source = "segment_gap"
+    # The last 60 Hz stroke extends 0.032 W above the nominal 220 W marker.
+    if not inverse and result > panel["load_limits_W"][1]:
+        return result, "marker_limit"
+    return result, source
+
+
 class OperatingMap:
     """Estimate nonnegative available power on the bounded cold side of a published map."""
 
@@ -50,8 +88,7 @@ class OperatingMap:
         parameters = record["parameters_by_stage"]
         if self.stages == 1:
             self.temperature_limits = domain["temperature_K"]
-            self.single_model = PPoly(parameters[0]["local_cubic_coefficients"],
-                                      parameters[0]["knot_T_K"], extrapolate=False)
+            self.single_panel = parameters[0] | {"domain_K": self.temperature_limits}
             return
         self.domain = Domain(Polygon(domain["temperature_K"]), domain["tolerance_K"])
         self.contour_tolerance = CONTOUR_TOLERANCES_K[machine]
@@ -99,9 +136,11 @@ class OperatingMap:
         if self.stages == 1:
             lo, hi = self.temperature_limits
             if lo <= xy[0] <= hi:
-                q = float(self.single_model(xy[0]))
-                return result | {"Q1_raw_W": q, "Q1_W": q, "status": "ok",
-                                 "in_calibration_domain": True, "sources": ["pchip"]}
+                q, source = read_single_curve(self.single_panel, float(xy[0]))
+                return result | {"Q1_raw_W": q, "Q1_W": min(q, self.single_panel["load_limits_W"][1]),
+                                 "status": "ok",
+                                 "in_calibration_domain": True, "sources": [source],
+                                 "clipped": [source == "marker_limit"]}
             if 0 < xy[0] < lo and lo - xy[0] <= self.limits.max_T1_offset_K:
                 return result | {"Q1_W": 0.0, "status": "low_temperature_zero",
                                  "clipped": [True], "sources": ["zeroed"]}

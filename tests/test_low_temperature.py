@@ -143,6 +143,32 @@ def test_single_stage(hz):
         assert m.predict_load(value)["status"] == "outside_calibration_domain"
 
 
+@pytest.mark.parametrize("hz, count, gap", [(50, 115, 73.5), (60, 116, 20.2)])
+def test_single_pdf_segments(hz, count, gap):
+    from cryocooler.operating import read_single_curve
+
+    m = OperatingMap("RDK-400B", hz)
+    segments = m.single_panel["raw_segments"]
+    assert len(segments) == count
+    for (t0, q0), (t1, q1) in segments:
+        t = (t0 + t1) / 2
+        result = m.predict_load(t)
+        if t0 == t1:
+            ends = [q for a, b in segments if a[0] == b[0] == t for _, q in (a, b)]
+            assert result["sources"] == ["segment_midpoint"]
+            assert result["Q1_W"] == pytest.approx((min(ends) + max(ends)) / 2)
+        else:
+            assert result["sources"] == ["manufacturer_curve"]
+            assert result["Q1_W"] == pytest.approx((q0 + q1) / 2)
+        recovered, _ = read_single_curve(m.single_panel, (q0 + q1) / 2, inverse=True)
+        assert recovered == pytest.approx(t)
+    assert m.predict_load(gap)["sources"] == ["segment_gap"]
+    assert m.predict_load(m.temperature_limits[1])["Q1_W"] == m.single_panel["load_limits_W"][1]
+    if hz == 60:
+        capped = m.predict_load(105.6)
+        assert capped["Q1_raw_W"] > capped["Q1_W"] == 220 and capped["clipped"] == [True]
+
+
 def test_configurable_reach():
     assert predict_operating_load("RDK-408S", 50, 25, 14.3)["region"] == "A"
     limits = LowTemperatureLimits(max_T1_offset_K=0.1, max_T2_offset_K=0.1)
@@ -211,7 +237,9 @@ def test_python_javascript_and_published_loads(machine, check_javascript):
         m = OperatingMap(machine, hz)
         panel = panels[str(hz)]
         if m.stages == 1:
-            points = [[t] for t in [0, 18, *np.linspace(*m.temperature_limits, 60), 120]]
+            points = [[t] for t in [0, 18, 20.2, 30, 73.5, 105.6, *np.linspace(*m.temperature_limits, 60), 120]]
+            for a, b in panel["raw_segments"]:
+                points.extend([[a[0]], [b[0]], [(a[0] + b[0]) / 2]])
         else:
             lo, hi = np.asarray(m.domain.boundary.bounds).reshape(2, 2)
             xx, yy = np.meshgrid(*[np.linspace(a, b, 17) for a, b in zip(lo - [7, 2], hi + [2, 2])])
@@ -228,7 +256,8 @@ def test_python_javascript_and_published_loads(machine, check_javascript):
         expectations.extend(m.predict_load(*xy) for xy in points)
     for actual, expected in zip(check_javascript(path, jobs), expectations, strict=True):
         assert_equivalent(actual, expected)
-    verify_legacy(machine, jobs, expectations)
+    if machine != "RDK-400B":
+        verify_legacy(machine, jobs, expectations)
 
 
 def verify_legacy(machine, jobs, expectations):
@@ -271,6 +300,9 @@ def test_fleet_and_download(check_javascript):
              ("RDK-408S", [25, 14.3]), ("RDK-408S", [49, 6.5])]
     jobs = [{"unit": i, "machine": m, "hz": 50, "point": xy}
             for i, (m, xy) in enumerate(cases, 1)]
+    direct = check_javascript(path, [{"unit": 2, "machine": "RDK-400B", "hz": 50, "point": [30]}])[0]
+    assert direct["Q1_W"] == pytest.approx(49.65831046480648)
+    assert direct["sources"] == ["manufacturer_curve"]
     results = check_javascript(path, jobs)
     for actual, (m, xy) in zip(results, cases, strict=True):
         assert_equivalent(actual, predict_operating_load(m, 50, *xy))

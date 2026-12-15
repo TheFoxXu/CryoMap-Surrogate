@@ -80,7 +80,7 @@
           <span data-dual><i class="line dashed" aria-hidden="true"></i>原厂内部等负荷线</span>
           <span data-single hidden><i class="line first" aria-hidden="true"></i>原厂曲线</span>
           <span data-single hidden><i class="dot source-marker" aria-hidden="true"></i>原厂标记</span>
-          <span data-single hidden><i class="line first dashed" aria-hidden="true"></i>PCHIP 插值</span>
+          <span data-single hidden><i class="line first dashed" aria-hidden="true"></i>PCHIP 对照</span>
           <span id="fit-legend" hidden><i class="line fitted" aria-hidden="true"></i>模型等负荷线</span>
           <span class="cold-dual" hidden><i class="line dashed" aria-hidden="true"></i><span id="zero-line-label">零负荷延长线</span></span>
           <span id="neighbor-legend" hidden><i class="line fitted" aria-hidden="true"></i>最低非零负荷线延长</span>
@@ -180,7 +180,8 @@
         const loads = [result.Q1_W, result.Q2_W].slice(0, point.length);
         const values = loads.map((q, i) => result.sources[i] === "neighbor_estimate" ? q.toFixed(3) : report(q));
         const raw = [result.Q1_raw_W, result.Q2_raw_W].slice(0, point.length);
-        const labels = {manufacturer_curve: "原厂曲线", pchip: "PCHIP 插值",
+        const labels = {manufacturer_curve: "原厂曲线", manufacturer_marker: "原厂端点",
+          segment_midpoint: "多值区间中值", segment_gap: "断段直线补读", marker_limit: "原厂标记上限",
           outside_estimate: "域外估算", zeroed: "归零处理", neighbor_estimate: "邻线估算",
           neighbor_unavailable: "超出邻线估算范围"};
         const methods = result.sources.map((source, i) => source === "in_domain_fit"
@@ -346,8 +347,8 @@
             xyTrace(raw, {name: "原厂曲线", line: {color, width: 2.4}, hovertemplate: hover}),
             xyTrace(panel.digitized_markers, {name: "原厂标记", mode: "markers",
               marker: {color, size: 6}, hovertemplate: hover}),
-            xyTrace(panel.fit_curve, {name: "PCHIP 插值", line: {color, width: 1.8, dash: "dash"},
-              hovertemplate: hover}),
+            xyTrace(panel.fit_curve, {name: "PCHIP 对照", line: {color, width: 1.1, dash: "dash"},
+              opacity: 0.55, hoverinfo: "skip"}),
             ...(cold ? [xyTrace([[Math.max(0, panel.domain_K[0] - cold.offsets_K[0]), 0],
               [panel.domain_K[0], 0]], {name: "低温归零", line: {color, width: 2, dash: "dash"},
               hovertemplate: hover})] : []),
@@ -414,7 +415,7 @@
       function showParameters(panel, single) {
         let headers, rows;
         if (single) {
-          headers = ["节点温度（K）", "节点热负荷（W）"];
+          headers = ["标记温度（K）", "标记负荷（W）"];
           rows = panel.knot_T_K.map((t, i) => [number(t), number(panel.knot_Q_W[i])]);
         } else {
           headers = ["多项式项", "一级 Q₁ 系数", "二级 Q₂ 系数"];
@@ -464,7 +465,7 @@
         map.toggleAttribute("data-queryable", cold);
         element("query-hint").textContent = cold ? "输入温度或点击图谱。" : "输入温度即可定位工况。";
         element("range-rule").textContent = single
-          ? "在原厂图谱标记范围内，按相邻标记进行 PCHIP 插值。"
+          ? "按原厂线段读数，断段连接最近端点，同温度多值取范围中值。下表为原厂标记，PCHIP 虚线只用于对照。"
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。" +
             (neighbors ? "低温侧按岭回归 0 W 线判区，并在一级 0–20 W、二级 0–1.8 W 邻线间估算。" : "");

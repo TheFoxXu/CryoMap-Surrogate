@@ -8,13 +8,13 @@
 
 ## 按机型查数据
 
-点击机型查看原厂取点表、拟合图、模型系数和误差。表中样本数按每个频率单独统计，两个频率分别建模。
+点击机型查看原厂取点表、拟合图、模型系数和误差。双级机分别拟合两个频率，单级机按频率直接读取 PDF 线段。
 
-| 机型 | 原厂图与拟合数据 | 每个频率的样本 | 发布模型 | 留出误差 |
+| 机型 | 原厂图与拟合数据 | 每个频率的数据 | 计算方法 | 留出误差 |
 | --- | --- | ---: | --- | --- |
 | [RDK-408S](cryocoolers/RDK-408S/) | [PDF](cryocoolers/RDK-408S/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-408S/data/processed/fit_samples.csv) | 8 条线 × 50 点 | 一级三次、二级二次 | [整线留出](cryocoolers/RDK-408S/outputs/metrics/holdout_summary.csv) |
 | [RDE-418D4](cryocoolers/RDE-418D4/) | [PDF](cryocoolers/RDE-418D4/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDE-418D4/data/processed/fit_samples.csv) | 11 条线 × 50 点 | 两级二次 | [整线留出](cryocoolers/RDE-418D4/outputs/metrics/holdout_summary.csv) |
-| [RDK-400B](cryocoolers/RDK-400B/) | [PDF](cryocoolers/RDK-400B/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-400B/data/processed/fit_samples.csv) | 8 个标记点 | 单级 PCHIP 插值 | [逐点留出](cryocoolers/RDK-400B/outputs/metrics/holdout_summary.csv) |
+| [RDK-400B](cryocoolers/RDK-400B/) | [PDF](cryocoolers/RDK-400B/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-400B/data/interim/source_curves.csv) | 50 Hz 115 段、60 Hz 116 段 | [单级原厂线段直读](new_maps/README.md#rdk-400b-单级图) | [标记点模型对照](cryocoolers/RDK-400B/outputs/metrics/holdout_summary.csv) |
 
 [三机型归档说明](cryocoolers/README.md) · [数据字段与单位](docs/data_dictionary.md) · [原厂来源与许可](docs/references.md)
 

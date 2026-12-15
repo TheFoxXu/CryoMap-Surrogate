@@ -3,8 +3,7 @@ import argparse
 import json
 
 import numpy as np
-from scipy.interpolate import PPoly
-from scipy.optimize import brentq
+from cryocooler.operating import read_single_curve
 
 from cryocooler.api import CapacityMap
 from digitize_maps import MACHINES, ROOT
@@ -16,9 +15,7 @@ def model_directory(machine):
 
 def single_model(machine, frequency):
     path = model_directory(machine) / f"capacity_map_{frequency}hz.json"
-    record = json.loads(path.read_text(encoding="utf-8"))
-    curve = PPoly(np.array(record["local_cubic_coefficients"]), record["knot_T_K"], extrapolate=False)
-    return record, curve
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def forward(machine, frequency, temperatures):
@@ -27,12 +24,13 @@ def forward(machine, frequency, temperatures):
     (t,) = temperatures
     if not np.isfinite(t):
         raise ValueError("Temperature must be finite.")
-    meta, curve = single_model(machine, frequency)
+    meta = single_model(machine, frequency)
     lo, hi = meta["domain_K"]
     result = {"frequency_Hz": frequency, "model": meta["model"], "T_K": t, "Q_W": None}
     if not lo <= t <= hi:
         return result | {"status": "outside_calibration_domain"}
-    return result | {"status": "ok", "Q_W": float(curve(t))}
+    power, source = read_single_curve(meta, t)
+    return result | {"status": "ok", "Q_W": min(power, meta["load_limits_W"][1]), "source": source}
 
 
 def reverse(machine, frequency, loads):
@@ -41,16 +39,15 @@ def reverse(machine, frequency, loads):
     (q,) = loads
     if not np.isfinite(q):
         raise ValueError("Load must be finite.")
-    meta, curve = single_model(machine, frequency)
+    meta = single_model(machine, frequency)
     lo, hi = meta["load_limits_W"]
     result = {"frequency_Hz": frequency, "model": meta["model"], "Q_W": q, "T_K": None}
     if not lo <= q <= hi:
         return result | {"status": "outside_load_range"}
-    if q == lo or q == hi:
-        t = meta["domain_K"][int(q == hi)]
-    else:
-        t = brentq(lambda value: curve(value) - q, *meta["domain_K"], xtol=1e-10)
-    return result | {"status": "ok", "T_K": t, "residual_W": float(curve(t) - q)}
+    t, source = read_single_curve(meta, q, inverse=True)
+    recovered, forward_source = read_single_curve(meta, t)
+    return result | {"status": "ok", "T_K": t, "source": source,
+                     "forward_source": forward_source, "residual_W": min(recovered, hi) - q}
 
 
 def main():

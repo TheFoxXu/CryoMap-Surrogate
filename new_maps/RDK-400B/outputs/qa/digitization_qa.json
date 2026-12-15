@@ -22,13 +22,13 @@
       "marker_count": 8,
       "vector_segment_count": 115,
       "max_marker_to_nominal_grid_W": 0.5629622907370049,
-      "minimum_dQ_dT_W_per_K_on_grid": 0.9790487604218767
+      "pchip_minimum_dQ_dT_W_per_K_on_grid": 0.9790487604218767
     },
     "60": {
       "marker_count": 8,
       "vector_segment_count": 116,
       "max_marker_to_nominal_grid_W": 2.060623994853927,
-      "minimum_dQ_dT_W_per_K_on_grid": 1.0567175119528087
+      "pchip_minimum_dQ_dT_W_per_K_on_grid": 1.0567175119528087
     }
   }
 }

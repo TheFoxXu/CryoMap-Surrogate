@@ -22,7 +22,7 @@ FREQUENCIES = (50, 60)
 ORIGINAL = "RDK-408S"
 SINGLE = "RDK-400B"
 MODELS = (ORIGINAL, SINGLE, "RDE-418D4")
-SELECTED_METHODS = {ORIGINAL: ("poly3", "poly2"), SINGLE: ("pchip",), "RDE-418D4": ("poly2", "poly2")}
+SELECTED_METHODS = {ORIGINAL: ("poly3", "poly2"), SINGLE: ("pdf_segments",), "RDE-418D4": ("poly2", "poly2")}
 
 XY = ["T1_K", "T2_K"]
 TEMPERATURE_LABELS = {"T1_K": "一级温度 (K)", "T2_K": "二级温度 (K)"}
@@ -106,9 +106,10 @@ def model_record(study, machine, hz):
     method = "_".join(dict.fromkeys(methods))
     if machine == SINGLE:
         domain = {"type": "interval", "temperature_K": archived["domain_K"], "tolerance_K": 0}
-        parameters = [dict(type=method, **{key: archived[key] for key in
-                           ("knot_T_K", "knot_Q_W", "local_cubic_coefficients", "load_limits_W")})]
-        candidates = {method: parameters}
+        parameters = [{"type": method, "raw_segments": archived["raw_segments"],
+                       "load_limits_W": archived["load_limits_W"]}]
+        candidates = {"pchip": [dict(type="pchip", **{key: archived[key] for key in
+                                ("knot_T_K", "knot_Q_W", "local_cubic_coefficients", "load_limits_W")})]}
     else:
         domain = {"type": "polygon", "temperature_K": archived["outline_K"],
                   "tolerance_K": archived["geometry_tolerance_K"]}
@@ -128,8 +129,8 @@ def record_checks(study, machine, hz):
         stability = read_json(study / "outputs/metrics" / f"physical_audit_{hz}hz.json")
     elif machine == SINGLE:
         digitization = read_json(study / "outputs/qa/digitization_qa.json")
-        stability = {"minimum_dQ_dT_W_per_K_on_grid":
-                     digitization["panels"][str(hz)]["minimum_dQ_dT_W_per_K_on_grid"]}
+        stability = {"pchip_minimum_dQ_dT_W_per_K_on_grid":
+                     digitization["panels"][str(hz)]["pchip_minimum_dQ_dT_W_per_K_on_grid"]}
         digitization["panels"] = {str(hz): digitization["panels"][str(hz)]}
     else:
         directory = study / "outputs/qa" / f"{hz}hz"
@@ -244,7 +245,7 @@ def fit_point_details(samples, hz):
 
 
 def write_readme(folder, machine, study, stages):
-    labels = {"pchip": "PCHIP", "poly2": "二次回归", "poly3": "三次回归"}
+    labels = {"pdf_segments": "原厂线段直读", "poly2": "二次回归", "poly3": "三次回归"}
     methods = "，".join(f"{stage}级{labels[method]}"
                       for stage, method in zip("一二", SELECTED_METHODS[machine]))
     point_labels = {"Q1_W": "一级负荷 (W)", "Q2_W": "二级负荷 (W)", **TEMPERATURE_LABELS}
@@ -265,12 +266,17 @@ def write_readme(folder, machine, study, stages):
     if fit_samples is not None:
         links = " · ".join(f"[{hz} Hz](#fit-points-{hz}-hz)" for hz in FREQUENCIES)
         fit_point_entry = f"| 沿线拟合取点 | {links} |\n"
+    description = f"默认模型使用{methods}。"
+    if machine == SINGLE:
+        description = ("按原厂 PDF 线段直接读取制冷量，50 Hz 共 115 段，60 Hz 共 116 段。"
+                       "下表为原厂标记点。PCHIP 仅作对照，留点误差只适用于标记点模型。"
+                       "[断段、竖线与端点规则](../../new_maps/README.md#rdk-400b-单级图)")
     folder.joinpath("README.md").write_text(
         f"""# {machine}
 
 {stages} 级制冷机 · 50 Hz 和 60 Hz
 
-默认模型使用{methods}。
+{description}
 
 | 资料 | 文件 |
 | --- | --- |
