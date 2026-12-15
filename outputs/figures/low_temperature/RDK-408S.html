@@ -120,6 +120,7 @@ summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, t
 #chart-frequency { margin-left: auto; color: var(--blue); background: var(--first); border-radius: 20px; font-size: 14px; padding: 6px 13px; }
 #loadmap { width: 100%; height: clamp(370px, 46vh, 550px); flex: auto; }
 #loadmap[data-queryable] .nsewdrag { cursor: crosshair; }
+#loadmap[data-single-stage] .scatterlayer .trace:first-child .js-line { stroke-linecap: round; stroke-linejoin: round; }
 .map-legend { flex-wrap: wrap; gap: 6px 12px; padding: 0 24px 16px; }
 .map-legend span { white-space: nowrap; gap: 5px; }
 .line { width: 19px; border-top: 2px solid currentColor; }
@@ -4466,10 +4467,20 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         const stageColors = [colorOf("stage1"), colorOf("stage2")];
         if (single) {
           const color = stageColors[0];
-          const raw = panel.raw_segments.flatMap(([a, b]) => [a, b, [null, null]]);
+          // PDF strokes are unordered. Join only sub-0.001 K/W seams for display,
+          // keeping real gaps and leaving the original segments intact for readout.
+          const raw = [];
+          for (const [a, b] of [...panel.raw_segments].sort((u, v) => u[0][1] - v[0][1])) {
+            const last = raw.at(-1);
+            if (!last) raw.push(a);
+            else if (Math.abs(a[0] - last[0]) >= 0.001 || Math.abs(a[1] - last[1]) >= 0.001) {
+              raw.push([null, null], a);
+            }
+            raw.push(b);
+          }
           const hover = "%{x:.3f} K · %{y:.3f} W<extra>%{fullData.name}</extra>";
           return {annotations: [], traces: [
-            xyTrace(raw, {name: "原厂曲线", line: {color, width: 2.4}, hovertemplate: hover}),
+            xyTrace(raw, {name: "原厂曲线", line: {color, width: 2.4, simplify: false}, hovertemplate: hover}),
             xyTrace(panel.digitized_markers, {name: "原厂标记", mode: "markers",
               marker: {color, size: 6}, hovertemplate: hover}),
           ]};
@@ -4584,6 +4595,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         document.querySelectorAll(".cold-dual").forEach(item => { item.hidden = single || !cold; });
         element("neighbor-legend").hidden = method !== "interpolate" || !(neighbors ?? panel.low_temperature?.interpolation_bands);
         element("zero-line-label").parentElement.hidden = single || !cold || Boolean(neighbors);
+        map.toggleAttribute("data-single-stage", single);
         map.toggleAttribute("data-queryable", cold);
         element("query-hint").textContent = cold ? "输入温度或点击图谱。" : "输入温度即可定位工况。";
         element("range-rule").textContent = single

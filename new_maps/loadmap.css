@@ -113,6 +113,7 @@ summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, t
 #chart-frequency { margin-left: auto; color: var(--blue); background: var(--first); border-radius: 20px; font-size: 14px; padding: 6px 13px; }
 #loadmap { width: 100%; height: clamp(370px, 46vh, 550px); flex: auto; }
 #loadmap[data-queryable] .nsewdrag { cursor: crosshair; }
+#loadmap[data-single-stage] .scatterlayer .trace:first-child .js-line { stroke-linecap: round; stroke-linejoin: round; }
 .map-legend { flex-wrap: wrap; gap: 6px 12px; padding: 0 24px 16px; }
 .map-legend span { white-space: nowrap; gap: 5px; }
 .line { width: 19px; border-top: 2px solid currentColor; }
