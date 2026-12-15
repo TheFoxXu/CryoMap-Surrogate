@@ -202,7 +202,7 @@ const data = JSON.parse(section);
 const source = html.match(/<script>\s*(\/\* Loadmap forward calculations\.[\s\S]*?)<\/script>/)[1];
 const emitted = vm.runInNewContext(source + "\ncalculateOperatingLoad");
 const answers = jobs.map(({machine, hz, point, unit}) => {
-  const panel = unit ? data.machines[data.fleet[unit - 1]].panel : data.panels[hz];
+  const panel = unit ? data.machines[data.fleet[unit - 1]].panels[hz] : data.panels[hz];
   if (unit && machine !== data.fleet[unit - 1]) throw Error("incorrect fleet order");
   const result = emitted(point, panel, machine, hz);
   if (JSON.stringify(result) !== JSON.stringify(calculateOperatingLoad(point, panel, machine, hz))) {
@@ -292,6 +292,19 @@ console.log(JSON.stringify(jobs.map(({point, hz}) => run(point, hz))));
         assert (previous is not None) == new["in_calibration_domain"], job
         if previous is not None:
             assert [new[f"Q{i}_W"] for i in range(1, len(previous) + 1)] == pytest.approx(previous, abs=1e-9, rel=0), job
+
+
+@pytest.mark.parametrize("hz", FREQUENCIES)
+def test_fleet_frequency_matches_individual_maps(hz, check_javascript):
+    path = PREVIEW / "combined_loadmap_50hz.html"
+    fleet = payload(path)
+    for name, machine in fleet["machines"].items():
+        assert machine["panels"][str(hz)] == payload(PREVIEW / f"{name}.html")["panels"][str(hz)]
+    points = [[40, 4.2], [30], [28.682, 3.2], [55, 12], [60, 10]]
+    jobs = [{"unit": i, "machine": name, "hz": hz, "point": point}
+            for i, (name, point) in enumerate(zip(fleet["fleet"], points, strict=True), 1)]
+    for job, result in zip(jobs, check_javascript(path, jobs), strict=True):
+        assert_equivalent(result, predict_operating_load(job["machine"], hz, *job["point"]))
 
 
 def test_fleet_and_download(check_javascript):

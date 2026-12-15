@@ -2,7 +2,7 @@
 
 两机的图谱均来自 SHI Cryogenics Group，配置为 F-50 压缩机和 20 m 氦气管路。每张 PDF 第 1 页均包含 50 Hz 和 60 Hz 两个工况。取点、模型比较和求解沿用[项目 workflow](../docs/cryocooler_workflow.md)。下文的误差来自原图内的留出检验。实机验收阈值和独立稳态测点待提供。
 
-三机型合并页可切换查看 RDK-408S、RDK-400B 和 RDE-418D4 的 50 Hz 工况。RDK-408S 沿用原交互页的一级三次式和二级二次式，另外两台沿用下文模型。从项目根目录运行 `.venv/bin/python new_maps/build_maps.py` 即可复算合并页及两机型工作文件。[打开 50 Hz 三机型离线 Loadmap](../outputs/figures/combined_loadmap_50hz.html)
+三机型合并页可切换查看 RDK-408S、RDK-400B 和 RDE-418D4 的 50 Hz 和 60 Hz 工况。五台机组共用频率，切换时保留输入温度并重算合计。RDK-408S 沿用原交互页的一级三次式和二级二次式，另外两台沿用下文模型。从项目根目录运行 `.venv/bin/python new_maps/build_maps.py` 即可复算合并页及两机型工作文件。[打开 50/60 Hz 三机型离线 Loadmap](../outputs/figures/combined_loadmap_50hz.html)
 
 汇总表按机组编号输入温度。#1 和 #3 使用 RDE-418D4 图谱，#2 使用 RDK-400B 图谱，#4 和 #5 使用 RDK-408S 图谱。同型号的机组独立记录温度和冷量。#2 为单级机组，只填一级温度。点击表头编号可在上方查看相应工况点。
 

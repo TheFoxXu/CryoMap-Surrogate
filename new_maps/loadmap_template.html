@@ -19,6 +19,8 @@
     #fleet-jump { white-space: nowrap; color: #145980; }
     .fleet { margin-top: 1.25rem; overflow: hidden; }
     .fleet-head { padding: 1.15rem 1.35rem .8rem; }
+    .fleet-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.2rem; }
+    .fleet-heading .frequencies { width: 12rem; }
     .fleet-head p { margin: .45rem 0 0; color: var(--muted); font-size: .9rem; }
     .fleet-scroll { overflow-x: auto; }
     .fleet table { width: 100%; min-width: 740px; table-layout: fixed; }
@@ -47,6 +49,10 @@
     <main>
       <section class="controls card" aria-labelledby="conditions">
         <h2 id="conditions">输入工况</h2>
+        <fieldset id="frequency-field" hidden>
+          <legend>运行频率（全部机组）</legend>
+          <div class="frequencies" id="map-hz"></div>
+        </fieldset>
         <fieldset>
           <label id="selector-label" class="source-label" for="selector"></label>
           <div class="measure"><select id="selector"></select></div>
@@ -104,8 +110,11 @@
     </main>
     <section id="fleet-summary" class="fleet card" aria-labelledby="fleet-title" hidden>
       <div class="fleet-head">
-        <h2 id="fleet-title">五台制冷机功率汇总 · 50 Hz</h2>
-        <p>输入温度即可计算。点击机组编号，可在上方图谱中查看该机组。</p>
+        <div class="fleet-heading">
+          <h2 id="fleet-title">五台制冷机功率汇总</h2>
+          <div class="frequencies" id="fleet-hz" role="radiogroup" aria-label="汇总表运行频率"></div>
+        </div>
+        <p>切换频率会保留温度并重算全部机组。点击机组编号查看图谱。</p>
       </div>
       <div class="fleet-scroll" role="region" aria-label="五台机组汇总表，可横向滚动" tabindex="0">
         <table aria-labelledby="fleet-title">
@@ -164,6 +173,7 @@
       for (const [region, color] of Object.entries(regionColors)) {
         element("region-" + region.toLowerCase()).style.backgroundColor = color;
       }
+      let fleetHz = data.default_frequency_Hz;
       let selected;
       let frame;
       let pendingPlot = Promise.resolve();
@@ -204,7 +214,7 @@
 
       function refreshUnit(unit) {
         const point = unit.inputs.map(input => input.valueAsNumber);
-        const result = evaluate(point, unit.machine.panel, unit.name, data.frequency_Hz);
+        const result = evaluate(point, unit.machine.panels[fleetHz], unit.name, fleetHz);
         unit.outputs.forEach((output, i) => {
           output.value = result.values?.[i] ?? "—";
           output.title = readingSource(result, i);
@@ -214,7 +224,6 @@
           : started ? result.note : "待输入";
         unit.status.dataset.state = result.warning ? "warning" : "";
         unit.result = result;
-        refreshLevelTotals();
       }
 
       function refreshLevelTotals() {
@@ -292,6 +301,7 @@
             input.setAttribute("aria-label", label + " " + stage + "温度 (K)");
             input.addEventListener("input", () => {
               refreshUnit(units.get(key));
+              refreshLevelTotals();
               if (selector.value === key) {
                 temperatures[i].value = input.value;
                 scheduleUpdate();
@@ -327,7 +337,32 @@
           state.className = "level-status";
           levelRows.push({output, status: state});
         }
-        refreshLevelTotals();
+        const radios = [];
+        function setFrequency(hz) {
+          fleetHz = hz;
+          for (const radio of radios) radio.checked = radio.value === String(hz);
+          element("level-totals-title").textContent = "各温区冷量合计 · " + hz + " Hz";
+          units.forEach(refreshUnit);
+          refreshLevelTotals();
+          scheduleUpdate();
+        }
+        for (const group of ["map-hz", "fleet-hz"]) {
+          for (const hz of [50, 60]) {
+            const label = document.createElement("label");
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = group;
+            radio.value = hz;
+            radio.addEventListener("change", () => setFrequency(hz));
+            radios.push(radio);
+            const text = document.createElement("span");
+            text.textContent = hz + " Hz";
+            label.append(radio, text);
+            element(group).append(label);
+          }
+        }
+        setFrequency(fleetHz);
+        element("frequency-field").hidden = false;
         levelTable.hidden = false;
         element("fleet-summary").hidden = false;
         element("fleet-jump").hidden = false;
@@ -477,10 +512,11 @@
         const unit = units.get(key);
         const machine = unit?.machine ?? data;
         const name = unit?.name ?? machine.name;
-        const hz = comparing ? data.frequency_Hz : key;
-        const panel = comparing ? machine.panel : machine.panels[hz];
+        const hz = comparing ? fleetHz : key;
+        const panel = machine.panels[hz];
+        const panelKey = key + ":" + hz;
         const single = machine.stages === 1;
-        if (selected !== key) {
+        if (selected !== panelKey) {
           switchPanel(machine, name, hz, panel, single);
           temperatures.forEach((input, i) => {
             input.value = unit ? (unit.inputs[i]?.value ?? "") : (panel.example_T_K[i] ?? "");
@@ -489,7 +525,7 @@
             entry.heading.classList.toggle("selected-unit", id === key);
             entry.button.setAttribute("aria-pressed", String(id === key));
           }
-          selected = key;
+          selected = panelKey;
         }
         element("fit-legend").hidden = single || !showFit.checked;
         const point = temperatures.slice(0, machine.stages).map(input => input.valueAsNumber);
@@ -518,7 +554,7 @@
         }
         const axes = {gridcolor: "#e8eef3", showline: true, linecolor: "#677e94"};
         return Plotly.react(map, chart.traces, {
-          autosize: true, uirevision: `${key}:${x}:${y}`,
+          autosize: true, uirevision: `${panelKey}:${x}:${y}`,
           showlegend: false, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
           font: {family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', color: "#17283a", size: 13},
           margin: {l: compact ? 53 : 68, r: compact ? 18 : 30, t: 34, b: 62},
@@ -570,7 +606,10 @@
           temperatures[i].value = display;
           if (unit) unit.inputs[i].value = display;
         });
-        if (unit) refreshUnit(unit);
+        if (unit) {
+          refreshUnit(unit);
+          refreshLevelTotals();
+        }
         scheduleUpdate();
       }, true);
       temperatures.forEach((input, i) => input.addEventListener("input", () => {
@@ -578,6 +617,7 @@
         if (unit?.inputs[i]) {
           unit.inputs[i].value = input.value;
           refreshUnit(unit);
+          refreshLevelTotals();
         }
         scheduleUpdate();
       }));

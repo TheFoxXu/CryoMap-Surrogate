@@ -380,12 +380,12 @@ def build_low_temperature_preview(figures, template, plotly):
                                           np.maximum(ranges[:, 1], np.ceil(points.max(axis=0)))))
             panel["preview_axis_limits"] = ranges.tolist()
         rig = {key: original[key] for key in ("stages", "compressor", "helium_lines_m")}
-        fleet[machine] = rig | {"panel": original["panels"]["50"]}
+        fleet[machine] = rig | {"panels": original["panels"]}
         names.append(f"{machine}.html")
         write_viewer(destination / names[-1], template, plotly,
                      rig | {"name": machine, "panels": original["panels"], "stage_colors": stage_colors})
     write_viewer(destination / names[0], template, plotly,
-                 {"machines": fleet, "fleet": FLEET_MODELS, "frequency_Hz": 50, "stage_colors": stage_colors})
+                 {"machines": fleet, "fleet": FLEET_MODELS, "default_frequency_Hz": 50, "stage_colors": stage_colors})
     copyfile(destination / names[0], figures / names[0])
     with ZipFile(destination / "loadmaps.zip", "w") as archive:
         for name in names:
