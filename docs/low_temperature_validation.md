@@ -1,12 +1,23 @@
 # 低温侧域外估算与原版对照
 
-本页记录首个低温预览的回归截断对照。表中的 RDK-400B PCHIP 数值为历史对照，当前[原厂线段直读](../new_maps/README.md#rdk-400b-单级图)在 50 K 时分别为 99.43 W（50 Hz）和 124.25 W（60 Hz）。RDE-418D4 50 Hz 现行版本使用[邻线估算](limitations.md#rde-418d4-50-hz-邻线估算)。
+本页记录首个低温预览的回归截断对照。表中的 RDK-400B PCHIP 数值为历史对照，当前[原厂线段直读](../new_maps/README.md#rdk-400b-单级图)在 50 K 时分别为 99.43 W（50 Hz）和 124.25 W（60 Hz）。RDE-418D4 的两个频率和 RDK-408S 60 Hz 现使用[邻线估算](limitations.md#低温侧邻线估算)。
 
 ![四个双级图谱的 A、B、C 区域](../outputs/figures/low_temperature/regions.png)
 
-绿色 A 区归零一级，淡紫 B 区归零二级，浅褐 C 区归零两级。细虚线来自各图谱零负荷线的端部割线。着色按默认有限距离和高负荷端约束绘制，属于工程估算区。[矢量 PDF](../outputs/figures/low_temperature/regions.pdf) · [SVG](../outputs/figures/low_temperature/regions.svg) · [范围和过渡规则](limitations.md#低温侧域外估算预览)
+绿色 A 区归零一级，淡紫 B 区归零二级，浅褐 C 区归零两级。零负荷边界按各机型、频率的判区规则生成。着色按默认有限距离和高负荷端约束绘制，属于工程估算区。[矢量 PDF](../outputs/figures/low_temperature/regions.pdf) · [SVG](../outputs/figures/low_temperature/regions.svg) · [范围和过渡规则](limitations.md#低温侧域外估算预览)
 
-## 典型工况
+## 当前 60 Hz 邻线估算示例
+
+| 机型 | T₁、T₂ (K) | 区域 | Q₁ (W) | Q₂ (W) |
+| --- | --- | --- | ---: | ---: |
+| RDE-418D4 | 29、2.5 | A | 0 | 0.185 |
+| RDE-418D4 | 35、1.6 | B | 12.233 | 0 |
+| RDK-408S | 22、8 | A | 0 | 1.109 |
+| RDK-408S | 30、6.5 | B | 20.145 | 0 |
+
+第一行的二级原始回归值为 −0.896 W，保留为诊断信息。汇总采用邻线估算的 0.185 W。若把二级温度改为 6 K，超过 2 W 邻线支持范围，二级读数及依赖它的合计均显示“—”。这些结果仅核对软件规则，尚未经实机验证。
+
+## 历史工况对照（首次预览）
 
 温度列为 T₁、T₂，单位 K。各功率对按 Q₁、Q₂ 排列，单位 W。拒绝表示该查询超出对应版本的有效范围。单级机只列一级。
 

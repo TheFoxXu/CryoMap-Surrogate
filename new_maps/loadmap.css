@@ -135,10 +135,11 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
 .fleet { margin-top: 20px; overflow: hidden; scroll-margin-top: 12px; }
 .fleet-head { padding: 20px 24px 16px; }
 .fleet-heading { justify-content: space-between; flex-wrap: wrap; }
-.fleet-heading .frequencies { width: 192px; }
+#fleet-frequency .frequencies { max-width: 172px; margin: auto; }
+#fleet-frequency .frequencies span { font-size: 14px; padding: 8px 1px; white-space: nowrap; }
 .fleet-head p { margin-top: 5px; }
 .fleet-scroll { overflow-x: auto; }
-.fleet table { min-width: 790px; table-layout: fixed; font-size: 15px; text-align: center; }
+.fleet table { min-width: 850px; table-layout: fixed; font-size: 15px; text-align: center; }
 .fleet th, .fleet td { padding: 11px 12px; }
 .fleet tr > :first-child { position: sticky; left: 0; z-index: 1; width: 145px; text-align: left; padding-left: 24px; background: var(--solid); }
 .fleet thead th, .fleet thead th:first-child { background: var(--field); }
@@ -169,7 +170,6 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
   .map-legend, details { padding-inline: 16px; }
   .fleet { margin-top: 14px; }
   .fleet tr > :first-child { width: 106px; padding: 10px; }
-  .fleet-heading .frequencies { width: 100%; }
   #loadmap { height: 350px; }
   .readings, .temps { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .readings.single, .temps:has([hidden]) { grid-template-columns: 1fr; }

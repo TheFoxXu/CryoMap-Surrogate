@@ -16,12 +16,16 @@ FIGURES = ROOT / "outputs/figures"
 PREVIEW = FIGURES / "low_temperature"
 DUAL = ("RDK-408S", "RDE-418D4")
 FREQUENCIES = (50, 60)
-NEIGHBOR_PANEL = ("RDE-418D4", 50)
+NEIGHBOR_POWERS = {
+    ("RDE-418D4", 50): [(0, 0.814984369), (11.511244486, 0), (0, 0)],
+    ("RDE-418D4", 60): [(0, 0.1853712924), (12.2331732033, 0), (0, 0)],
+    ("RDK-408S", 60): [(0, 1.1091256863), (20.1453933191, 0), (0, 0)],
+}
 CASES = {
     ("RDK-408S", 50): [(25, 14.3), (49, 6.5), (22, 7)],
-    ("RDK-408S", 60): [(24, 15.8), (44, 6.4), (20.5, 6.5)],
-    NEIGHBOR_PANEL: [(28.682, 3.2), (35, 1.6), (28.682, 2.0)],
-    ("RDE-418D4", 60): [(34, 14.6), (48, 1.6), (29.5, 1.6)],
+    ("RDK-408S", 60): [(22, 8), (30, 6.5), (20.5, 6.5)],
+    ("RDE-418D4", 50): [(28.682, 3.2), (35, 1.6), (28.682, 2.0)],
+    ("RDE-418D4", 60): [(29, 2.5), (35, 1.6), (29.5, 1.6)],
 }
 
 
@@ -39,8 +43,8 @@ def test_regions_and_rejection(machine, hz):
         assert result["status"] == "extrapolated"
         assert result["region"] == region
         assert result["extrapolated"] and result["clipped"] == expected
-        if (machine, hz) == NEIGHBOR_PANEL:
-            powers = [(0, 0.814984369), (11.511244486, 0), (0, 0)]["ABC".index(region)]
+        if (machine, hz) in NEIGHBOR_POWERS:
+            powers = NEIGHBOR_POWERS[machine, hz]["ABC".index(region)]
             assert [result["Q1_W"], result["Q2_W"]] == pytest.approx(powers, abs=1e-8)
         else:
             for i, clipped in enumerate(expected, 1):
@@ -61,7 +65,7 @@ def test_regions_and_rejection(machine, hz):
         assert not rejected["extrapolated"]
 
 
-@pytest.mark.parametrize("machine,hz", [case for case in CASES if case != NEIGHBOR_PANEL])
+@pytest.mark.parametrize("machine,hz", [case for case in CASES if case not in NEIGHBOR_POWERS])
 def test_zero_lines_and_continuity(machine, hz):
     m = OperatingMap(machine, hz)
     zero_edges = m.cold_side.cold
@@ -104,8 +108,36 @@ def test_zero_lines_and_continuity(machine, hz):
     assert [near_corner["Q1_W"], near_corner["Q2_W"]] == [0, 0]
 
 
+@pytest.mark.parametrize("machine,limits,above", [
+    ("RDE-418D4", [20, 2], [(34, 14.6), (48, 1.6)]),
+    ("RDK-408S", [40, 4], [(24, 15.8), (44, 6.4)]),
+])
+def test_60hz_neighbor_interpolation(machine, limits, above):
+    m = OperatingMap(machine, 60)
+    assert [band.load_W for band in m.neighbor_bands] == limits
+    for i, band in enumerate(m.neighbor_bands):
+        j = 1 - i
+        xy = list(CASES[machine, 60][j])
+        zero = xy[i] - m.cold_side.margins(xy, m.cold_side.cold)[i]
+        upper = np.interp(xy[j], band.line[:, j], band.line[:, i])
+        for fraction in np.linspace(0, 1, 21):
+            xy[i] = zero + fraction * (upper - zero)
+            result = m.predict_load(*xy)
+            assert result["extrapolated"]
+            assert result[f"Q{i+1}_W"] == pytest.approx(fraction * limits[i], abs=1e-8)
+        rejected = m.predict_load(*above[j])
+        assert rejected[f"Q{i+1}_W"] is None
+        assert f"Q{i+1}_above_neighbor_band" in rejected["warnings"]
+    if machine == "RDE-418D4":
+        result = m.predict_load(29, 2.5)
+        assert result["Q2_raw_W"] < 0 < result["Q2_W"]
+        assert result["sources"] == ["zeroed", "neighbor_estimate"]
+        assert "Q2_boundary_model_conflict" in result["warnings"]
+        assert m.predict_load(27, 3.1)["Q2_W"] is None
+
+
 def test_neighbor_band_limits_and_continuity():
-    m = OperatingMap(*NEIGHBOR_PANEL)
+    m = OperatingMap("RDE-418D4", 50)
     point = [28.682, 3.2]
     neighbor = m.neighbor_bands[1]
     lower = point[1] - m.cold_side.margins(point, m.cold_side.cold)[1]
@@ -245,7 +277,7 @@ def test_python_javascript_and_published_loads(machine, check_javascript):
             xx, yy = np.meshgrid(*[np.linspace(a, b, 17) for a, b in zip(lo - [7, 2], hi + [2, 2])])
             points = np.column_stack((xx.ravel(), yy.ravel())).tolist()
             points.extend(CASES[machine, hz])
-            if (machine, hz) == NEIGHBOR_PANEL:
+            if (machine, hz) in NEIGHBOR_POWERS:
                 points.extend([(28.682, 4.5), (27, 3.1)])
             points.extend(panel["outline_K"][::7])
             points.extend(p for curve in panel["source_curves"] for p in curve["xy"][::17])
@@ -314,6 +346,15 @@ def test_single_viewer_has_only_pdf_curve_data():
             assert len(panel["raw_segments"]) == {"50": 115, "60": 116}[hz]
             assert len(panel["digitized_markers"]) == 8
             assert "fit_curve" not in panel and "local_cubic_coefficients" not in panel
+
+
+def test_mixed_frequency_fleet(check_javascript):
+    path = PREVIEW / "combined_loadmap_50hz.html"
+    cases = [(60, [29, 2.5]), (60, [30]), (50, [28.682, 3.2]), (50, [55, 12]), (60, [22, 8])]
+    jobs = [{"machine": name, "unit": i, "hz": hz, "point": point}
+            for i, (name, (hz, point)) in enumerate(zip(payload(path)["fleet"], cases, strict=True), 1)]
+    for job, result in zip(jobs, check_javascript(path, jobs), strict=True):
+        assert_equivalent(result, predict_operating_load(job["machine"], job["hz"], *job["point"]))
 
 
 def test_fleet_and_download(check_javascript):

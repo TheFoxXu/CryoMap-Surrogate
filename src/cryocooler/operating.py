@@ -99,9 +99,10 @@ class OperatingMap:
         self.load_limits = [(min(load for load, _ in stage), max(load for load, _ in stage))
                             for stage in self.curves]
         self.cold_side = LowTemperatureDomain(self.domain, curves, self.load_limits, self.limits)
-        if (self.machine, self.frequency) == ("RDE-418D4", 50):
+        if self.machine == "RDE-418D4" or self.frequency == 60:
             calibration = yaml.safe_load((folder / "configs/calibration.yaml").read_text(encoding="utf-8"))
-            panel = calibration["source_calibration"]["panels"][self.frequency]
+            source = calibration["source_calibration"]
+            panel = source.get("panels", source)[self.frequency]
             spans = np.ptp([panel["T1_limits"], panel["T2_limits"]], axis=1)
             self.neighbor_bands = add_neighbor_bands(self.cold_side, curves, spans, self.domain.tolerance_K)
 

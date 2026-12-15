@@ -142,10 +142,11 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
 .fleet { margin-top: 20px; overflow: hidden; scroll-margin-top: 12px; }
 .fleet-head { padding: 20px 24px 16px; }
 .fleet-heading { justify-content: space-between; flex-wrap: wrap; }
-.fleet-heading .frequencies { width: 192px; }
+#fleet-frequency .frequencies { max-width: 172px; margin: auto; }
+#fleet-frequency .frequencies span { font-size: 14px; padding: 8px 1px; white-space: nowrap; }
 .fleet-head p { margin-top: 5px; }
 .fleet-scroll { overflow-x: auto; }
-.fleet table { min-width: 790px; table-layout: fixed; font-size: 15px; text-align: center; }
+.fleet table { min-width: 850px; table-layout: fixed; font-size: 15px; text-align: center; }
 .fleet th, .fleet td { padding: 11px 12px; }
 .fleet tr > :first-child { position: sticky; left: 0; z-index: 1; width: 145px; text-align: left; padding-left: 24px; background: var(--solid); }
 .fleet thead th, .fleet thead th:first-child { background: var(--field); }
@@ -176,7 +177,6 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
   .map-legend, details { padding-inline: 16px; }
   .fleet { margin-top: 14px; }
   .fleet tr > :first-child { width: 106px; padding: 10px; }
-  .fleet-heading .frequencies { width: 100%; }
   #loadmap { height: 350px; }
   .readings, .temps { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .readings.single, .temps:has([hidden]) { grid-template-columns: 1fr; }
@@ -283,15 +283,15 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
       <div class="fleet-head">
         <div class="fleet-heading">
           <h2 id="fleet-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2zM3 10h18M9 10v10M15 10v10"/></svg>五台制冷机功率汇总</h2>
-          <div class="frequencies" id="fleet-hz" role="radiogroup" aria-label="汇总表运行频率"></div>
         </div>
-        <p>切换频率会保留温度并重算全部机组。点击机组编号查看图谱。</p>
+        <p>每台机组可独立选择频率。切换时保留温度，点击机组编号查看图谱。</p>
       </div>
       <div class="fleet-scroll" role="region" aria-label="五台机组汇总表，可横向滚动" tabindex="0">
         <table aria-labelledby="fleet-title">
           <thead><tr id="fleet-units"><th scope="col">机组</th></tr></thead>
           <tbody>
             <tr id="fleet-model"><th scope="row">型号</th></tr>
+            <tr id="fleet-frequency"><th scope="row">运行频率</th></tr>
             <tr id="fleet-t1"><th scope="row">一级温度 (K)</th></tr>
             <tr id="fleet-t2"><th scope="row">二级温度 (K)</th></tr>
             <tr id="fleet-q1"><th scope="row">一级冷量 (W)</th></tr>
@@ -4173,7 +4173,6 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       for (const [region, color] of Object.entries(regionColors)) {
         element("region-" + region.toLowerCase()).style.backgroundColor = color;
       }
-      let fleetHz = data.default_frequency_Hz;
       let selected;
       let frame;
       let pendingPlot = Promise.resolve();
@@ -4214,7 +4213,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
 
       function refreshUnit(unit) {
         const point = unit.inputs.map(input => input.valueAsNumber);
-        const result = evaluate(point, unit.machine.panels[fleetHz], unit.name, fleetHz);
+        const result = evaluate(point, unit.machine.panels[unit.hz], unit.name, unit.hz);
         unit.outputs.forEach((output, i) => {
           output.value = result.values?.[i] ?? "—";
           output.title = readingSource(result, i);
@@ -4253,7 +4252,34 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       function readingSource(result, i) {
         const method = result.methods?.[i] ?? "";
         const raw = result.raw?.[i];
-        return result.title && raw != null ? `${method} · 原始 ${report(raw)} W` : method;
+        return result.title && raw != null ? `${method} · 回归参考 ${report(raw)} W` : method;
+      }
+
+      function frequencyOptions(group, key) {
+        const radios = [];
+        for (const hz of [50, 60]) {
+          const label = document.createElement("label");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = group.id;
+          radio.value = hz;
+          radio.checked = hz === data.default_frequency_Hz;
+          radio.addEventListener("change", () => {
+            const id = key ?? selector.value;
+            const unit = units.get(id);
+            unit.hz = hz;
+            for (const option of unit.radios) option.checked = Number(option.value) === hz;
+            refreshUnit(unit);
+            refreshLevelTotals();
+            if (id === selector.value) scheduleUpdate();
+          });
+          radios.push(radio);
+          const text = document.createElement("span");
+          text.textContent = hz + " Hz";
+          label.append(radio, text);
+          group.append(label);
+        }
+        return radios;
       }
 
       function buildFleet() {
@@ -4283,6 +4309,13 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           element("fleet-units").append(heading);
           selector.add(new Option(label + " · " + name, key));
           addCell("model", name);
+          const group = document.createElement("div");
+          group.id = "fleet-hz-" + key;
+          group.className = "frequencies";
+          group.setAttribute("role", "radiogroup");
+          group.setAttribute("aria-label", label + " 运行频率");
+          addCell("frequency").append(group);
+          const radios = frequencyOptions(group, key);
 
           const inputs = [], outputs = [];
           for (const [i, stage] of ["一级", "二级"].entries()) {
@@ -4317,7 +4350,8 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
             outputs.push(output);
           }
           outputs.forEach(output => output.setAttribute("for", inputs.map(input => input.id).join(" ")));
-          units.set(key, {name, machine, heading, button, inputs, outputs, status: addCell("status", "待输入")});
+          units.set(key, {name, machine, heading, button, inputs, outputs, radios,
+                          hz: data.default_frequency_Hz, status: addCell("status", "待输入")});
         }
         const previousDefault = data.fleet.indexOf("RDK-408S");
         if (previousDefault !== -1) selector.value = String(previousDefault + 1);
@@ -4338,31 +4372,9 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           state.className = "level-status";
           levelRows.push({output, status: state});
         }
-        const radios = [];
-        function setFrequency(hz) {
-          fleetHz = hz;
-          for (const radio of radios) radio.checked = radio.value === String(hz);
-          element("level-totals-title").textContent = "各温区冷量合计 · " + hz + " Hz";
-          units.forEach(refreshUnit);
-          refreshLevelTotals();
-          scheduleUpdate();
-        }
-        for (const group of ["map-hz", "fleet-hz"]) {
-          for (const hz of [50, 60]) {
-            const label = document.createElement("label");
-            const radio = document.createElement("input");
-            radio.type = "radio";
-            radio.name = group;
-            radio.value = hz;
-            radio.addEventListener("change", () => setFrequency(hz));
-            radios.push(radio);
-            const text = document.createElement("span");
-            text.textContent = hz + " Hz";
-            label.append(radio, text);
-            element(group).append(label);
-          }
-        }
-        setFrequency(fleetHz);
+        frequencyOptions(element("map-hz"));
+        units.forEach(refreshUnit);
+        refreshLevelTotals();
         element("frequency-field").hidden = false;
         levelTable.hidden = false;
         element("fleet-summary").hidden = false;
@@ -4501,7 +4513,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
           ? "按原厂线段读数，断段连接最近端点，同温度多值取范围中值。下表为原厂标记。"
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时，读取该线标注值。其他图谱内的点使用拟合公式。" +
-            (neighbors ? "低温侧按岭回归 0 W 线判区，并在一级 0–20 W、二级 0–1.8 W 邻线间估算。" : "");
+            (neighbors ? `低温域外按拟合 0 W 线判区，一级在 0–${neighbors[0].load_W} W、二级在 0–${neighbors[1].load_W} W 之间按温差插值。超出邻线支持范围时显示 —。` : "");
         element("rules").textContent = single ? "取值规则与原厂标记" : "取值规则与拟合公式";
         showParameters(panel, single);
       }
@@ -4511,10 +4523,15 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
         const unit = units.get(key);
         const machine = unit?.machine ?? data;
         const name = unit?.name ?? machine.name;
-        const hz = comparing ? fleetHz : key;
+        const hz = unit?.hz ?? key;
         const panel = machine.panels[hz];
         const panelKey = key + ":" + hz;
         const single = machine.stages === 1;
+        if (unit) {
+          for (const radio of element("map-hz").querySelectorAll("input")) {
+            radio.checked = Number(radio.value) === hz;
+          }
+        }
         if (selected !== panelKey) {
           switchPanel(machine, name, hz, panel, single);
           temperatures.forEach((input, i) => {

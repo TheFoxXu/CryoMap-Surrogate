@@ -52,7 +52,7 @@ class NeighborBand:
 
 
 def add_neighbor_bands(domain, curves, axis_spans, tolerance):
-    """Install the same 50-point quadratic ridge edges used for the 50 Hz comparison."""
+    """Fit both zero-load edges and select the nearest positive lines for this panel."""
     bands = []
     for i in range(2):
         axis = 1 - i

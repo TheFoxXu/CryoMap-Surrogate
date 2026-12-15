@@ -26,7 +26,7 @@
 
 ## 查询制冷量
 
-在[在线图谱](https://thefoxxu.github.io/rdk408s-loadmap/)选择机组，输入温度或点击曲线图即可读数。页面跟随系统切换浅色和深色。切换 **50 Hz / 60 Hz** 时，五台机组保留各自的温度并一起重算。
+在[在线图谱](https://thefoxxu.github.io/rdk408s-loadmap/)选择机组，输入温度或点击曲线图即可读数。页面跟随系统切换浅色和深色。每台机组独立选择 **50 Hz / 60 Hz**，默认 50 Hz。图谱只切换当前机组，汇总表按各台实际频率和输入温度计算。
 
 [五台机组汇总表](https://thefoxxu.github.io/rdk408s-loadmap/#fleet-summary)按实际输入温度加总。温区名称只表示分组，缺少读数时会标出对应机组。
 
@@ -37,7 +37,7 @@
 | **3.2 K** | 第 1、3 台二级 | RDE-418D4 |
 
 > [!NOTE]
-> 原厂图外的低温估算尚未经实机验证。请查看每级读数来源和警告，尤其是 RDE-418D4 在 50 Hz 下的邻线估算。[适用范围](docs/limitations.md) · [区域图与工况对照](docs/low_temperature_validation.md)
+> 原厂图外的低温估算尚未经实机验证。请查看每级读数来源和警告，尤其是 RDE-418D4 两种频率和 RDK-408S 60 Hz 的邻线估算。[适用范围](docs/limitations.md) · [区域图与工况对照](docs/low_temperature_validation.md)
 
 <details>
 <summary><strong>离线使用与 Python 调用</strong></summary>
