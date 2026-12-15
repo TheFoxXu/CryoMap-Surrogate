@@ -17,7 +17,7 @@
     "helium_lines_m": 20
   },
   "validation_unit": "marker",
-  "module_builder_sha256": "c046c249c237ad007e0d3e45585e9fbb4a2500272d3b254e118eb5591dfa042d",
+  "module_builder_sha256": "1a680a838a9981ed70b499a6380fa52e227c3339a440e3515f4fbcd7b3149062",
   "archived_run_manifest": {
     "model": "RDK-400B",
     "manufacturer_model": "SRDK-400B",
@@ -101,7 +101,7 @@
     "data/processed/pdf_points_60hz.csv": "7e5ef6dc88757d762bb8ec1f17b557109de4d27756f144cf42399fb3434654d7",
     "data/raw/capacity_map.pdf": "f65f44417b6a9d4f0fb93461a57798756f83ea6cc6d3b66d1368d990b98d3771",
     "outputs/figures/holdout_errors.png": "f7c652ec9efe3b9364753ce3bf15b103886cf89fb818d7c6c0d68f12f00f7836",
-    "outputs/figures/loadmap.html": "254e3b5eb70ee6beba334859b5b66acd8aef0a3245e121c2558067944683b5dc",
+    "outputs/figures/loadmap.html": "21f0c73651aa8bb0b81b6e40cf1414a9813bc4f1b975159ad3623258fed03598",
     "outputs/figures/loadmap.png": "0f36f7cf19c1d5da510d6f84722e149cc6762f08b5eeb1a8d40290edd7b3ab0b",
     "outputs/metrics/heldout_predictions.csv.gz": "b2cc9e93d80bde6627870b1f32b07796a82fdeebc9e83cbf950eb75e9c2758e3",
     "outputs/metrics/holdout_summary.csv": "af33ba334027167606bd617f64fa534f5dd58e7194862f5fc327bfb390d9ecfb",

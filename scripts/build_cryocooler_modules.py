@@ -251,6 +251,47 @@ def fit_point_details(samples, hz):
     )
 
 
+def fit_comparison(folder):
+    metrics = folder / "outputs/metrics"
+    key = ["frequency_Hz", "stage", "model", "selected_for_module"]
+    holdout = pd.read_csv(metrics / "holdout_summary.csv", dtype={"RMSE_W": str})
+    reconstruction = pd.read_csv(metrics / "reconstruction.csv", dtype={"RMSE_W": str})
+    errors = holdout.query("strategy == 'contours'").pivot(index=key, columns="split", values="RMSE_W")
+    errors["reconstruction"] = reconstruction.query("strategy == 'contours'").set_index(key).RMSE_W
+    return errors.rename(columns=lambda split: f"{split}_rmse_W").reset_index()
+
+
+def write_fit_exports():
+    comparisons, coefficients = [], []
+    for machine in PUBLISHED_DEGREES:
+        folder = MODULES / machine
+        comparison = fit_comparison(folder)
+        comparison.insert(0, "machine", machine)
+        comparisons.append(comparison)
+        for hz in FREQUENCIES:
+            model = read_json(folder / "outputs/models" / f"capacity_map_{hz}hz.json")
+            for stage, params in enumerate(model["parameters_by_stage"], 1):
+                method = model["selected_method_by_stage"][stage - 1]
+                for (i, j), c in zip(params["powers"], params["physical_coefficients"], strict=True):
+                    coefficients.append((machine, hz, stage, method, i, j, c))
+    pd.concat(comparisons).to_csv(MODULES / "fit_comparison.csv", index=False)
+    columns = ["machine", "frequency_Hz", "stage", "model", "T1_power", "T2_power", "coefficient"]
+    pd.DataFrame(coefficients, columns=columns).to_csv(MODULES / "fit_coefficients.csv", index=False)
+
+
+def fit_table(folder):
+    rows = ["| 频率 | 冷头 | 一次 | 二次 | 三次 | 四次 | 五次 | 所选模型边界 RMSE |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    scores = fit_comparison(folder).astype({"interior_rmse_W": float, "boundary_rmse_W": float})
+    for (hz, stage), group in scores.groupby(["frequency_Hz", "stage"]):
+        errors = [f"**{r.interior_rmse_W:.3f}**" if r.selected_for_module else f"{r.interior_rmse_W:.3f}"
+                  for r in group.sort_values("model").itertuples()]
+        boundary = group.loc[group.selected_for_module, "boundary_rmse_W"].item()
+        label = "一级" if stage == 1 else "二级"
+        rows.append(f"| {hz} Hz | {label} | " + " | ".join(errors) + f" | {boundary:.3f} |")
+    return "\n".join(rows)
+
+
 def write_readme(folder, machine, study, stages):
     labels = {"pdf_segments": "原厂线段直读", "poly2": "二次", "poly3": "三次", "poly4": "四次"}
     point_labels = {"Q1_W": "一级负荷 (W)", "Q2_W": "二级负荷 (W)", **TEMPERATURE_LABELS}
@@ -278,6 +319,14 @@ def write_readme(folder, machine, study, stages):
         description = ("按原厂 PDF 线段直接读取制冷量，50 Hz 共 115 段，60 Hz 共 116 段。"
                        "图谱只显示原厂线段和标记。PCHIP 仅保留在研究对照中。"
                        "[断段、竖线与端点规则](../../new_maps/README.md#rdk-400b-单级图)")
+    else:
+        description += (
+            "\n\n### 拟合阶数与误差（W）\n\n"
+            "一次至五次列为内部整线留出 RMSE，**粗体**为发布模型。末列单独报告留出最低或最高负荷线时的误差。\n\n"
+            + fit_table(folder) +
+            "\n\n[各阶误差 CSV](../fit_comparison.csv) · [发布系数 CSV](../fit_coefficients.csv) · "
+            "[适用范围与负斜率说明](../../docs/limitations.md)\n\n### 数据文件"
+        )
     folder.joinpath("README.md").write_text(
         f"""# {machine}
 
@@ -390,6 +439,7 @@ def build_module(machine):
 
 def main():
     inventories = {machine: build_module(machine) for machine in MODELS}
+    write_fit_exports()
     baseline = inventories[ORIGINAL]
     for machine, files in inventories.items():
         if files != baseline:

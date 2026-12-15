@@ -71,6 +71,8 @@ print(result["Q1_W"], result["Q2_W"], result["sources"])
 | [RDE-418D4](cryocoolers/RDE-418D4/) | [PDF](cryocoolers/RDE-418D4/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDE-418D4/data/processed/fit_samples.csv) | 11 条线 × 50 点 | 一级四次、二级三次 | [整线留出](cryocoolers/RDE-418D4/outputs/metrics/holdout_summary.csv) |
 | [RDK-400B](cryocoolers/RDK-400B/) | [PDF](cryocoolers/RDK-400B/data/raw/capacity_map.pdf) · [CSV](cryocoolers/RDK-400B/data/interim/source_curves.csv) | 50 Hz 115 段<br>60 Hz 116 段 | [单级原厂线段直读](new_maps/README.md#rdk-400b-单级图) | [标记点对照](cryocoolers/RDK-400B/outputs/metrics/holdout_summary.csv) |
 
+**双级机拟合数据**　[一至五次拟合误差 CSV](cryocoolers/fit_comparison.csv) · [当前发布模型系数 CSV](cryocoolers/fit_coefficients.csv) · [系数用法](cryocoolers/README.md#双级机拟合数据)
+
 [三机型归档说明](cryocoolers/README.md) · [数据字段与单位](docs/data_dictionary.md) · [原厂来源与许可](docs/references.md)
 
 ## 从一条 40 W 曲线开始

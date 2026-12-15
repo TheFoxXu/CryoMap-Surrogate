@@ -44,3 +44,24 @@ def test_module_uses_interior_rmse_minimum(machine):
         assert forward["interior_contour_cv_rmse_W"] == pytest.approx(sampled.RMSE_W.tolist())
         roundtrip = examples[frequency]["roundtrip"]
         assert [roundtrip["T1_K"], roundtrip["T2_K"]] == pytest.approx([forward["T1_K"], forward["T2_K"]])
+
+
+def test_fit_exports_match_published_models():
+    root = ROOT / "cryocoolers"
+    scores = pd.read_csv(root / "fit_comparison.csv")
+    terms = pd.read_csv(root / "fit_coefficients.csv", converters={"coefficient": float})
+    keys = ["machine", "frequency_Hz", "stage"]
+    assert len(scores) == 40 and len(terms) == 78
+    assert scores.groupby(keys).size().eq(5).all()
+    assert set(scores.index[scores.selected_for_module]) == set(scores.groupby(keys).interior_rmse_W.idxmin())
+    for machine, hz, stage in scores.loc[scores.selected_for_module, keys].itertuples(index=False):
+        module = root / machine
+        record = json.loads((module / f"outputs/models/capacity_map_{hz}hz.json").read_text())
+        rows = terms.query("machine == @machine and frequency_Hz == @hz and stage == @stage")
+        assert set(rows.model) == {record["selected_method_by_stage"][stage - 1]}
+        points = pd.read_csv(module / "data/processed/fit_samples.csv")
+        xy = points.query("frequency_Hz == @hz and stage == @stage")[["T1_K", "T2_K"]].to_numpy()
+        actual = sum(r.coefficient * xy[:, 0] ** r.T1_power * xy[:, 1] ** r.T2_power
+                     for r in rows.itertuples())
+        expected = Polynomial.from_dict(record["parameters_by_stage"][stage - 1]).predict(xy)
+        assert actual == pytest.approx(expected, rel=0, abs=1e-9)

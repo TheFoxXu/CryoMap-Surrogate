@@ -19,13 +19,18 @@
 | `outputs/figures` | 静态图谱、留出误差图和离线交互图 |
 | `outputs/qa`、`outputs/run_records` | 数字化检查、模型稳定性检查、来源及文件校验和 |
 
+## 双级机拟合数据
+
+- [各阶误差 CSV](fit_comparison.csv) 按机型、频率和级别列出一至五次等权多项式。筛选 `selected_for_module=True` 可查看当前发布的 8 组拟合结果。`interior_rmse_W`、`boundary_rmse_W` 和 `reconstruction_rmse_W` 分别为内部整线留出、边界整线留出和全图重建误差，单位均为 W。选阶只比较内部整线留出误差。
+- [发布系数 CSV](fit_coefficients.csv) 每行代表一个多项式项。先按 `machine`、`frequency_Hz` 和 `stage` 筛选，再把各行的 `coefficient × T₁^T1_power × T₂^T2_power` 相加。两个温度直接使用 K，无需标准化，结果为 W。原厂查线、插值和低温判区另按[取值规则](../docs/limitations.md)处理。
+
 ## 统一字段
 
 - 温度以 K 为单位，制冷功率以 W 为单位。拟合样本中的 `load_W` 是 `stage` 对应的标注功率。
 - 双级机的原厂曲线表以 `load_W` 标记等负荷线。单级机的 `Q_W` 是原厂温度–功率曲线的纵坐标，`T2_K` 留空，交点表保留列名。
 - `observed_W` 和 `predicted_W` 分别是留出标签和预测功率，残差为预测减标签。RDK-400B 的对照模型按原厂标记留点，直读方法不参与留点训练，双级机按等负荷线留出。样本数量、覆盖率和图谱边缘误差可在汇总表中查看。
 - `selected_method_by_stage` 和 `parameters_by_stage` 按级次给出所用方法和参数，`solver_examples.json` 使用同一组参数。RDK-408S 的模块与离线交互图均按频率选阶。验证表的 `selected_for_module` 标出各级所用模型对应的误差，其他行保留候选方法的验证结果。
-- RDK-408S 的误差图显示各留出线的平均残差和沿线标准差。灰色带标出留出最低或最高负荷线的外推测试。
+- 双级机的误差图显示各留出线的平均残差和沿线标准差。灰色带标出留出最低或最高负荷线的外推测试。
 
 ## 重新生成
 
