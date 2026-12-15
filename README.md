@@ -19,7 +19,7 @@
 <a href="https://thefoxxu.github.io/rdk408s-loadmap/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/loadmap-preview-dark.png">
-    <img src="docs/images/loadmap-preview.png" width="100%" alt="CryoMap 在线图谱，RDK-408S 在 50 Hz、55 K 和 12 K 下的查询示例">
+    <img src="docs/images/loadmap-preview-light.png" width="100%" alt="CryoMap 在线图谱，RDK-408S 在 50 Hz、55 K 和 12 K 下的查询示例">
   </picture>
 </a>
 
