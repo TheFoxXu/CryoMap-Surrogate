@@ -31,8 +31,8 @@
     "build_maps.py": "ef5a4c1c3b008f436642318c20d237ca0b35b9efcb37f9c1432db4f9564c7608",
     "digitize_maps.py": "ed9ef6bae30846e66374eddbdea7c0a8610236d72ec515d59d27abd3bca73bc1",
     "simulate.py": "5c0097643ce600a572eef2dd0aa2c1cf37598712e4b4aaaa142ec14b8a3bb2ce",
-    "loadmap_template.html": "53544e6e740b6827f0897bba6ec3c1ac13e83ac79a41cc4c0bbdea2b9fee6596",
-    "loadmap.css": "12a6ca69eaae490533ee443eba83a14273fcbfbbb8a2619e52a04a9813d89e3a",
+    "loadmap_template.html": "17b587a7e855ece20eab4e67b3ef0aab422dafa95f381d91eb28865ec405b154",
+    "loadmap.css": "e0661458a29e58480ff930431e49f64b2d41ffb3d9713800eb71baa7190f0e04",
     "../docs/images/cryomap.svg": "3bd3ffa4da63e9c9a5f059b6f54e5cac9577718a402e1a0caff2899a537079fb"
   },
   "calibration_config": "configs/calibration.yaml",

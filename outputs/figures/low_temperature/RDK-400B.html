@@ -118,7 +118,7 @@ summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, t
 .plot-card { overflow: hidden; align-self: stretch; display: flex; flex-direction: column; }
 .plot-head { padding: 22px 25px 0; }
 #chart-frequency { margin-left: auto; color: var(--blue); background: var(--first); border-radius: 20px; font-size: 14px; padding: 6px 13px; }
-#loadmap { width: 100%; height: clamp(370px, 46vh, 550px); flex: auto; }
+#loadmap { width: 100%; overflow: clip; height: clamp(370px, 46vh, 550px); flex: auto; }
 #loadmap[data-queryable] .nsewdrag { cursor: crosshair; }
 #loadmap[data-single-stage] .scatterlayer .trace:first-child .js-line { stroke-linecap: round; stroke-linejoin: round; }
 .map-legend { flex-wrap: wrap; gap: 6px 12px; padding: 0 24px 16px; }
@@ -131,7 +131,8 @@ summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 38%, t
 .dot, .region-key { width: 10px; height: 10px; border-radius: 3px; }
 .dot { background: var(--marker); border-radius: 50%; }
 .source-marker { background: var(--stage1); }
-details { padding: 0 24px; border-top: 1px solid var(--border); overflow-x: auto; }
+details { padding: 0 24px; border-top: 1px solid var(--border); }
+.parameters-scroll { overflow-x: auto; }
 summary { display: flex; align-items: center; justify-content: space-between; font-size: 14px; padding: 14px 0; font-weight: 550; color: var(--blue); cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
@@ -283,10 +284,12 @@ th, td { padding: 8px; border-bottom: 1px solid var(--border); }
           <summary id="rules">取值规则与拟合公式</summary>
           <p id="range-rule"></p>
           <p id="formula-rule" data-dual>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。表中系数显示 9 位有效数字，计算使用完整精度。</p>
-          <table id="coefficients" aria-label="模型参数">
-            <thead></thead>
-            <tbody></tbody>
-          </table>
+          <div class="parameters-scroll">
+            <table id="coefficients" aria-label="模型参数">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
           <label class="settings" data-dual><input id="show-fit" type="checkbox">叠加模型等负荷线</label>
         </details>
       </section>
@@ -4775,6 +4778,7 @@ if (typeof module !== "undefined") module.exports = {calculateOperatingLoad, cal
       showFit.addEventListener("change", scheduleUpdate);
       theme.addEventListener("change", scheduleUpdate);
       window.addEventListener("resize", scheduleUpdate);
+      new ResizeObserver(() => Plotly.Plots.resize(map)).observe(map);
       scheduleUpdate();
     }
   </script>

@@ -75,10 +75,12 @@
           <summary id="rules">取值规则与拟合公式</summary>
           <p id="range-rule"></p>
           <p id="formula-rule" data-dual>Q = ∑ cᵢⱼ T₁ⁱ T₂ʲ。表中系数显示 9 位有效数字，计算使用完整精度。</p>
-          <table id="coefficients" aria-label="模型参数">
-            <thead></thead>
-            <tbody></tbody>
-          </table>
+          <div class="parameters-scroll">
+            <table id="coefficients" aria-label="模型参数">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
           <label class="settings" data-dual><input id="show-fit" type="checkbox">叠加模型等负荷线</label>
         </details>
       </section>
@@ -676,6 +678,7 @@
       showFit.addEventListener("change", scheduleUpdate);
       theme.addEventListener("change", scheduleUpdate);
       window.addEventListener("resize", scheduleUpdate);
+      new ResizeObserver(() => Plotly.Plots.resize(map)).observe(map);
       scheduleUpdate();
     }
   </script>
