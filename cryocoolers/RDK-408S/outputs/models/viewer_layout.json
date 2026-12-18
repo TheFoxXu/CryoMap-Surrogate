@@ -1,0 +1,246 @@
+{
+  "50": {
+    "axis_limits": [
+      [
+        20,
+        100
+      ],
+      [
+        6,
+        22
+      ]
+    ],
+    "example_T_K": [
+      55,
+      12
+    ],
+    "labels": [
+      {
+        "stage": 1,
+        "load_W": 0.0,
+        "label_K": [
+          29.03431628733333,
+          16.4
+        ],
+        "label_offset": {
+          "xshift": 8.0,
+          "yshift": 0.0,
+          "xanchor": "left"
+        }
+      },
+      {
+        "stage": 1,
+        "load_W": 40.0,
+        "label_K": [
+          46.40988239408041,
+          14.9
+        ],
+        "label_offset": {
+          "xshift": -8.0,
+          "yshift": 0.0,
+          "xanchor": "right"
+        }
+      },
+      {
+        "stage": 1,
+        "load_W": 60.0,
+        "label_K": [
+          65.64670336812637,
+          14.9
+        ],
+        "label_offset": {
+          "xshift": -8.0,
+          "yshift": 0.0,
+          "xanchor": "right"
+        }
+      },
+      {
+        "stage": 1,
+        "load_W": 80.0,
+        "label_K": [
+          92.21151787586689,
+          16.4
+        ],
+        "label_offset": {
+          "xshift": -8.0,
+          "yshift": 0.0,
+          "xanchor": "right"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 0.0,
+        "label_K": [
+          30.0,
+          7.7817853754554065
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 4.0,
+        "label_K": [
+          66.0,
+          7.8571946622939715
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 8.0,
+        "label_K": [
+          70.0,
+          9.405157708101193
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 20.0,
+        "label_K": [
+          60.0,
+          19.206873302140533
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      }
+    ]
+  },
+  "60": {
+    "axis_limits": [
+      [
+        20,
+        100
+      ],
+      [
+        6,
+        22
+      ]
+    ],
+    "example_T_K": [
+      55,
+      12
+    ],
+    "labels": [
+      {
+        "stage": 1,
+        "load_W": 0.0,
+        "label_K": [
+          27.516568340929457,
+          16.4
+        ],
+        "label_offset": {
+          "xshift": 8.0,
+          "yshift": 0.0,
+          "xanchor": "left"
+        }
+      },
+      {
+        "stage": 1,
+        "load_W": 40.0,
+        "label_K": [
+          43.52388930665882,
+          14.9
+        ],
+        "label_offset": {
+          "xshift": -8.0,
+          "yshift": 0.0,
+          "xanchor": "right"
+        }
+      },
+      {
+        "stage": 1,
+        "load_W": 60.0,
+        "label_K": [
+          58.88824752676534,
+          14.9
+        ],
+        "label_offset": {
+          "xshift": -8.0,
+          "yshift": 0.0,
+          "xanchor": "right"
+        }
+      },
+      {
+        "stage": 1,
+        "load_W": 80.0,
+        "label_K": [
+          79.8043701402064,
+          16.4
+        ],
+        "label_offset": {
+          "xshift": -8.0,
+          "yshift": 0.0,
+          "xanchor": "right"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 0.0,
+        "label_K": [
+          30.0,
+          7.330364469923353
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 4.0,
+        "label_K": [
+          66.0,
+          8.729038447296947
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 8.0,
+        "label_K": [
+          70.0,
+          10.595148327538709
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      },
+      {
+        "stage": 2,
+        "load_W": 20.0,
+        "label_K": [
+          60.0,
+          18.582324790770738
+        ],
+        "label_offset": {
+          "xshift": 0.0,
+          "yshift": 10.0,
+          "xanchor": "center"
+        }
+      }
+    ]
+  }
+}

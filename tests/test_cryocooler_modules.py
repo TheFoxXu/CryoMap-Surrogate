@@ -65,3 +65,33 @@ def test_fit_exports_match_published_models():
                      for r in rows.itertuples())
         expected = Polynomial.from_dict(record["parameters_by_stage"][stage - 1]).predict(xy)
         assert actual == pytest.approx(expected, rel=0, abs=1e-9)
+
+
+def test_web_build_needs_no_generated_html(tmp_path, monkeypatch):
+    from cryocooler.viewer import WEB, build_web
+
+    read_text = Path.read_text
+
+    def source_only(path, *args, **kwargs):
+        if path.suffix == ".html":
+            assert path.parent == WEB, f"Generated HTML used as input: {path}"
+        return read_text(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_text", source_only)
+        build_web(tmp_path)
+
+    name = "combined_loadmap_50hz.html"
+    assert (tmp_path / name).read_bytes() == (tmp_path / "low_temperature" / name).read_bytes()
+    html = (tmp_path / name).read_text(encoding="utf-8")
+    data = json.loads(re.search(r'<script id="map-data" type="application/json">(.*?)</script>', html, re.S)[1])
+    assert set(data["machines"]) == {"RDK-408S", "RDK-400B", "RDE-418D4"}
+    for machine, entry in data["machines"].items():
+        assert set(entry["panels"]) == {"50", "60"}
+        for hz, panel in entry["panels"].items():
+            source = ROOT / "cryocoolers" / machine / "outputs/models" / f"capacity_map_{hz}hz.json"
+            params = json.loads(source.read_text())["parameters_by_stage"]
+            if entry["stages"] == 1:
+                assert panel["raw_segments"] == params[0]["raw_segments"]
+            else:
+                assert panel["polynomials"] == [{k: v for k, v in p.items() if k != "type"} for p in params]

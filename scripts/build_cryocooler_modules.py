@@ -11,7 +11,7 @@ from cryocooler.api import CapacityMap
 from cryocooler.figures import COLORS, INK, SETTINGS, plt
 from cryocooler.models import Polynomial, PolynomialPair
 from cryocooler.module_data import (
-    CURVE_COLUMNS, FIT_COLUMNS, FIT_SAMPLES, INTERSECTIONS, NODE_COLUMNS, RDK408S_DIGITIZATION_QA,
+    CURVE_COLUMNS, FIT_COLUMNS, FIT_SAMPLES, INTERSECTIONS, MODELS, NODE_COLUMNS, RDK408S_DIGITIZATION_QA,
     PUBLISHED_DEGREES, RDK408S_PDF, SOURCE_CURVES,
 )
 from cryocooler.validation import contour_error_bars, regional_physics
@@ -21,7 +21,6 @@ MODULES = ROOT / "cryocoolers"
 FREQUENCIES = (50, 60)
 ORIGINAL = "RDK-408S"
 SINGLE = "RDK-400B"
-MODELS = (ORIGINAL, SINGLE, "RDE-418D4")
 
 
 def selected_methods(machine, hz):

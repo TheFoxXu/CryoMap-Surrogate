@@ -53,11 +53,11 @@
 ```python
 from cryocooler import predict_operating_load
 
-result = predict_operating_load("RDK-408S", 50, 55, 12)
+result = predict_operating_load("RDK-408S", 50, 55, 12, method="fit")
 print(result["Q1_W"], result["Q2_W"], result["sources"])
 ```
 
-双级机在原厂图内优先按级查线，其余域内位置使用发布模型。研究用 `predict_load` 默认对 RDK-408S 两级都做二次回归，因此结果可能不同。
+**Python 默认已改为网页插值法**（`method="interpolate"`），缺少邻线时该级返回 `None`。上图使用 `method="fit"`。复算旧脚本请显式指定 `method="legacy"`。研究用 `predict_load` 默认对 RDK-408S 两级都做二次回归，因此结果可能不同。
 
 </details>
 
@@ -90,6 +90,7 @@ print(result["Q1_W"], result["Q2_W"], result["sources"])
 
 | 目标 | 入口 |
 | --- | --- |
+| 生成网页、模型和数据表 | [统一构建入口](docs/reproduction.md#统一构建入口) · [网页源码](web/) · [Makefile](Makefile) |
 | 运行 Notebook 或从 PDF 重新生成结果 | [学习顺序](notebooks/) · [环境与复算命令](docs/reproduction.md) · [批处理脚本](scripts/) |
 | 查看模型实现、配置和测试 | [Python 源码](src/cryocooler/) · [配置](configs/) · [测试](tests/) |
 | 查 RDK-408S 图 16–18 与候选方法 | [研究结果索引](outputs/) · [方法比较](outputs/reports/section5_method_comparison.md) |

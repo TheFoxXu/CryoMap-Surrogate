@@ -1,4 +1,4 @@
-"""Bounded interpolation between a sampled 0 W fit and its nearest source contour."""
+"""Bounded interpolation between adjacent cold-side contours."""
 from dataclasses import dataclass
 
 import numpy as np
@@ -14,21 +14,29 @@ class NeighborBand:
     stage: int
     load_W: float
     line: np.ndarray
+    upper: "NeighborBand | None" = None
 
     def estimate(self, xy, margin):
         other = 1 - self.stage
         temperature = xy[other]
-        zero_K = xy[self.stage] - margin
-        neighbor_K = np.interp(temperature, self.line[:, other], self.line[:, self.stage])
-
-        # The caller has already checked the joint low-temperature envelope.
         if margin <= 1e-9:
-            return 0.0, "zeroed", None
-        if neighbor_K <= zero_K:
-            return None, "neighbor_unavailable", "invalid_neighbor_order"
-        if xy[self.stage] > neighbor_K + 1e-9:
-            return None, "neighbor_unavailable", "above_neighbor_band"
-        return float(self.load_W * min(1, margin / (neighbor_K - zero_K))), "neighbor_estimate", None
+            return 0.0, "zeroed", None, None
+
+        low_t, low_q = xy[self.stage] - margin, 0
+        for edge in (self, self.upper):
+            if edge is None:
+                break
+            high_t = np.interp(temperature, edge.line[:, other], edge.line[:, self.stage])
+            if high_t <= low_t:
+                return None, "neighbor_unavailable", "invalid_neighbor_order", None
+            if xy[self.stage] <= high_t + 1e-9:
+                fraction = min(1.0, float((xy[self.stage] - low_t) / (high_t - low_t)))
+                load = low_q + (edge.load_W - low_q) * fraction
+                span = dict(low=dict(t=float(low_t), q=low_q), high=dict(t=float(high_t), q=edge.load_W),
+                            fraction=fraction, load=load)
+                return load, "neighbor_estimate", None, span
+            low_t, low_q = high_t, edge.load_W
+        return None, "neighbor_unavailable", "above_neighbor_band", None
 
     def serialize(self, regions):
         # Q1 is interpolated in B, Q2 in A. Clip only the displayed extensions.
@@ -36,7 +44,10 @@ class NeighborBand:
         paths = [list(part.coords) for polygon in regions[region]
                  for end in (self.line[:2], self.line[-2:])
                  for part in _parts(LineString(end).intersection(Polygon(polygon)), "LineString")]
-        return {"load_W": self.load_W, "line": self.line.tolist(), "extensions": paths}
+        result = {"load_W": self.load_W, "line": self.line.tolist(), "extensions": paths}
+        if self.upper is not None:
+            result["upper"] = self.upper.serialize(regions)
+        return result
 
 
 def add_neighbor_bands(domain, curves, axis_spans, tolerance):

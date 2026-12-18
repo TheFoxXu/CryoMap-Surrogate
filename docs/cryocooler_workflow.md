@@ -88,7 +88,7 @@ for stage in (1, 2):
 | [标定配置](../configs/calibration.yaml) · [矢量提取](../src/cryocooler/digitize.py) | 重新识别页码、画框与刻度、温度轴量程、曲线的载荷、路径和段号、外边界。检查脚本的颜色、线宽、文本标签格式以及刻度等间距假设是否适用。 |
 | [主流程](../scripts/run_pipeline.py) · [默认配置](../configs/default.yaml) | 换原图路径、示例工况和角点负荷，重设取样、误差和域网格。当前 `--config` 指向运行参数，主流程另读 `configs/calibration.yaml`。 |
 | [验证](../src/cryocooler/validation.py) · [API](../src/cryocooler/api.py) · [命令行](../scripts/simulate.py) | 换成新工况的频率列表、功率范围和输出路径。物理检查中的 Jacobian 缩放目前用一级 80 W、二级 20 W。反解按新数据范围缩放和验收。 |
-| [制图](../scripts/plot_loadmap.py) · [网页模板](../scripts/loadmap_viewer.html) | 更新机型、轴范围、频率切换、标签位置、负荷范围、求值策略和输出文件名。当前静态和网页图按 RDK-408S 的两级及两种频率显示。 |
+| [制图](../scripts/plot_loadmap.py) · [网页模板](../web/loadmap_viewer.html) | 更新机型、轴范围、频率切换、标签位置、负荷范围、求值策略和输出文件名。当前静态和网页图按 RDK-408S 的两级及两种频率显示。 |
 
 ### 用 RDK-408S 做复算检查
 

@@ -1,18 +1,13 @@
 """Build the two map workups using the repository's fitting and solver routines."""
 import argparse
-from base64 import b64encode
 import gzip
 from hashlib import sha256
 import json
 from importlib.metadata import version
 from itertools import groupby
 import platform
-import re
-from shutil import copyfile
 import subprocess
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from contourpy import contour_generator
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -22,14 +17,13 @@ from numpy.polynomial import Polynomial as UnivariatePolynomial
 import pandas as pd
 from plotly.offline import get_plotlyjs
 from scipy.interpolate import PchipInterpolator, interp1d
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point
 
 from cryocooler.digitize import XY, intersections, sampled
 from cryocooler.figures import COLORS, INK, SETTINGS, linear_fit_errorbar_figure, save_figure
-from cryocooler.models import Domain, Polynomial, PolynomialPair
+from cryocooler.models import Domain, PolynomialPair
 from cryocooler.module_data import PUBLISHED_DEGREES
-from cryocooler.neighbor_band import add_neighbor_bands
-from cryocooler.operating import OperatingMap
+from cryocooler.viewer import build_web, model_contours, viewer_template, write_layout, write_viewer
 from cryocooler.validation import (
     common_support_scores, contour_error_bars, metrics, pool_folds, regional_physics, validate,
 )
@@ -42,7 +36,6 @@ FREQUENCY_COLORS = {50: "#17629b", 60: "#aa4c16"}
 SAMPLES_PER_LINE = 50
 DOMAIN_TOLERANCE_K = 0.001
 CONTOUR_TOLERANCE_K = 0.10
-FLEET_MODELS = ("RDE-418D4", "RDK-400B", "RDE-418D4", "RDK-408S", "RDK-408S")
 SINGLE_METHODS = {
     "linear_fit": lambda t, q: UnivariatePolynomial.fit(t, q, 1),
     "quadratic_fit": lambda t, q: UnivariatePolynomial.fit(t, q, 2),
@@ -199,19 +192,6 @@ def source_labels(chart):
     return labels
 
 
-def model_contours(pair, domain, loads):
-    xx, yy, mask = domain.grid(301)
-    zz = pair.predict(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape + (2,))
-    fitted = []
-    for stage, levels in enumerate(loads, start=1):
-        generator = contour_generator(x=xx, y=yy,
-                                      z=np.ma.array(zz[:, :, stage - 1], mask=~mask))
-        for level in levels:
-            fitted.append({"stage": stage, "load_W": level,
-                           "paths": [line.tolist() for line in generator.lines(level)]})
-    return fitted
-
-
 def run_dual(config, pdf, folder):
     charts = read_dual(config, pdf, 64)
     refined = read_dual(config, pdf, 128)
@@ -321,92 +301,6 @@ def run_dual(config, pdf, folder):
     return panels
 
 
-def read_viewer_data(source, tag):
-    match = re.search(rf'<script id="{tag}" type="application/json">(.*?)</script>',
-                      source.read_text(encoding="utf-8"), re.DOTALL)
-    if match is None:
-        raise ValueError(f"Missing capacity map data in {source}")
-    return json.loads(match[1])
-
-
-def existing_408s_panel(figures, frequency=50):
-    """Reuse the published viewer's original curves and off-contour models."""
-    source = figures / "18_cubic_stage1_loadmap_interactive.html"
-    payload = read_viewer_data(source, "loadmap-data")
-    panel = payload["charts"][str(frequency)]
-    polynomials = [panel["models"][str(stage)] for stage in (1, 2)]
-    pair = PolynomialPair(*(Polynomial.from_dict(model) for model in polynomials))
-    domain = Domain(Polygon(panel["outline_K"]), payload["tolerance_K"])
-    source_curves = [
-        {"stage": curve["stage"], "load_W": curve["load_W"], "xy": np.array(path).T.tolist(),
-         "label_K": [curve["label"]["x"], curve["label"]["y"]],
-         "label_offset": {name: curve["label"][name] for name in ("xshift", "yshift", "xanchor")}}
-        for curve in panel["contours"] for path in curve["paths"]
-    ]
-    levels = [sorted({curve["load_W"] for curve in source_curves if curve["stage"] == stage})
-              for stage in (1, 2)]
-    intermediate = [[(a + b) / 2 for a, b in zip(loads, loads[1:])] for loads in levels]
-    return {
-        "outline_K": panel["outline_K"], "source_curves": source_curves,
-        "fit_curves": model_contours(pair, domain, intermediate), "polynomials": polynomials,
-        "geometry_tolerance_K": domain.tolerance_K, "contour_tolerance_K": domain.tolerance_K,
-        "load_limits_W": [[loads[0], loads[-1]] for loads in levels], "axis_limits": [[20, 100], [6, 22]],
-        "example_T_K": [55, 12],
-    }
-
-
-def write_viewer(destination, template, plotly, payload):
-    html = template.replace("__MAP_DATA__", json.dumps(payload, separators=(",", ":"), allow_nan=False))
-    destination.write_text(html.replace("/*__PLOTLY_SOURCE__*/", plotly), encoding="utf-8")
-
-
-def build_low_temperature_preview(figures, template, plotly):
-    """Build new deployable HTML from the frozen map artifacts without refitting."""
-    destination = figures / "low_temperature"
-    destination.mkdir(parents=True, exist_ok=True)
-    stage_colors = [COLORS[1], COLORS[2]]
-    originals = {
-        "RDK-408S": {"stages": 2, "compressor": "F-50", "helium_lines_m": 6,
-                     "panels": {str(hz): existing_408s_panel(figures, hz) for hz in (50, 60)}},
-        **{name: read_viewer_data(ROOT / name / "loadmap.html", "map-data") for name in MACHINES},
-    }
-    fleet = {}
-    names = ["combined_loadmap_50hz.html"]
-    for machine, original in originals.items():
-        for frequency, panel in original["panels"].items():
-            operating = OperatingMap(machine, int(frequency))
-            if operating.stages == 1:
-                panel["low_temperature"] = {"offsets_K": [operating.limits.max_T1_offset_K]}
-                continue
-            panel["low_temperature"] = operating.cold_side.serialize()
-            bands = operating.neighbor_bands
-            if not bands:
-                # 408S 50 Hz keeps its original zero edges for both calculation methods.
-                bands = add_neighbor_bands(operating.cold_side, panel["source_curves"], None,
-                                           operating.domain.tolerance_K)
-            key = "neighbor_bands" if operating.neighbor_bands else "interpolation_bands"
-            cold = panel["low_temperature"]
-            cold[key] = [band.serialize(cold["regions"]) for band in bands]
-            points = np.array([p for paths in panel["low_temperature"]["regions"].values()
-                               for path in paths for p in path])
-            ranges = np.asarray(panel["axis_limits"])
-            if len(points):
-                ranges = np.column_stack((np.minimum(ranges[:, 0], np.floor(points.min(axis=0))),
-                                          np.maximum(ranges[:, 1], np.ceil(points.max(axis=0)))))
-            panel["preview_axis_limits"] = ranges.tolist()
-        rig = {key: original[key] for key in ("stages", "compressor", "helium_lines_m")}
-        fleet[machine] = rig | {"panels": original["panels"]}
-        names.append(f"{machine}.html")
-        write_viewer(destination / names[-1], template, plotly,
-                     rig | {"name": machine, "panels": original["panels"], "stage_colors": stage_colors})
-    write_viewer(destination / names[0], template, plotly,
-                 {"machines": fleet, "fleet": FLEET_MODELS, "default_frequency_Hz": 50, "stage_colors": stage_colors})
-    copyfile(destination / names[0], figures / names[0])
-    with ZipFile(destination / "loadmaps.zip", "w") as archive:
-        for name in names:
-            archive.writestr(ZipInfo(name), (destination / name).read_bytes(), compress_type=ZIP_DEFLATED)
-
-
 def static_map(config, panels, destination):
     single = config["stages"] == 1
     fig, axes = plt.subplots(1, 1 if single else 2,
@@ -450,21 +344,17 @@ def static_map(config, panels, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--low-temperature-preview", action="store_true",
-                        help="Build the offline preview from the existing published map artifacts.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--web", "--low-temperature-preview", action="store_true",
+                      help="Build online and standalone viewers from published map artifacts.")
+    mode.add_argument("--studies-only", action="store_true",
+                      help="Rebuild studies before refreshing the published model archive.")
     args = parser.parse_args()
-    template = (ROOT / "loadmap_template.html").read_text(encoding="utf-8")
-    template = template.replace("/*__VIEWER_STYLE__*/", (ROOT / "loadmap.css").read_text(encoding="utf-8"))
-    icon = (ROOT.parent / "docs/images/cryomap.svg").read_bytes()
-    template = template.replace("__ICON__", "data:image/svg+xml;base64," + b64encode(icon).decode())
-    template = template.replace("/*__OPERATING_LOAD_SOURCE__*/",
-                                (ROOT / "operating_load.js").read_text(encoding="utf-8"))
-    stage_colors = [COLORS[1], COLORS[2]]
-    plotly = get_plotlyjs()
-    figures = ROOT.parent / "outputs" / "figures"
-    if args.low_temperature_preview:
-        build_low_temperature_preview(figures, template, plotly)
+    if args.web:
+        build_web()
         return
+    template, plotly = viewer_template(), get_plotlyjs()
+    stage_colors = [COLORS[1], COLORS[2]]
     for machine in MACHINES:
         config, pdf = read_source(machine)
         folder = ROOT / machine
@@ -472,6 +362,17 @@ def main():
                      "outputs/models", "outputs/qa", "outputs/run_records"):
             (folder / path).mkdir(parents=True, exist_ok=True)
         panels = (run_single if config["stages"] == 1 else run_dual)(config, pdf, folder)
+        layout = {}
+        for hz, panel in panels.items():
+            entry = {key: panel[key] for key in ("example_T_K", "axis_limits")}
+            if config["stages"] == 1:
+                entry["digitized_markers"] = panel["digitized_markers"]
+            else:
+                entry["labels"] = [{k: v for k, v in curve.items() if k != "xy"} for curve in panel["source_curves"]]
+                entry["fit_levels_W"] = [[c["load_W"] for c in panel["fit_curves"] if c["stage"] == stage]
+                                         for stage in (1, 2)]
+            layout[hz] = entry
+        write_layout(machine, layout)
         static_map(config, panels, folder / "outputs/figures/loadmap.png")
         rig = {key: config[key] for key in ("stages", "compressor", "helium_lines_m")}
         write_viewer(folder / "loadmap.html", template, plotly,
@@ -509,12 +410,15 @@ def main():
                 ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "workflow_file_sha256": {name: sha256((ROOT / name).read_bytes()).hexdigest()
                                      for name in ("build_maps.py", "digitize_maps.py", "simulate.py",
-                                                  "loadmap_template.html", "loadmap.css", "../docs/images/cryomap.svg")},
+                                                  "../web/loadmap_template.html", "../web/loadmap.css",
+                                                  "../web/operating_load.js", "../src/cryocooler/viewer.py",
+                                                  "../docs/images/cryomap.svg")},
             "calibration_config": "configs/calibration.yaml",
             "source_path": f"data/raw/{config['source']}",
             "regenerate_from_repository_root": ".venv/bin/python new_maps/build_maps.py",
         })
-    build_low_temperature_preview(figures, template, plotly)
+    if not args.studies_only:
+        build_web()
 
 
 if __name__ == "__main__":

@@ -69,6 +69,7 @@
     "outputs/metrics/solver_examples.json": "50b9f74dfd0e942246237dece55402e928b851a66d1e6e4fdbad62e8dfaa7f3f",
     "outputs/models/capacity_map_50hz.json": "2c0317b14e3a864a6fd30da809fee879c570f08dd5988bd8e76b2bc96b2bf2f7",
     "outputs/models/capacity_map_60hz.json": "0a887d3dd9fe9cdc9d9e3a4316a6e7c44c6326b1e38258d2fd84d72662ef0b83",
+    "outputs/models/viewer_layout.json": "c4918ff3c9a04775bbaf5f00619fedffa7da7252b61986e2fa1d20e6a8abd068",
     "outputs/qa/checks.json": "0f143bce87a275479d72c074852f5fcd450578fc5a7f3be16bb46cd10938e57e"
   }
 }

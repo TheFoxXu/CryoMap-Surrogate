@@ -1,3 +1,4 @@
+from functools import partial
 import json
 from pathlib import Path
 import re
@@ -35,11 +36,11 @@ def payload(path, tag="map-data"):
 
 
 @pytest.mark.parametrize("machine,hz", CASES)
-def test_regions_and_rejection(machine, hz):
+def test_legacy_regions_and_rejection(machine, hz):
     m = OperatingMap(machine, hz)
     for region, xy, expected in zip("ABC", CASES[machine, hz],
                                     [[True, False], [False, True], [True, True]], strict=True):
-        result = m.predict_load(*xy)
+        result = m.predict_load(*xy, method="legacy")
         assert result["status"] == "extrapolated"
         assert result["region"] == region
         assert result["extrapolated"] and result["clipped"] == expected
@@ -66,11 +67,12 @@ def test_regions_and_rejection(machine, hz):
 
 
 @pytest.mark.parametrize("machine,hz", [case for case in CASES if case not in NEIGHBOR_POWERS])
-def test_zero_lines_and_continuity(machine, hz):
+def test_legacy_zero_lines_and_continuity(machine, hz):
     m = OperatingMap(machine, hz)
+    predict = partial(m.predict_load, method="legacy")
     zero_edges = m.cold_side.cold
     intersection = zero_edges[0][1]
-    result = m.predict_load(*intersection)
+    result = predict(*intersection)
     assert result["status"] == "ok"
     assert result["sources"] == ["manufacturer_curve"] * 2
     assert [result["Q1_W"], result["Q2_W"]] == [0, 0]
@@ -79,19 +81,19 @@ def test_zero_lines_and_continuity(machine, hz):
             xy = edge[1] + (edge[-2] - edge[1]) * fraction
             j = 1 - i
             xy[i] = np.interp(xy[j], edge[:, j], edge[:, i])
-            at = m.predict_load(*xy)
+            at = predict(*xy)
             assert at["status"] == "ok" and at[f"Q{i + 1}_W"] == 0
             # Locate the legacy tolerance edge along the same outward transect.
             inside, outside = 0.0, 0.01
             direction = np.eye(2)[i]
             for _ in range(22):
                 mid = (inside + outside) / 2
-                if m.predict_load(*(xy - mid * direction))["status"] == "ok":
+                if predict(*(xy - mid * direction))["status"] == "ok":
                     inside = mid
                 else:
                     outside = mid
-            before = m.predict_load(*(xy - (inside - 1e-5) * direction))
-            after = m.predict_load(*(xy - (outside + 1e-5) * direction))
+            before = predict(*(xy - (inside - 1e-5) * direction))
+            after = predict(*(xy - (outside + 1e-5) * direction))
             assert after["region"] == "AB"[i]
             for stage in (1, 2):
                 assert after[f"Q{stage}_W"] == pytest.approx(before[f"Q{stage}_W"], abs=0.002)
@@ -99,11 +101,11 @@ def test_zero_lines_and_continuity(machine, hz):
         # The cold-end extension splits C from the region retaining this stage.
         on_extension = edge[1] + 0.35 * (edge[0] - edge[1])
         delta = np.eye(2)[i] * 1e-5
-        warm = m.predict_load(*(on_extension + delta))
-        cold = m.predict_load(*(on_extension - delta))
+        warm = predict(*(on_extension + delta))
+        cold = predict(*(on_extension - delta))
         assert [warm["region"], cold["region"]] == ["BA"[i], "C"]
         assert warm[f"Q{i + 1}_W"] == pytest.approx(cold[f"Q{i + 1}_W"], abs=0.002)
-    near_corner = m.predict_load(*(intersection - [0.002, 0.002]))
+    near_corner = predict(*(intersection - [0.002, 0.002]))
     assert near_corner["region"] == "C"
     assert [near_corner["Q1_W"], near_corner["Q2_W"]] == [0, 0]
 
@@ -209,7 +211,7 @@ def test_configurable_reach():
 
 
 def test_legacy_negative_edge_remains_visible_and_is_warned():
-    result = predict_operating_load("RDK-408S", 50, 24.626, 7.857)
+    result = predict_operating_load("RDK-408S", 50, 24.626, 7.857, method="legacy")
     assert result["region"] == "A"
     assert result["Q2_raw_W"] < 0 and result["Q2_W"] == 0
     assert result["warnings"] == ["Q1_boundary_model_conflict", "Q2_boundary_model_conflict",
@@ -224,7 +226,7 @@ def check_javascript():
     checker = r"""
 const fs = require("node:fs");
 const vm = require("node:vm");
-const {calculateOperatingLoad} = require("./new_maps/operating_load.js");
+const {calculateOperatingLoad} = require("./web/operating_load.js");
 const {path, jobs} = JSON.parse(fs.readFileSync(0, "utf8"));
 const html = fs.readFileSync(path, "utf8");
 const section = html.match(/<script id="map-data" type="application\/json">(.*?)<\/script>/s)[1];
@@ -251,11 +253,17 @@ console.log(JSON.stringify(answers));
 
 
 def assert_equivalent(actual, expected):
-    for key in expected:
-        if key in {"Q1_W", "Q2_W", "Q1_raw_W", "Q2_raw_W"} and expected[key] is not None:
-            assert actual[key] == pytest.approx(expected[key], abs=1e-9, rel=0)
-        else:
-            assert actual[key] == expected[key], key
+    if isinstance(expected, dict):
+        assert actual.keys() == expected.keys()
+        for key, value in expected.items():
+            assert_equivalent(actual[key], value)
+    elif isinstance(expected, list):
+        for a, b in zip(actual, expected, strict=True):
+            assert_equivalent(a, b)
+    elif isinstance(expected, float):
+        assert actual == pytest.approx(expected, abs=1e-9, rel=0)
+    else:
+        assert actual == expected
 
 
 @pytest.mark.parametrize("machine", (*DUAL, "RDK-400B"))
@@ -283,7 +291,7 @@ def test_python_javascript_and_published_loads(machine, check_javascript):
                 step = np.eye(2)[i] * 0.02
                 points.extend((line[2:-1:5] - step).tolist())
         jobs.extend({"machine": machine, "hz": hz, "point": list(xy)} for xy in points)
-        expectations.extend(m.predict_load(*xy) for xy in points)
+        expectations.extend(m.predict_load(*xy, method="legacy") for xy in points)
     for actual, expected in zip(check_javascript(path, jobs), expectations, strict=True):
         assert_equivalent(actual, expected)
     if machine != "RDK-400B":
@@ -331,7 +339,7 @@ def test_fleet_frequency_matches_individual_maps(hz, check_javascript):
     for name, machine in fleet["machines"].items():
         assert machine["panels"][str(hz)] == payload(PREVIEW / f"{name}.html")["panels"][str(hz)]
     points = [[40, 4.2], [30], [28.682, 3.2], [55, 12], [60, 10]]
-    jobs = [{"unit": i, "machine": name, "hz": hz, "point": point}
+    jobs = [{"unit": i, "machine": name, "hz": hz, "point": point, "method": "interpolate"}
             for i, (name, point) in enumerate(zip(fleet["fleet"], points, strict=True), 1)]
     for job, result in zip(jobs, check_javascript(path, jobs), strict=True):
         assert_equivalent(result, predict_operating_load(job["machine"], hz, *job["point"]))
@@ -390,7 +398,8 @@ def test_418d4_warns_only_for_fitted_reversed_slope(hz, x, check_javascript):
             for method in ("fit", "interpolate")]
     fitted, interpolated = check_javascript(PREVIEW / "RDE-418D4.html", jobs)
     m = OperatingMap("RDE-418D4", hz)
-    assert_equivalent(fitted, m.predict_load(*point))
+    assert_equivalent(fitted, m.predict_load(*point, method="fit"))
+    assert_equivalent(interpolated, m.predict_load(*point))
     assert m.models[0].predict([x + 0.01, 20])[0] < fitted["Q1_W"]
     assert "Q1_negative_slope" in fitted["warnings"]
     assert "Q1_negative_slope" not in interpolated["warnings"]
@@ -416,7 +425,7 @@ def test_single_viewer_has_only_pdf_curve_data():
 def test_mixed_frequency_fleet(check_javascript):
     path = PREVIEW / "combined_loadmap_50hz.html"
     cases = [(60, [29, 2.5]), (60, [30]), (50, [28.682, 3.2]), (50, [55, 12]), (60, [22, 8])]
-    jobs = [{"machine": name, "unit": i, "hz": hz, "point": point}
+    jobs = [{"machine": name, "unit": i, "hz": hz, "point": point, "method": "interpolate"}
             for i, (name, (hz, point)) in enumerate(zip(payload(path)["fleet"], cases, strict=True), 1)]
     for job, result in zip(jobs, check_javascript(path, jobs), strict=True):
         assert_equivalent(result, predict_operating_load(job["machine"], job["hz"], *job["point"]))
@@ -426,7 +435,7 @@ def test_fleet_and_download(check_javascript):
     path = PREVIEW / "combined_loadmap_50hz.html"
     cases = [("RDE-418D4", [28.682, 3.2]), ("RDK-400B", [18]), ("RDE-418D4", [65, 12]),
              ("RDK-408S", [25, 14.3]), ("RDK-408S", [49, 6.5])]
-    jobs = [{"unit": i, "machine": m, "hz": 50, "point": xy}
+    jobs = [{"unit": i, "machine": m, "hz": 50, "point": xy, "method": "interpolate"}
             for i, (m, xy) in enumerate(cases, 1)]
     direct = check_javascript(path, [{"unit": 2, "machine": "RDK-400B", "hz": 50, "point": [30]}])[0]
     assert direct["Q1_W"] == pytest.approx(49.65831046480648)
@@ -451,7 +460,7 @@ def test_fleet_level_totals():
         pytest.skip("Node.js is needed to check the fleet total calculation.")
     program = """
 const fs = require("node:fs");
-const {calculateFleetLevelTotals} = require("./new_maps/operating_load.js");
+const {calculateFleetLevelTotals} = require("./web/operating_load.js");
 const inputs = JSON.parse(fs.readFileSync(0, "utf8"));
 console.log(JSON.stringify(inputs.map(calculateFleetLevelTotals)));
 """
@@ -467,3 +476,67 @@ console.log(JSON.stringify(inputs.map(calculateFleetLevelTotals)));
     assert [row["total_W"] for row in answers[1][:2]] == pytest.approx([150.125, 900.32])
     assert [row["missing"] for row in answers[2]] == [["5"], ["5"], []]
     assert [row["total_W"] for row in answers[3]] == [0, 0, 0]
+
+
+def test_operating_method_selection():
+    point = ("RDK-408S", 50, 55, 12)
+    with pytest.raises(ValueError, match="method"):
+        predict_operating_load(*point, method="unknown")
+    missing = predict_operating_load("RDK-408S", 50, 25, 14.3)
+    assert missing["Q2_W"] is None and "Q2_above_neighbor_band" in missing["warnings"]
+    assert predict_operating_load("RDK-408S", 50, 25, 14.3, method="legacy")["Q2_W"] == pytest.approx(13.60, abs=0.005)
+    assert predict_operating_load(*point) == predict_operating_load(*point, method="interpolate")
+    assert predict_operating_load(*point, method="interpolate")["Q2_W"] == pytest.approx(11.011569396)
+    assert predict_operating_load(*point, method="fit")["Q2_W"] == pytest.approx(12.570770150)
+    cold = ("RDE-418D4", 50, 28.682, 3.2)
+    assert predict_operating_load(*cold, method="fit")["Q2_W"] == pytest.approx(0.523447688)
+    assert predict_operating_load(*cold, method="legacy")["Q2_W"] == pytest.approx(0.814984369)
+
+
+@pytest.mark.parametrize("machine", (*DUAL, "RDK-400B"))
+def test_explicit_methods_match_viewer(machine, check_javascript):
+    jobs = []
+    for hz in FREQUENCIES:
+        if machine == "RDK-400B":
+            points = [(18,), (30,), (120,)]
+        else:
+            m = OperatingMap(machine, hz)
+            lo, hi = np.asarray(m.domain.boundary.bounds).reshape(2, 2)
+            points = [*CASES[machine, hz], (55, 12), (25, 8), (22, 8), (110, 20), (94, 20)]
+            points.extend(np.random.default_rng(123).uniform(lo - [6, 1.5], hi, (500, 2)).tolist())
+            points.extend((x, y) for x in np.linspace(lo[0], hi[0], 11)
+                          for y in np.linspace(lo[1], hi[1], 11))
+            points.extend(line.coords[0] for stage in m.curves for _, line in stage)
+        jobs.extend(dict(machine=machine, hz=hz, point=xy, method=method)
+                    for xy in points for method in ("interpolate", "fit"))
+    for job, actual in zip(jobs, check_javascript(PREVIEW / f"{machine}.html", jobs), strict=True):
+        expected = predict_operating_load(machine, job["hz"], *job["point"], method=job["method"])
+        assert_equivalent(actual, expected)
+
+
+def test_408s_50hz_second_band(check_javascript):
+    m = OperatingMap("RDK-408S", 50)
+    sample = m.predict_load(20.898, 10.007)
+    assert sample["Q1_W"] == 0 and sample["Q2_W"] == pytest.approx(4.376366494)
+    assert sample["sources"] == ["zeroed", "neighbor_estimate"]
+    assert sample["warnings"] == [] and sample["region"] == "A"
+    span = sample["spans"][1]
+    assert [span["low"]["q"], span["high"]["q"]] == [4, 8]
+    assert m.predict_load(20.898, 10.007, method="fit")["Q2_W"] == pytest.approx(4.390038494)
+
+    band = m.interpolation_bands[1]
+    lower, upper = band.line, band.upper.line
+    # The gap between piecewise linear curves reaches its minimum at a vertex.
+    x = np.union1d(lower[:, 0], upper[:, 0])
+    assert np.all(np.interp(x, *upper.T) > np.interp(x, *lower.T))
+    t4, t8 = (np.interp(25, *line.T) for line in (lower, upper))
+    points = [[25, t] for t in (t4 - 1e-6, t4, t4 + 1e-6, (t4+t8)/2, t8, t8 + 1e-6)]
+    q = [m.predict_load(*p)["Q2_W"] for p in points]
+    assert q[0] < q[1] < q[2] and q[:3] == pytest.approx([4]*3, abs=3e-6)
+    assert q[3:5] == pytest.approx([6, 8]) and q[5] is None
+    assert m.predict_load(17, 10.007)["status"] == "outside_calibration_domain"
+    jobs = [dict(machine=m.machine, unit=4, hz=50, point=p, method="interpolate")
+            for p in [[20.898, 10.007], *points]]
+    results = check_javascript(PREVIEW / "combined_loadmap_50hz.html", jobs)
+    for job, result in zip(jobs, results, strict=True):
+        assert_equivalent(result, m.predict_load(*job["point"]))

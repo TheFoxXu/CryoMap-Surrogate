@@ -1,6 +1,8 @@
 """Repository-relative source and table layout shared with the module exports."""
 from pathlib import Path
 
+MODELS = ("RDK-408S", "RDK-400B", "RDE-418D4")
+
 # Lowest complete interior whole-contour RMSE among unweighted degrees 1–5.
 PUBLISHED_DEGREES = {
     "RDK-408S": {50: (3, 2), 60: (2, 2)},

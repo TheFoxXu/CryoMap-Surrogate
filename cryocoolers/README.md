@@ -40,4 +40,4 @@
 python scripts/build_cryocooler_modules.py
 ```
 
-从 PDF 重新拟合时，先运行 `python scripts/run_pipeline.py`、`python scripts/plot_loadmap.py --stage1-cubic`、`python scripts/build_interactive_loadmap.py` 和 `python new_maps/build_maps.py`，再运行打包命令。RDK-408S 的原厂 PDF 与数字化表位于本模块的 `data/`，标定核验位于仓库的 [`outputs/qa/rdk408s_digitization/`](../outputs/qa/rdk408s_digitization/)。[取点和拟合流程](../docs/cryocooler_workflow.md)
+从 PDF 重新拟合时，在仓库根目录运行 `make rebuild`。只更新网页和离线包时运行 `make web`，复用本目录中的模型、曲线、标记及制图信息。[统一构建入口](../docs/reproduction.md#统一构建入口)。RDK-408S 的原厂 PDF 与数字化表位于本模块的 `data/`，标定核验位于仓库的 [`outputs/qa/rdk408s_digitization/`](../outputs/qa/rdk408s_digitization/)。[取点和拟合流程](../docs/cryocooler_workflow.md)

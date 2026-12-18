@@ -65,7 +65,7 @@
           <span data-single hidden><i class="dot source-marker" aria-hidden="true"></i>原厂标记</span>
           <span id="fit-legend" hidden><i class="line fitted" aria-hidden="true"></i>模型等负荷线</span>
           <span class="cold-dual" hidden><i class="line dashed" aria-hidden="true"></i><span id="zero-line-label">零负荷延长线</span></span>
-          <span id="neighbor-legend" hidden><i class="line fitted" aria-hidden="true"></i>最低非零负荷线延长</span>
+          <span id="neighbor-legend" hidden><i class="line fitted" aria-hidden="true"></i>非零负荷邻线延长</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-a" aria-hidden="true"></i>区域 A</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-b" aria-hidden="true"></i>区域 B</span>
           <span class="cold-dual" hidden><i class="region-key" id="region-c" aria-hidden="true"></i>区域 C</span>
@@ -418,10 +418,13 @@
           });
           const bands = method === "interpolate" ? cold.neighbor_bands ?? cold.interpolation_bands : null;
           bands?.forEach((band, i) => {
-            for (const path of band.extensions) {
-              traces.push(xyTrace(path, {name: `Q${i + 1} = ${band.load_W} W 邻线延长`,
-                line: {color: stageColors[i], width: 2, dash: "dot"},
-                hovertemplate: "%{fullData.name}<extra></extra>"}));
+            for (const edge of [band, band.upper]) {
+              if (!edge) continue;
+              for (const path of edge.extensions) {
+                traces.push(xyTrace(path, {name: `Q${i + 1} = ${edge.load_W} W 邻线延长`,
+                  line: {color: stageColors[i], width: 2, dash: "dot"},
+                  hovertemplate: "%{fullData.name}<extra></extra>"}));
+              }
             }
           });
         }
@@ -517,7 +520,10 @@
           : "按级别分别取值。输入点距该级原厂曲线不超过 " +
             panel.contour_tolerance_K + " K 时直接读取标注值。其他点按所选方法计算。" +
             (method === "fit" ? "域内使用拟合公式，低温域外按判区归零，另一级拟合为负时也归零并提示。"
-              : "一级沿水平方向、二级沿竖直方向在相邻原厂线间插值。比例为从低负荷端到工况点的温差占全段的百分比。低温域外将邻线延长至对应估算区边界。仅在 0 W 与最低非零负荷线之间插值，超过邻线上限时显示 —。");
+              : "一级沿水平方向、二级沿竖直方向在相邻原厂线间插值。比例为从低负荷端到工况点的温差占全段的百分比。低温域外将邻线延长至对应估算区边界。" +
+                (panel.low_temperature?.interpolation_bands?.[1].upper
+                  ? "一级在 0–40 W 之间插值，二级按 0–4 W 和 4–8 W 分段插值。"
+                  : "仅在 0 W 与最低非零负荷线之间插值。") + "超过邻线上限时显示 —。");
         element("rules").textContent = single ? "取值规则与原厂标记" : "取值规则与拟合公式";
         showParameters(panel, single);
       }

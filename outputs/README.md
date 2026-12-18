@@ -15,7 +15,7 @@
 | **5 各方法比较** | [整线留出、误差和边界检查](../src/cryocooler/validation.py) · [验证笔记本](../notebooks/04_model_validation.ipynb) | [比较表格与图件](reports/section5_method_comparison.md) · [整线留出指标](metrics/contour_cv.csv) · [11 种方法共同测试点 CSV](metrics/section5_common_interior_rmse.csv) |
 | **复算与求解** | [主流程脚本](../scripts/run_pipeline.py) · [命令行求解](../scripts/simulate.py) | [运行配置与依赖版本](run_records/run_manifest.json) |
 
-[RDK-408S 原版离线 ZIP](figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) 解压后打开 `18_cubic_stage1_loadmap_interactive.html`。在 50 Hz 下输入 62.104 K、9.488 K，可从原厂线分别读出 60 W、8 W。Python 生成模型系数及原厂曲线数据，浏览器内的 JavaScript 在打开页面后执行查线和公式计算。[生成脚本](../scripts/build_interactive_loadmap.py) · [交互页模板](../scripts/loadmap_viewer.html)
+[RDK-408S 原版离线 ZIP](figures/18_cubic_stage1_loadmap_interactive.zip?raw=true) 解压后打开 `18_cubic_stage1_loadmap_interactive.html`。在 50 Hz 下输入 62.104 K、9.488 K，可从原厂线分别读出 60 W、8 W。Python 生成模型系数及原厂曲线数据，浏览器内的 JavaScript 在打开页面后执行查线和公式计算。[生成脚本](../scripts/build_interactive_loadmap.py) · [交互页模板](../web/loadmap_viewer.html)
 
 ## 图件与误差
 
