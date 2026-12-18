@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong><a href="https://thefoxxu.github.io/rdk408s-loadmap/">打开在线图谱 ↗</a></strong>
-  &nbsp; · &nbsp; <a href="outputs/figures/low_temperature/loadmaps.zip?raw=true">下载离线版</a>
+  &nbsp; · &nbsp; <a href="01%20常用图谱/loadmaps.zip?raw=true">下载离线版</a>
   &nbsp; · &nbsp; <a href="notebooks/00_loadmap_walkthrough.ipynb">运行 Notebook</a>
 </p>
 
@@ -44,9 +44,9 @@
 <details>
 <summary><strong>离线使用与 Python 调用</strong></summary>
 
-解压[离线包](outputs/figures/low_temperature/loadmaps.zip?raw=true)后，用浏览器打开 <code>combined_loadmap_50hz.html</code>。文件名保留了最初的频率，实际可切换 50 Hz 和 60 Hz。
+解压[离线包](01%20常用图谱/loadmaps.zip?raw=true)后，用浏览器打开 <code>combined_loadmap_50hz.html</code>。文件名保留了最初的频率，实际可切换 50 Hz 和 60 Hz。
 
-[汇总页 HTML](outputs/figures/low_temperature/combined_loadmap_50hz.html) · [RDK-408S](outputs/figures/low_temperature/RDK-408S.html) · [RDE-418D4](outputs/figures/low_temperature/RDE-418D4.html) · [RDK-400B](outputs/figures/low_temperature/RDK-400B.html)
+[汇总页 HTML](01%20常用图谱/combined_loadmap_50hz.html) · [RDK-408S](01%20常用图谱/RDK-408S.html) · [RDE-418D4](01%20常用图谱/RDE-418D4.html) · [RDK-400B](01%20常用图谱/RDK-400B.html)
 
 [安装环境](docs/reproduction.md)后，用 `predict_operating_load` 复算上图。
 
@@ -80,7 +80,7 @@ print(result["Q1_W"], result["Q2_W"], result["sources"])
 打开 [00 · 从原厂 PDF 到制冷量](notebooks/00_loadmap_walkthrough.ipynb)，跟着 RDK-408S 50 Hz 的一级 40 W 曲线走一遍。Notebook 已保存图表与运行结果，也可以[在 VS Code 中逐格运行](notebooks/README.md)。
 
 1. **识别曲线**　PyMuPDF 分别读取文字与矢量路径。[人工标定表](configs/calibration.yaml)将一级 40 W 对应到路径 78。
-2. **还原温度**　[提取程序](src/cryocooler/digitize.py)展开两段贝塞尔曲线和一段直线，得到 258 个顶点。用刻度换算温度后，[叠回原图检查](outputs/figures/50hz/02_digitization_overlay.png)。
+2. **还原温度**　[提取程序](src/cryocooler/digitize.py)展开两段贝塞尔曲线和一段直线，得到 258 个顶点。用刻度换算温度后，[叠回原图检查](outputs/figures/50hz/png/02_digitization_overlay.png)。
 3. **拟合制冷量**　沿归一化弧长取 50 点，与同级其他负荷线一起[拟合多项式](src/cryocooler/models.py)。每行只标注所在级的负荷。
 4. **检验误差**　[整线留出](src/cryocooler/validation.py)每次删除一条完整曲线，重新拟合并预测被删曲线。内部线和边界线分开报告。
 

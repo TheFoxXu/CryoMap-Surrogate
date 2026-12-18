@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import re
+from zipfile import ZipFile
 
 import pandas as pd
 import pytest
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.parametrize("machine", ["RDK-408S", "RDE-418D4"])
 def test_module_uses_interior_rmse_minimum(machine):
     module = ROOT / "cryocoolers" / machine
-    combined = (ROOT / "outputs/figures/combined_loadmap_50hz.html").read_text(encoding="utf-8")
+    combined = (ROOT / "01 常用图谱/combined_loadmap_50hz.html").read_text(encoding="utf-8")
     payload = json.loads(re.search(r'<script id="map-data" type="application/json">(.*?)</script>', combined, re.S)[1])
     panels = payload["machines"][machine]["panels"]
     html = (module / "outputs/figures/loadmap.html").read_text(encoding="utf-8")
@@ -82,7 +83,8 @@ def test_web_build_needs_no_generated_html(tmp_path, monkeypatch):
         build_web(tmp_path)
 
     name = "combined_loadmap_50hz.html"
-    assert (tmp_path / name).read_bytes() == (tmp_path / "low_temperature" / name).read_bytes()
+    with ZipFile(tmp_path / "loadmaps.zip") as archive:
+        assert archive.read(name) == (tmp_path / name).read_bytes()
     html = (tmp_path / name).read_text(encoding="utf-8")
     data = json.loads(re.search(r'<script id="map-data" type="application/json">(.*?)</script>', html, re.S)[1])
     assert set(data["machines"]) == {"RDK-408S", "RDK-400B", "RDE-418D4"}

@@ -29,7 +29,7 @@ for index, item in enumerate(paths[78]["items"][0:3]):
     print(index, item[0], *item[1:])  # 依次为 c、c、l
 ```
 
-这个编号仅适用于当前 PDF 的 50 Hz 面板。60 Hz 的一级 40 W 使用路径 115。文字数量和线型检查无法排除两条曲线标反的情况，请对照 [50 Hz 叠图](../outputs/figures/50hz/02_digitization_overlay.png) 和 [60 Hz 叠图](../outputs/figures/60hz/02_digitization_overlay.png)。
+这个编号仅适用于当前 PDF 的 50 Hz 面板。60 Hz 的一级 40 W 使用路径 115。文字数量和线型检查无法排除两条曲线标反的情况，请对照 [50 Hz 叠图](../outputs/figures/50hz/png/02_digitization_overlay.png) 和 [60 Hz 叠图](../outputs/figures/60hz/png/02_digitization_overlay.png)。
 
 ## 按问题继续阅读
 

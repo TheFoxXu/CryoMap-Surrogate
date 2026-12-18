@@ -29,12 +29,16 @@ SETTINGS = {
 }
 
 
-def save_figure(fig, path: Path, alignment: Callable | None = None) -> None:
+def save_figure(fig, path: Path, alignment: Callable | None = None, *, group_formats=False) -> None:
     """Save matching final-size PNG, editable-text SVG and embedded-font PDF."""
     if alignment:
         alignment(fig, path)
     for extension in (".png", ".svg", ".pdf"):
-        fig.savefig(path.with_suffix(extension), dpi=300)
+        target = path.with_suffix(extension)
+        if group_formats and extension != ".pdf":
+            target = path.parent / extension[1:] / target.name
+            target.parent.mkdir(exist_ok=True)
+        fig.savefig(target, dpi=300)
     plt.close(fig)
 
 
@@ -139,7 +143,7 @@ def chart_figures(chart, data, nodes, pair, full, folds, pooled, density, direct
                             layout="constrained", squeeze=False)
 
     def finish(fig, name):
-        save_figure(fig, dest / name, alignment)
+        save_figure(fig, dest / name, alignment, group_formats=True)
 
     def stage_title(ax, stage):
         ax.set_title(f"Stage {stage}  |  {frequency} Hz", loc="left", color=COLORS[stage])
@@ -189,7 +193,7 @@ def chart_figures(chart, data, nodes, pair, full, folds, pooled, density, direct
             ax.view_init(elev=29, azim=-127)
             stage_title(ax, stage)
             filename = dest / f"0{3 + stage}_stage_{stage}_surface"
-            save_figure(fig, filename, alignment)
+            save_figure(fig, filename, alignment, group_formats=True)
             interactive = go.Figure(go.Surface(x=xx, y=yy, z=surface, colorscale=cmap,
                                                colorbar={"title": f"Q{stage} (W)"}))
             interactive.update_layout(
@@ -199,7 +203,9 @@ def chart_figures(chart, data, nodes, pair, full, folds, pooled, density, direct
                        "yaxis_title": "Second-stage temperature (K)",
                        "zaxis_title": f"Stage {stage} load (W)"},
             )
-            interactive.write_html(filename.with_suffix(".html"), include_plotlyjs="directory")
+            surfaces = directory / "surfaces"
+            surfaces.mkdir(exist_ok=True)
+            interactive.write_html(surfaces / f"{frequency}hz_{filename.name}.html", include_plotlyjs="directory")
 
         fig, axes = new(ncols=2, height=3.5)
         for stage, ax in enumerate(axes.flat, 1):

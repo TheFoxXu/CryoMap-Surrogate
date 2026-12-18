@@ -14,7 +14,7 @@ from cryocooler import LowTemperatureLimits, OperatingMap, predict_operating_loa
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGURES = ROOT / "outputs/figures"
-PREVIEW = FIGURES / "low_temperature"
+PREVIEW = ROOT / "01 常用图谱"
 DUAL = ("RDK-408S", "RDE-418D4")
 FREQUENCIES = (50, 60)
 NEIGHBOR_POWERS = {
@@ -446,7 +446,7 @@ def test_fleet_and_download(check_javascript):
     assert [r["status"] for r in results] == ["extrapolated", "low_temperature_zero",
                                               "ok", "extrapolated", "extrapolated"]
     assert results[0]["Q2_W"] == pytest.approx(0.814984369)
-    assert (FIGURES / path.name).read_bytes() == path.read_bytes()
+    assert not (FIGURES / path.name).exists()
     with ZipFile(PREVIEW / "loadmaps.zip") as archive:
         names = [path.name, *[f"{machine}.html" for machine in (*DUAL, "RDK-400B")]]
         assert sorted(archive.namelist()) == sorted(names)

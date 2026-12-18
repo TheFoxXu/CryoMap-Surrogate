@@ -2,7 +2,6 @@
 from base64 import b64encode
 import csv
 import json
-from shutil import copyfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from contourpy import contour_generator
@@ -99,8 +98,7 @@ def viewer_panel(operating, layout):
     return panel
 
 
-def build_web(figures=ROOT / "outputs/figures"):
-    destination = figures / "low_temperature"
+def build_web(destination=ROOT / "01 常用图谱"):
     destination.mkdir(parents=True, exist_ok=True)
     template, plotly = viewer_template(), get_plotlyjs()
     stage_colors = [COLORS[1], COLORS[2]]
@@ -118,7 +116,6 @@ def build_web(figures=ROOT / "outputs/figures"):
                      rig | {"name": machine, "panels": panels, "stage_colors": stage_colors})
     payload = {"machines": fleet, "fleet": FLEET_MODELS, "default_frequency_Hz": 50, "stage_colors": stage_colors}
     write_viewer(destination / names[0], template, plotly, payload)
-    copyfile(destination / names[0], figures / names[0])
     with ZipFile(destination / "loadmaps.zip", "w") as archive:
         for name in names:
             archive.writestr(ZipInfo(name), (destination / name).read_bytes(), compress_type=ZIP_DEFLATED)

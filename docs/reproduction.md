@@ -26,7 +26,7 @@ python -m pip install ipykernel  # 运行 Notebook 时需要
 
 | 命令 | 使用场景 | 输出 |
 | --- | --- | --- |
-| `make web` | 改三机型页面、样式、计算逻辑或低温配置 | 三份单机页、汇总页及 [离线 ZIP](../outputs/figures/low_temperature/loadmaps.zip) |
+| `make web` | 改三机型页面、样式、计算逻辑或低温配置 | 三份单机页、汇总页及 [离线 ZIP](../01%20常用图谱/loadmaps.zip) |
 | `make rebuild` | 修改原厂数据、标定或拟合方法 | 从 PDF 重新生成数据、模型、图件、误差表、系数表和网页 |
 | `make test` | 验证计算和生成结果 | 执行 pytest，跨语言对照需要 Node.js |
 
